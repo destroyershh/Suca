@@ -1170,6 +1170,126 @@ export class KyotaroBot {
             ]
           }
         ]
+      },
+      
+      // === NUOVI COMANDI GESTIONE DINAMICA ===
+      {
+        name: 'admin_gestisci_contenuti',
+        description: '🔧 [ADMIN] Modifica messaggi, menu e contenuti del bot in tempo reale',
+        options: [
+          {
+            name: 'categoria',
+            description: 'Categoria di contenuto da modificare',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Messaggi Sistema', value: 'messages' },
+              { name: 'Voci Menu', value: 'menu_items' },
+              { name: 'Icebreakers', value: 'icebreakers' },
+              { name: 'Frasi Romantic', value: 'romantic_phrases' },
+              { name: 'Risposte Bot', value: 'bot_responses' }
+            ]
+          },
+          {
+            name: 'azione',
+            description: 'Azione da eseguire',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Visualizza', value: 'view' },
+              { name: 'Modifica', value: 'edit' },
+              { name: 'Aggiungi Nuovo', value: 'add' },
+              { name: 'Elimina', value: 'delete' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'admin_gestisci_ruoli',
+        description: '🎭 [ADMIN] Crea, modifica e gestisci ruoli personalizzati',
+        options: [
+          {
+            name: 'azione',
+            description: 'Azione da eseguire sui ruoli',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Visualizza Tutti', value: 'list' },
+              { name: 'Crea Nuovo', value: 'create' },
+              { name: 'Modifica Esistente', value: 'edit' },
+              { name: 'Elimina Ruolo', value: 'delete' },
+              { name: 'Sincronizza Discord', value: 'sync' }
+            ]
+          },
+          {
+            name: 'nome_ruolo',
+            description: 'Nome del ruolo (per modifica/eliminazione)',
+            type: 3, // STRING
+            required: false
+          }
+        ]
+      },
+      {
+        name: 'admin_gestisci_badge',
+        description: '🏆 [ADMIN] Crea e gestisci badge personalizzati',
+        options: [
+          {
+            name: 'azione',
+            description: 'Azione da eseguire sui badge',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Visualizza Tutti', value: 'list' },
+              { name: 'Crea Nuovo', value: 'create' },
+              { name: 'Modifica Badge', value: 'edit' },
+              { name: 'Elimina Badge', value: 'delete' },
+              { name: 'Assegna a Utente', value: 'assign' }
+            ]
+          },
+          {
+            name: 'nome_badge',
+            description: 'Nome del badge (per modifica/eliminazione)',
+            type: 3, // STRING
+            required: false
+          }
+        ]
+      },
+      {
+        name: 'mod_aggiorna_bot',
+        description: '🔄 [MOD] Aggiorna configurazioni e ricarica il bot',
+        options: [
+          {
+            name: 'tipo_aggiornamento',
+            description: 'Tipo di aggiornamento da eseguire',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Ricarica Configurazioni', value: 'reload_config' },
+              { name: 'Aggiorna Comandi', value: 'update_commands' },
+              { name: 'Ricarica Contenuti', value: 'reload_content' },
+              { name: 'Reset Cache AI', value: 'reset_ai_cache' },
+              { name: 'Aggiornamento Completo', value: 'full_update' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'owner_riavvia_bot',
+        description: '🚀 [OWNER] Riavvia completamente il bot (solo owner)',
+        options: [
+          {
+            name: 'conferma',
+            description: 'Conferma il riavvio (scrivi "CONFERMA")',
+            type: 3, // STRING
+            required: true
+          },
+          {
+            name: 'motivo',
+            description: 'Motivo del riavvio (opzionale)',
+            type: 3, // STRING
+            required: false
+          }
+        ]
       }
     ];
 
@@ -1343,6 +1463,23 @@ export class KyotaroBot {
         break;
       case 'momenti_salvati':
         await this.handleMomentiSalvatiCommand(interaction);
+        break;
+      
+      // === NUOVI COMANDI GESTIONE DINAMICA ===
+      case 'admin_gestisci_contenuti':
+        await this.handleAdminGestisciContenutiCommand(interaction);
+        break;
+      case 'admin_gestisci_ruoli':
+        await this.handleAdminGestisciRuoliCommand(interaction);
+        break;
+      case 'admin_gestisci_badge':
+        await this.handleAdminGestisciBadgeCommand(interaction);
+        break;
+      case 'mod_aggiorna_bot':
+        await this.handleModAggiornaBotCommand(interaction);
+        break;
+      case 'owner_riavvia_bot':
+        await this.handleOwnerRiavviaBotCommand(interaction);
         break;
 
       default:

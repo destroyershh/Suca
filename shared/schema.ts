@@ -244,3 +244,140 @@ export type Confession = typeof confessions.$inferSelect;
 export type InsertConfession = z.infer<typeof insertConfessionSchema>;
 export type Suggestion = typeof suggestions.$inferSelect;
 export type InsertSuggestion = z.infer<typeof insertSuggestionSchema>;
+
+// === SISTEMA GESTIONE DINAMICA CONTENUTI ===
+
+export const botContent = pgTable('bot_content', {
+  id: serial('id').primaryKey(),
+  category: text('category').notNull(), // 'messages', 'menu_items', 'badges', 'icebreakers', etc.
+  key: text('key').notNull(), // identificatore univoco
+  content: jsonb('content').notNull(), // contenuto dinamico
+  serverId: integer('server_id').references(() => servers.id),
+  isActive: boolean('is_active').default(true),
+  createdBy: integer('created_by').references(() => users.id),
+  modifiedBy: integer('modified_by').references(() => users.id),
+  createdAt: timestamp('created_at').defaultNow(),
+  modifiedAt: timestamp('modified_at').defaultNow()
+});
+
+export const customRoles = pgTable('custom_roles', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  description: text('description'),
+  emoji: text('emoji'),
+  color: text('color').default('#FF69B4'),
+  requirements: jsonb('requirements'), // requisiti per ottenere il ruolo
+  permissions: jsonb('permissions'), // permessi speciali
+  badgeUnlocked: text('badge_unlocked'), // badge che sblocca
+  serverId: integer('server_id').references(() => servers.id),
+  discordRoleId: text('discord_role_id'),
+  isActive: boolean('is_active').default(true),
+  createdBy: integer('created_by').references(() => users.id),
+  createdAt: timestamp('created_at').defaultNow()
+});
+
+export const customBadges = pgTable('custom_badges', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  description: text('description'),
+  emoji: text('emoji'),
+  rarity: text('rarity').default('comune'), // comune, raro, epico, leggendario
+  unlockConditions: jsonb('unlock_conditions'),
+  visualStyle: jsonb('visual_style'), // colori, effetti, etc.
+  serverId: integer('server_id').references(() => servers.id),
+  isActive: boolean('is_active').default(true),
+  createdBy: integer('created_by').references(() => users.id),
+  createdAt: timestamp('created_at').defaultNow()
+});
+
+export const botMaintenanceLogs = pgTable('bot_maintenance_logs', {
+  id: serial('id').primaryKey(),
+  action: text('action').notNull(), // 'restart', 'update', 'config_change'
+  description: text('description'),
+  performedBy: integer('performed_by').references(() => users.id),
+  result: text('result'), // 'success', 'failed', 'partial'
+  metadata: jsonb('metadata'),
+  serverId: integer('server_id').references(() => servers.id),
+  timestamp: timestamp('timestamp').defaultNow()
+});
+
+// Relations per le nuove tabelle
+export const botContentRelations = relations(botContent, ({ one }) => ({
+  server: one(servers, {
+    fields: [botContent.serverId],
+    references: [servers.id],
+  }),
+  creator: one(users, {
+    fields: [botContent.createdBy],
+    references: [users.id],
+  }),
+  modifier: one(users, {
+    fields: [botContent.modifiedBy],
+    references: [users.id],
+  }),
+}));
+
+export const customRolesRelations = relations(customRoles, ({ one }) => ({
+  server: one(servers, {
+    fields: [customRoles.serverId],
+    references: [servers.id],
+  }),
+  creator: one(users, {
+    fields: [customRoles.createdBy],
+    references: [users.id],
+  }),
+}));
+
+export const customBadgesRelations = relations(customBadges, ({ one }) => ({
+  server: one(servers, {
+    fields: [customBadges.serverId],
+    references: [servers.id],
+  }),
+  creator: one(users, {
+    fields: [customBadges.createdBy],
+    references: [users.id],
+  }),
+}));
+
+export const botMaintenanceLogsRelations = relations(botMaintenanceLogs, ({ one }) => ({
+  server: one(servers, {
+    fields: [botMaintenanceLogs.serverId],
+    references: [servers.id],
+  }),
+  performer: one(users, {
+    fields: [botMaintenanceLogs.performedBy],
+    references: [users.id],
+  }),
+}));
+
+// Insert schemas per le nuove tabelle
+export const insertBotContentSchema = createInsertSchema(botContent).omit({
+  id: true,
+  createdAt: true,
+  modifiedAt: true,
+});
+
+export const insertCustomRoleSchema = createInsertSchema(customRoles).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCustomBadgeSchema = createInsertSchema(customBadges).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBotMaintenanceLogSchema = createInsertSchema(botMaintenanceLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
+// Types per le nuove tabelle
+export type BotContent = typeof botContent.$inferSelect;
+export type InsertBotContent = z.infer<typeof insertBotContentSchema>;
+export type CustomRole = typeof customRoles.$inferSelect;
+export type InsertCustomRole = z.infer<typeof insertCustomRoleSchema>;
+export type CustomBadge = typeof customBadges.$inferSelect;
+export type InsertCustomBadge = z.infer<typeof insertCustomBadgeSchema>;
+export type BotMaintenanceLog = typeof botMaintenanceLogs.$inferSelect;
+export type InsertBotMaintenanceLog = z.infer<typeof insertBotMaintenanceLogSchema>;
