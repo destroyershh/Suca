@@ -136,6 +136,30 @@ export default function Dashboard() {
     },
   });
 
+  const configureChannelMutation = useMutation({
+    mutationFn: (channelId: number) => 
+      apiRequest("POST", `/api/channels/private/${channelId}/configure`, {}),
+    onSuccess: () => {
+      toast({
+        title: "⚙️ Configurazione Aggiornata",
+        description: "Le impostazioni del canale sono state modificate",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/channels/private"] });
+    },
+  });
+
+  const closeChannelMutation = useMutation({
+    mutationFn: (channelId: number) => 
+      apiRequest("DELETE", `/api/channels/private/${channelId}`, {}),
+    onSuccess: () => {
+      toast({
+        title: "🚪 Canale Chiuso",
+        description: "Il canale privato è stato chiuso definitivamente",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/channels/private"] });
+    },
+  });
+
   if (statsLoading) {
     return (
       <div className="min-h-screen bg-discord-dark flex items-center justify-center">
@@ -466,11 +490,23 @@ export default function Dashboard() {
                         {channel.participants?.length || 0} partecipanti
                       </span>
                       <div className="flex space-x-2">
-                        <Button size="sm" variant="ghost" className="text-xs">
-                          Config
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          className="text-xs hover:text-blue-400"
+                          onClick={() => configureChannelMutation.mutate(channel.id)}
+                          disabled={configureChannelMutation.isPending}
+                        >
+                          {configureChannelMutation.isPending ? "..." : "Config"}
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-xs text-red-400">
-                          Chiudi
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          className="text-xs text-red-400 hover:text-red-300"
+                          onClick={() => closeChannelMutation.mutate(channel.id)}
+                          disabled={closeChannelMutation.isPending}
+                        >
+                          {closeChannelMutation.isPending ? "..." : "Chiudi"}
                         </Button>
                       </div>
                     </div>

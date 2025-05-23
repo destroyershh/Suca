@@ -234,6 +234,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Configure private channel
+  app.post("/api/channels/private/:id/configure", async (req, res) => {
+    try {
+      const channelId = parseInt(req.params.id);
+      await storage.configurePrivateChannel(channelId);
+      res.json({ success: true, message: "Configurazione canale aggiornata" });
+    } catch (error) {
+      console.error("Error configuring channel:", error);
+      res.status(500).json({ error: "Errore nella configurazione del canale" });
+    }
+  });
+
+  // Close private channel
+  app.delete("/api/channels/private/:id", async (req, res) => {
+    try {
+      const channelId = parseInt(req.params.id);
+      await storage.closePrivateChannel(channelId);
+      res.json({ success: true, message: "Canale chiuso con successo" });
+    } catch (error) {
+      console.error("Error closing channel:", error);
+      res.status(500).json({ error: "Errore nella chiusura del canale" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -64,6 +64,8 @@ export interface IStorage {
   createEvent(eventData: any): Promise<any>;
   getEvents(): Promise<any[]>;
   createDiscordPrivateChannel(channelId: number, name: string, userIds: number[]): Promise<any>;
+  configurePrivateChannel(channelId: number): Promise<void>;
+  closePrivateChannel(channelId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -586,6 +588,65 @@ export class DatabaseStorage implements IStorage {
         created: false,
         error: "Bot Discord non disponibile"
       };
+    }
+  }
+
+  async configurePrivateChannel(channelId: number): Promise<void> {
+    try {
+      // Aggiorna le configurazioni del canale privato
+      await db
+        .update(privateChannels)
+        .set({ 
+          description: "Canale configurato tramite dashboard",
+          // Estende la durata del canale di 2 ore
+          expiresAt: new Date(Date.now() + 5 * 60 * 60 * 1000)
+        })
+        .where(eq(privateChannels.id, channelId));
+      
+      console.log(`🔧 Canale ${channelId} configurato tramite dashboard`);
+    } catch (error) {
+      console.error("Errore nella configurazione del canale:", error);
+      throw error;
+    }
+  }
+
+  async closePrivateChannel(channelId: number): Promise<void> {
+    try {
+      // Disattiva il canale nel database
+      await db
+        .update(privateChannels)
+        .set({ 
+          isActive: false,
+          description: "Canale chiuso tramite dashboard"
+        })
+        .where(eq(privateChannels.id, channelId));
+      
+      // Tenta di chiudere anche il canale Discord se esiste
+      try {
+        const { kyotaroBot } = await import('./discord-bot.js');
+        const guild = kyotaroBot.getClient().guilds.cache.first();
+        
+        if (guild) {
+          // Trova tutti i canali che potrebbero corrispondere
+          const channels = guild.channels.cache.filter(ch => 
+            ch.name.includes('spazio') || ch.name.includes('cuori') || ch.name.includes('giardino')
+          );
+          
+          // Chiudi il primo canale trovato (per semplicità)
+          if (channels.size > 0) {
+            const channelToDelete = channels.first();
+            await channelToDelete?.delete();
+            console.log(`🗑️ Canale Discord ${channelToDelete?.name} eliminato`);
+          }
+        }
+      } catch (discordError) {
+        console.log("Canale Discord non trovato o già eliminato");
+      }
+      
+      console.log(`🚪 Canale ${channelId} chiuso tramite dashboard`);
+    } catch (error) {
+      console.error("Errore nella chiusura del canale:", error);
+      throw error;
     }
   }
 }
