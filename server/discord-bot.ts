@@ -515,9 +515,9 @@ export class KyotaroBot {
     console.log(`🔧 Configurando comandi slash per il server: ${this.guildId}`);
 
     const commands = [
-      // === COMANDI ECOSISTEMA COMPLETO (100+ COMANDI) ===
+      // === NUOVI COMANDI ECOSISTEMA AVANZATO ===
       
-      // SISTEMA DI PROFILO E PENSIERI (10 COMANDI)
+      // SISTEMA DI PROFILO (5 COMANDI UNICI)
       {
         name: 'mio_profilo',
         description: '👤 Visualizza profilo completo con badge, ruoli e statistiche'
@@ -555,128 +555,6 @@ export class KyotaroBot {
         ]
       },
       {
-        name: 'imposta_preferenze_match',
-        description: '💕 Configura le tue preferenze per il matching AI',
-        options: [{
-          name: 'preferenze',
-          description: 'Le tue preferenze di matching',
-          type: 3,
-          required: true
-        }]
-      },
-      {
-        name: 'diario_aggiungi',
-        description: '📔 Aggiungi una voce al tuo diario segreto',
-        options: [{
-          name: 'pensiero',
-          description: 'Il tuo pensiero o osservazione privata',
-          type: 3,
-          required: true
-        }]
-      },
-      {
-        name: 'diario_leggi',
-        description: '📖 Leggi le tue voci del diario',
-        options: [{
-          name: 'id_voce',
-          description: 'ID specifico della voce (opzionale)',
-          type: 3,
-          required: false
-        }]
-      },
-      {
-        name: 'diario_cerca',
-        description: '🔍 Cerca nel tuo diario per parola chiave',
-        options: [{
-          name: 'parola_chiave',
-          description: 'Parola da cercare nel diario',
-          type: 3,
-          required: true
-        }]
-      },
-      {
-        name: 'diario_elimina',
-        description: '🗑️ Elimina una voce specifica del diario',
-        options: [{
-          name: 'id_voce',
-          description: 'ID della voce da eliminare',
-          type: 3,
-          required: true
-        }]
-      },
-
-      // INTERAZIONI ANONIME AVANZATE (15 COMANDI)
-      {
-        name: 'ricevi_battito_cuore',
-        description: '💗 Attiva/disattiva la ricezione di battiti del cuore',
-        options: [{
-          name: 'stato',
-          description: 'Attiva o disattiva',
-          type: 3,
-          required: true,
-          choices: [
-            { name: 'Attiva', value: 'on' },
-            { name: 'Disattiva', value: 'off' }
-          ]
-        }]
-      },
-      {
-        name: 'anon_domanda',
-        description: '❓ Fai una domanda anonima alla community',
-        options: [{
-          name: 'domanda',
-          description: 'La tua domanda anonima',
-          type: 3,
-          required: true
-        }]
-      },
-      {
-        name: 'anon_rispondi',
-        description: '💭 Rispondi anonimamente a una domanda',
-        options: [
-          {
-            name: 'id_domanda',
-            description: 'ID della domanda',
-            type: 3,
-            required: true
-          },
-          {
-            name: 'risposta',
-            description: 'La tua risposta anonima',
-            type: 3,
-            required: true
-          }
-        ]
-      },
-      {
-        name: 'reagisci_confessione',
-        description: '🎭 Reagisci emotivamente a una confessione',
-        options: [
-          {
-            name: 'id_confessione',
-            description: 'ID della confessione',
-            type: 3,
-            required: true
-          },
-          {
-            name: 'emoji_emozionale',
-            description: 'La tua reazione emotiva',
-            type: 3,
-            required: true
-          }
-        ]
-      },
-      {
-        name: 'blocca_anon_messaggi',
-        description: '🚫 Blocca messaggi anonimi da un utente',
-        options: [{
-          name: 'utente',
-          description: 'Utente da bloccare',
-          type: 6,
-          required: true
-        }]
-      },
-      {
         name: 'playlist_anima_aggiungi',
         description: '🎵 Aggiungi una canzone alla tua Playlist dell\'Anima',
         options: [
@@ -704,19 +582,31 @@ export class KyotaroBot {
           required: false
         }]
       },
+
+      // INTERAZIONI ANONIME AVANZATE (5 COMANDI UNICI)
       {
-        name: 'sfida_pensiero_completa',
-        description: '🧠 Completa una Sfida del Pensiero',
+        name: 'anon_domanda',
+        description: '❓ Fai una domanda anonima alla community',
+        options: [{
+          name: 'domanda',
+          description: 'La tua domanda anonima',
+          type: 3,
+          required: true
+        }]
+      },
+      {
+        name: 'anon_rispondi',
+        description: '💭 Rispondi anonimamente a una domanda',
         options: [
           {
-            name: 'id_sfida',
-            description: 'ID della sfida',
+            name: 'id_domanda',
+            description: 'ID della domanda',
             type: 3,
             required: true
           },
           {
-            name: 'il_tuo_testo',
-            description: 'La tua risposta alla sfida',
+            name: 'risposta',
+            description: 'La tua risposta anonima',
             type: 3,
             required: true
           }
@@ -752,48 +642,12 @@ export class KyotaroBot {
           required: true
         }]
       },
-
-      // ESPLORAZIONE E SCOPERTA (7 COMANDI)
-      {
-        name: 'esplora_interessi',
-        description: '🔍 Trova utenti con interessi comuni',
-        options: [{
-          name: 'interesse',
-          description: 'Interesse da esplorare',
-          type: 3,
-          required: true
-        }]
-      },
-      {
-        name: 'chi_ha_reagito_a',
-        description: '👀 Vedi statistiche anonime sulle reazioni',
-        options: [{
-          name: 'id_messaggio',
-          description: 'ID del messaggio',
-          type: 3,
-          required: true
-        }]
-      },
       {
         name: 'domanda_del_giorno',
         description: '📅 Ricevi la domanda riflessiva del giorno'
       },
-      {
-        name: 'momenti_salvati',
-        description: '💎 Vedi i momenti significativi salvati dal bot'
-      },
-      {
-        name: 'cerca_utente_per_ruolo',
-        description: '👑 Trova utenti per ruolo specifico',
-        options: [{
-          name: 'nome_ruolo',
-          description: 'Nome del ruolo',
-          type: 3,
-          required: true
-        }]
-      },
 
-      // EVENTI E SOTTOGRUPPI AVANZATI (10 COMANDI)
+      // GESTIONE EVENTI AVANZATA (5 COMANDI UNICI)
       {
         name: 'eventi_prossimi',
         description: '📅 Visualizza eventi futuri programmati'
@@ -801,30 +655,6 @@ export class KyotaroBot {
       {
         name: 'eventi_passati',
         description: '📚 Visualizza eventi passati con riassunti'
-      },
-      {
-        name: 'eventi_annulla_partecipazione',
-        description: '❌ Annulla la tua partecipazione a un evento',
-        options: [{
-          name: 'id_evento',
-          description: 'ID dell\'evento',
-          type: 3,
-          required: true
-        }]
-      },
-      {
-        name: 'iscriviti_notifiche_eventi',
-        description: '🔔 Attiva/disattiva notifiche eventi',
-        options: [{
-          name: 'stato',
-          description: 'Attiva o disattiva notifiche',
-          type: 3,
-          required: true,
-          choices: [
-            { name: 'Attiva', value: 'on' },
-            { name: 'Disattiva', value: 'off' }
-          ]
-        }]
       },
       {
         name: 'crea_sottogruppo_evento',
@@ -855,50 +685,8 @@ export class KyotaroBot {
         }]
       },
       {
-        name: 'lascia_sottogruppo_evento',
-        description: '🚪 Lascia un sottogruppo evento',
-        options: [{
-          name: 'id_gruppo',
-          description: 'ID del sottogruppo',
-          type: 3,
-          required: true
-        }]
-      },
-
-      // GESTIONE CANALI PRIVATI AVANZATA (7 COMANDI)
-      {
-        name: 'invita_spazio_privato',
-        description: '💌 Invita un utente nel tuo spazio privato',
-        options: [{
-          name: 'utente',
-          description: 'Utente da invitare',
-          type: 6,
-          required: true
-        }]
-      },
-      {
-        name: 'rimuovi_da_spazio',
-        description: '🚫 Rimuovi un utente dal tuo spazio privato',
-        options: [{
-          name: 'utente',
-          description: 'Utente da rimuovere',
-          type: 6,
-          required: true
-        }]
-      },
-      {
-        name: 'info_spazio_privato',
-        description: 'ℹ️ Informazioni dettagliate sul tuo spazio privato'
-      },
-      {
-        name: 'segnala_problema_spazio',
-        description: '⚠️ Segnala un problema nel tuo spazio privato',
-        options: [{
-          name: 'messaggio',
-          description: 'Descrizione del problema',
-          type: 3,
-          required: true
-        }]
+        name: 'momenti_salvati',
+        description: '💎 Vedi i momenti significativi salvati dal bot'
       },
 
       // Comandi per Iniziare e Gestire il Profilo/Pensieri
