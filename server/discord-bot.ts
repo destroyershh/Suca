@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBits } from "discord.js";
+import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBits, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { storage } from "./storage";
 
 export class KyotaroBot {
@@ -3947,7 +3947,7 @@ export class KyotaroBot {
   }
 
   private async handleConfessionTypeSelection(interaction: any, tipo: string) {
-    const templates = {
+    const templates: { [key: string]: string } = {
       'romantico': "💕 Template: \"C'è qualcuno qui che mi fa battere il cuore quando...\"",
       'profondo': "💭 Template: \"A volte penso che la vita sia più bella quando...\"", 
       'sogno': "🌙 Template: \"Il mio sogno segreto è...\"",
@@ -4024,6 +4024,23 @@ export class KyotaroBot {
     await interaction.update({ embeds: [embed] });
   }
 
+  private async handleAllCommandsSelection(interaction: any, commandValue: string) {
+    const commandName = commandValue.replace('cmd_', '');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle(`🌸 Comando Selezionato: /${commandName}`)
+      .setDescription(`Hai scelto il comando **/${commandName}**! Kyotaro ti sta preparando l'esperienza perfetta! 💕`)
+      .addFields({
+        name: "🎯 Cosa Succede Ora",
+        value: `Il comando **/${commandName}** è ora attivo! Usa direttamente /${commandName} per accedere a tutte le sue funzioni magiche! 🌸`,
+        inline: false
+      })
+      .setFooter({ text: "💕 Kyotaro AI - Comando selezionato con successo! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
   private async handleKyotaroMainMenuCommand(interaction: any) {
     const embed = new EmbedBuilder()
       .setColor(0xFF69B4)
@@ -4031,9 +4048,7 @@ export class KyotaroBot {
       .setDescription("Tutti i 29+ comandi di Kyotaro organizzati per categoria! Scegli quello che vuoi fare nel nostro angolo segreto romantico! 💕")
       .setFooter({ text: "💕 Kyotaro AI - Il tuo assistente romantico personale • 'The Dangers in My Heart' 🌸" });
 
-    // Mega menu dropdown con TUTTI i comandi
-    const Discord = await import('discord.js');
-    const { ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } = Discord;
+    // Mega menu dropdown con TUTTI i comandi - ora con import corretti
     
     const allCommandsMenu = new ActionRowBuilder()
       .addComponents(
@@ -4395,11 +4410,7 @@ export class KyotaroBot {
       .setDescription("Configurazione completa del tuo ecosistema di dating romantico!")
       .setFooter({ text: "Owner Setup • Controllo totale su Kyotaro AI 🤖" });
 
-    // Crea menu interattivo con pulsanti
-    const ActionRowBuilder = (await import('discord.js')).ActionRowBuilder;
-    const StringSelectMenuBuilder = (await import('discord.js')).StringSelectMenuBuilder;
-    const ButtonBuilder = (await import('discord.js')).ButtonBuilder;
-    const ButtonStyle = (await import('discord.js')).ButtonStyle;
+    // Crea menu interattivo con pulsanti - ora importati correttamente
     
     const selectMenu = new ActionRowBuilder()
       .addComponents(
