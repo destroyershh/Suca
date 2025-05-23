@@ -1,0 +1,159 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { z } from "zod";
+import { insertUserSchema, insertConfessionSchema, insertSuggestionSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Get dashboard stats
+  app.get("/api/dashboard/stats", async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      res.status(500).json({ error: "Errore nel recupero delle statistiche" });
+    }
+  });
+
+  // Get affinities
+  app.get("/api/affinities", async (req, res) => {
+    try {
+      const affinities = await storage.getAffinities();
+      res.json(affinities);
+    } catch (error) {
+      console.error("Error fetching affinities:", error);
+      res.status(500).json({ error: "Errore nel recupero delle affinità" });
+    }
+  });
+
+  // Get confessions
+  app.get("/api/confessions", async (req, res) => {
+    try {
+      const confessions = await storage.getConfessions();
+      res.json(confessions);
+    } catch (error) {
+      console.error("Error fetching confessions:", error);
+      res.status(500).json({ error: "Errore nel recupero delle confessioni" });
+    }
+  });
+
+  // Create confession
+  app.post("/api/confessions", async (req, res) => {
+    try {
+      const confessionData = insertConfessionSchema.parse(req.body);
+      const confession = await storage.createConfession(confessionData);
+      res.json(confession);
+    } catch (error) {
+      console.error("Error creating confession:", error);
+      res.status(500).json({ error: "Errore nella creazione della confessione" });
+    }
+  });
+
+  // Get suggestions
+  app.get("/api/suggestions", async (req, res) => {
+    try {
+      const suggestions = await storage.getSuggestions();
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error fetching suggestions:", error);
+      res.status(500).json({ error: "Errore nel recupero dei suggerimenti" });
+    }
+  });
+
+  // Accept suggestion
+  app.post("/api/suggestions/:id/accept", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.acceptSuggestion(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error accepting suggestion:", error);
+      res.status(500).json({ error: "Errore nell'accettazione del suggerimento" });
+    }
+  });
+
+  // Dismiss suggestion
+  app.post("/api/suggestions/:id/dismiss", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.dismissSuggestion(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error dismissing suggestion:", error);
+      res.status(500).json({ error: "Errore nel rifiuto del suggerimento" });
+    }
+  });
+
+  // Get private channels
+  app.get("/api/channels/private", async (req, res) => {
+    try {
+      const channels = await storage.getPrivateChannels();
+      res.json(channels);
+    } catch (error) {
+      console.error("Error fetching private channels:", error);
+      res.status(500).json({ error: "Errore nel recupero dei canali privati" });
+    }
+  });
+
+  // Create private channel
+  app.post("/api/channels/private", async (req, res) => {
+    try {
+      const channelData = req.body;
+      const channel = await storage.createPrivateChannel(channelData);
+      res.json(channel);
+    } catch (error) {
+      console.error("Error creating private channel:", error);
+      res.status(500).json({ error: "Errore nella creazione del canale privato" });
+    }
+  });
+
+  // Extend private channel
+  app.post("/api/channels/private/:id/extend", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.extendPrivateChannel(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error extending private channel:", error);
+      res.status(500).json({ error: "Errore nell'estensione del canale privato" });
+    }
+  });
+
+  // Close private channel
+  app.post("/api/channels/private/:id/close", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.closePrivateChannel(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error closing private channel:", error);
+      res.status(500).json({ error: "Errore nella chiusura del canale privato" });
+    }
+  });
+
+  // Get role distribution
+  app.get("/api/roles", async (req, res) => {
+    try {
+      const roles = await storage.getRoleDistribution();
+      res.json(roles);
+    } catch (error) {
+      console.error("Error fetching role distribution:", error);
+      res.status(500).json({ error: "Errore nel recupero della distribuzione dei ruoli" });
+    }
+  });
+
+  // Trigger affinity analysis
+  app.post("/api/analyze/affinities", async (req, res) => {
+    try {
+      await storage.analyzeAffinities();
+      res.json({ success: true, message: "Analisi delle affinità avviata" });
+    } catch (error) {
+      console.error("Error triggering affinity analysis:", error);
+      res.status(500).json({ error: "Errore nell'avvio dell'analisi delle affinità" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

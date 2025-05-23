@@ -1,0 +1,210 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Discord-inspired colors */
+  --discord-dark: 222 27% 14%; /* #202225 */
+  --discord-gray: 224 27% 18%; /* #2C2F33 */
+  --discord-gray-light: 225 27% 22%; /* #36393F */
+  --discord-gray-lighter: 226 23% 28%; /* #40444B */
+  --discord-blue: 231 80% 63%; /* #5865F2 */
+  --discord-blue-light: 227 58% 65%; /* #7289DA */
+  
+  /* Romantic/Anime colors */
+  --romantic-pink: 330 95% 70%; /* #FF69B4 */
+  --romantic-pink-dark: 340 81% 52%; /* #E91E63 */
+  --romantic-blush: 350 100% 88%; /* #FFC0CB */
+  --romantic-blush-light: 351 100% 86%; /* #FFB6C1 */
+
+  /* Base colors */
+  --background: var(--discord-dark);
+  --foreground: 0 0% 98%; /* #FAFAFA */
+  --muted: var(--discord-gray);
+  --muted-foreground: 215 20% 65%; /* #99AAB5 */
+  --popover: var(--discord-gray-light);
+  --popover-foreground: 0 0% 98%;
+  --card: var(--discord-gray);
+  --card-foreground: 0 0% 98%;
+  --border: var(--discord-gray-light);
+  --input: var(--discord-gray-light);
+  --primary: var(--romantic-pink);
+  --primary-foreground: 0 0% 98%;
+  --secondary: var(--discord-gray-light);
+  --secondary-foreground: 0 0% 98%;
+  --accent: var(--discord-blue);
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 84% 60%; /* #F87171 */
+  --destructive-foreground: 0 0% 98%;
+  --ring: var(--romantic-pink);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: var(--discord-dark);
+  --foreground: 0 0% 98%;
+  --muted: var(--discord-gray);
+  --muted-foreground: 215 20% 65%;
+  --popover: var(--discord-gray-light);
+  --popover-foreground: 0 0% 98%;
+  --card: var(--discord-gray);
+  --card-foreground: 0 0% 98%;
+  --border: var(--discord-gray-light);
+  --input: var(--discord-gray-light);
+  --primary: var(--romantic-pink);
+  --primary-foreground: 0 0% 98%;
+  --secondary: var(--discord-gray-light);
+  --secondary-foreground: 0 0% 98%;
+  --accent: var(--discord-blue);
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 98%;
+  --ring: var(--romantic-pink);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  }
+  
+  .font-japanese {
+    font-family: 'Noto Sans JP', 'Inter', sans-serif;
+  }
+  
+  .font-handwritten {
+    font-family: 'Caveat', cursive;
+  }
+}
+
+@layer utilities {
+  .bg-discord-dark {
+    background-color: hsl(var(--discord-dark));
+  }
+  
+  .bg-discord-gray {
+    background-color: hsl(var(--discord-gray));
+  }
+  
+  .bg-discord-gray-light {
+    background-color: hsl(var(--discord-gray-light));
+  }
+  
+  .bg-discord-gray-lighter {
+    background-color: hsl(var(--discord-gray-lighter));
+  }
+  
+  .bg-discord-blue {
+    background-color: hsl(var(--discord-blue));
+  }
+  
+  .bg-discord-blue-light {
+    background-color: hsl(var(--discord-blue-light));
+  }
+  
+  .bg-romantic-pink {
+    background-color: hsl(var(--romantic-pink));
+  }
+  
+  .bg-romantic-pink-dark {
+    background-color: hsl(var(--romantic-pink-dark));
+  }
+  
+  .bg-romantic-blush {
+    background-color: hsl(var(--romantic-blush));
+  }
+  
+  .bg-romantic-blush-light {
+    background-color: hsl(var(--romantic-blush-light));
+  }
+  
+  .text-discord-blue {
+    color: hsl(var(--discord-blue));
+  }
+  
+  .text-discord-blue-light {
+    color: hsl(var(--discord-blue-light));
+  }
+  
+  .text-romantic-pink {
+    color: hsl(var(--romantic-pink));
+  }
+  
+  .text-romantic-pink-dark {
+    color: hsl(var(--romantic-pink-dark));
+  }
+  
+  .text-romantic-blush {
+    color: hsl(var(--romantic-blush));
+  }
+  
+  .text-romantic-blush-light {
+    color: hsl(var(--romantic-blush-light));
+  }
+  
+  .border-discord-gray {
+    border-color: hsl(var(--discord-gray));
+  }
+  
+  .border-discord-gray-light {
+    border-color: hsl(var(--discord-gray-light));
+  }
+  
+  .border-discord-gray-lighter {
+    border-color: hsl(var(--discord-gray-lighter));
+  }
+  
+  .border-romantic-pink {
+    border-color: hsl(var(--romantic-pink));
+  }
+  
+  .hover\:bg-discord-gray-light:hover {
+    background-color: hsl(var(--discord-gray-light));
+  }
+  
+  .hover\:bg-discord-gray-lighter:hover {
+    background-color: hsl(var(--discord-gray-lighter));
+  }
+  
+  .hover\:bg-romantic-pink-dark:hover {
+    background-color: hsl(var(--romantic-pink-dark));
+  }
+}
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Scrollbar styling for Discord theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--discord-gray));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--discord-gray-light));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--romantic-pink));
+}
