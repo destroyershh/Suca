@@ -3294,6 +3294,29 @@ export class KyotaroBot {
       case 'reset_sistema':
         await this.resetSistema(interaction);
         break;
+      // Gestori per i pulsanti di accesso rapido del mega menu
+      case 'quick_romantic':
+        await this.handleQuickRomanticButton(interaction);
+        break;
+      case 'quick_games':
+        await this.handleQuickGamesButton(interaction);
+        break;
+      case 'quick_events':
+        await this.handleQuickEventsButton(interaction);
+        break;
+      case 'quick_private':
+        await this.handleQuickPrivateButton(interaction);
+        break;
+      case 'quick_help':
+        await this.handleAiutoCommand(interaction);
+        break;
+      case 'quick_setup':
+        await this.handleOwnerSetupCommand(interaction);
+        break;
+      case 'quick_random':
+        await this.handleQuickRandomButton(interaction);
+        break;
+
       default:
         await interaction.reply({
           content: "🤖 Funzione non ancora implementata! Kyotaro sta ancora imparando... 🌸",
@@ -4268,6 +4291,140 @@ export class KyotaroBot {
       components: [allCommandsMenu, quickAccessButtons, adminButtons],
       flags: 64 
     });
+  }
+
+  private async handleQuickRomanticButton(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("💕 Comandi Romantici di Kyotaro")
+      .setDescription("Ecco tutti i comandi per creare connessioni autentiche e momenti romantici! 🌸")
+      .addFields(
+        {
+          name: "💕 Suggerisci Icebreaker",
+          value: "AI genera domande personalizzate per rompere il ghiaccio",
+          inline: true
+        },
+        {
+          name: "💓 Invia Battito Cuore", 
+          value: "Battiti animati con 4 tipologie emotive",
+          inline: true
+        },
+        {
+          name: "💌 Confessione Anonima",
+          value: "Confida i segreti del tuo cuore in sicurezza",
+          inline: true
+        }
+      )
+      .setFooter({ text: "💕 Usa direttamente questi comandi per iniziare! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleQuickGamesButton(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFFB6C1)
+      .setTitle("🎮 Mini-Giochi Cooperativi")
+      .setDescription("Giochi romantici per conoscersi meglio e creare intimità! 💕")
+      .addFields(
+        {
+          name: "🎮 Condividi Segreto Minigioco",
+          value: "6 giochi cooperativi per creare connessioni",
+          inline: true
+        },
+        {
+          name: "💭 Pensiero Incompleto",
+          value: "Completa pensieri romantici insieme",
+          inline: true
+        },
+        {
+          name: "🌊 Sondaggio Animo",
+          value: "Condividi il tuo stato d'animo",
+          inline: true
+        }
+      )
+      .setFooter({ text: "🎮 Perfetti per superare la timidezza! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleQuickEventsButton(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("📅 Eventi e Community")
+      .setDescription("Partecipa agli eventi romantici e crea momenti speciali! 🎪")
+      .addFields(
+        {
+          name: "📅 Calendario Eventi",
+          value: "Calendario interattivo con RSVP",
+          inline: true
+        },
+        {
+          name: "🎪 Eventi Community",
+          value: "Visualizza e partecipa agli eventi",
+          inline: true
+        },
+        {
+          name: "🎯 Proponi Evento",
+          value: "Suggerisci eventi per la community",
+          inline: true
+        }
+      )
+      .setFooter({ text: "📅 Crea ricordi indimenticabili insieme! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleQuickPrivateButton(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xDDA0DD)
+      .setTitle("🏠 Spazi Privati e Crescita")
+      .setDescription("Il tuo angolo personale per crescere e riflettere! 🌱")
+      .addFields(
+        {
+          name: "🌱 Inizia Percorso",
+          value: "Questionario interattivo di benvenuto",
+          inline: true
+        },
+        {
+          name: "📔 Diario Segreto",
+          value: "Scrivi i tuoi pensieri privati",
+          inline: true
+        },
+        {
+          name: "🏠 Mio Spazio Privato",
+          value: "Gestisci i tuoi canali personali",
+          inline: true
+        }
+      )
+      .setFooter({ text: "🏠 Il tuo rifugio romantico personale! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleQuickRandomButton(interaction: any) {
+    const comandiCasuali = [
+      'suggerisci_icebreaker',
+      'invia_battito_cuore', 
+      'condividi_segreto_minigioco',
+      'pensiero_incompleto',
+      'confessione_anonima',
+      'calendario_eventi'
+    ];
+    
+    const comandoCasuale = comandiCasuali[Math.floor(Math.random() * comandiCasuali.length)];
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x98FB98)
+      .setTitle("🎲 Comando Casuale Selezionato!")
+      .setDescription(`Kyotaro ha scelto per te: **/${comandoCasuale}**! 🌸`)
+      .addFields({
+        name: "✨ Sorpresa Romantica",
+        value: `Usa il comando **/${comandoCasuale}** per vivere un'esperienza romantica a sorpresa! Kyotaro sa sempre cosa è meglio per il tuo cuore! 💕`,
+        inline: false
+      })
+      .setFooter({ text: "🎲 A volte le migliori sorprese sono quelle inaspettate! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
   }
 
   private async handleCalendarioEventiCommand(interaction: any) {
