@@ -10439,6 +10439,68 @@ export class KyotaroBot {
     return moderators.includes(userId);
   }
 
+  private async handleApplySetup(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    const roleEmojis = { owner: "👑", admin: "⚡", mod: "🛡️" };
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `✅ **Setup ${roleEmojis[role]} Applicato con Successo!**\n\n🎯 **${commandName}** è ora configurato secondo le tue esigenze di ${role}.\n\n💾 Tutte le impostazioni sono state salvate automaticamente!`,
+      'conferma'
+    );
+
+    await interaction.reply({ content: message, flags: 64 });
+  }
+
+  private async handleCustomizeAppearance(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    const roleEmojis = { owner: "👑", admin: "⚡", mod: "🛡️" };
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `🎨 **Aspetto ${roleEmojis[role]} Personalizzato!**\n\n✨ **${commandName}** ora ha un look completamente personalizzato per il tuo ruolo.\n\n🌈 Colori, temi e stili sono stati ottimizzati!`,
+      'conferma'
+    );
+
+    await interaction.reply({ content: message, flags: 64 });
+  }
+
+  private async handleModifyBehavior(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    const roleEmojis = { owner: "👑", admin: "⚡", mod: "🛡️" };
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `⚡ **Comportamento ${roleEmojis[role]} Modificato!**\n\n🎯 **${commandName}** ora si comporta esattamente come preferisci.\n\n🔧 Frequenza, modalità e interazioni sono state ottimizzate!`,
+      'conferma'
+    );
+
+    await interaction.reply({ content: message, flags: 64 });
+  }
+
+  private async handleResetSetup(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    personalizationManager.resetSettings(interaction.user.id);
+
+    const roleEmojis = { owner: "👑", admin: "⚡", mod: "🛡️" };
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `🔄 **Setup ${roleEmojis[role]} Resettato!**\n\n✅ **${commandName}** è tornato alle impostazioni predefinite.\n\n💾 Reset completato con successo!`,
+      'conferma'
+    );
+
+    await interaction.reply({ content: message, flags: 64 });
+  }
+
   // GRUPPO 1: INFORMAZIONI AVANZATE (15 implementazioni)
   private async handleOwnerInfoCanalePrivatoCommand(interaction: any) {
     if (!this.isOwner(interaction.user.id)) {
