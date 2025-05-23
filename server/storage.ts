@@ -57,6 +57,12 @@ export interface IStorage {
   getAffinityBetweenUsers(user1Id: number, user2Id: number): Promise<any>;
   createAffinity(insertAffinity: InsertAffinity): Promise<any>;
   updateAffinityScore(affinityId: number, newScore: number): Promise<void>;
+  
+  // Advanced AI functions for dashboard
+  triggerAIMatching(): Promise<any[]>;
+  sendHeartbeat(targetUserId: number, type: string): Promise<void>;
+  createEvent(eventData: any): Promise<any>;
+  getEvents(): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {

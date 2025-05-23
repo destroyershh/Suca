@@ -49,15 +49,50 @@ export default function Dashboard() {
     queryKey: ["/api/roles"],
   });
 
-  // Mutations
+  // Mutations - Funzioni concrete per la dashboard
   const analyzeAffinitiesMutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/analyze/affinities"),
     onSuccess: () => {
       toast({
-        title: "✨ Analisi Avviata",
-        description: "Sto analizzando le affinità tra i membri...",
+        title: "✨ Analisi AI Avviata",
+        description: "Kyotaro sta analizzando le affinità romantiche...",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/affinities"] });
+    },
+  });
+
+  const createConfessionMutation = useMutation({
+    mutationFn: (data: { content: string; tags: string[] }) => 
+      apiRequest("POST", "/api/confessions", data),
+    onSuccess: () => {
+      toast({
+        title: "💕 Confessione Creata",
+        description: "La tua confessione anonima è stata pubblicata!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/confessions"] });
+    },
+  });
+
+  const createPrivateChannelMutation = useMutation({
+    mutationFn: (data: { user1Id: number; user2Id: number; type: string }) => 
+      apiRequest("POST", "/api/channels/private", data),
+    onSuccess: () => {
+      toast({
+        title: "🏠 Canale Privato Creato",
+        description: "Il canale romantico è stato creato con successo!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/channels/private"] });
+    },
+  });
+
+  const triggerMatchingMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/trigger/matching"),
+    onSuccess: () => {
+      toast({
+        title: "🤖 Matching AI Attivato",
+        description: "Kyotaro sta cercando nuove connessioni romantiche!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/suggestions"] });
     },
   });
 
@@ -66,7 +101,7 @@ export default function Dashboard() {
     onSuccess: () => {
       toast({
         title: "💕 Suggerimento Accettato",
-        description: "Il suggerimento è stato applicato con successo!",
+        description: "Il suggerimento romantico è stato applicato!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/suggestions"] });
     },
@@ -76,6 +111,28 @@ export default function Dashboard() {
     mutationFn: (id: number) => apiRequest("POST", `/api/suggestions/${id}/dismiss`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/suggestions"] });
+    },
+  });
+
+  const sendHeartbeatMutation = useMutation({
+    mutationFn: (data: { targetUserId: number; type: string }) => 
+      apiRequest("POST", "/api/heartbeat", data),
+    onSuccess: () => {
+      toast({
+        title: "💓 Battito Inviato",
+        description: "Il tuo battito del cuore è stato inviato discretamente!",
+      });
+    },
+  });
+
+  const createEventMutation = useMutation({
+    mutationFn: (data: { name: string; description: string; type: string; date: string }) => 
+      apiRequest("POST", "/api/events", data),
+    onSuccess: () => {
+      toast({
+        title: "🎭 Evento Creato",
+        description: "Il tuo evento romantico è stato programmato!",
+      });
     },
   });
 
@@ -113,9 +170,25 @@ export default function Dashboard() {
               <Sparkles className="w-4 h-4 mr-2" />
               {analyzeAffinitiesMutation.isPending ? "Analizzando..." : "Analizza Affinità"}
             </Button>
-            <Button variant="outline" className="border-discord-blue text-discord-blue hover:bg-discord-blue hover:text-white">
+            <Button 
+              onClick={() => createConfessionMutation.mutate({
+                content: "Una confessione del cuore creata dalla dashboard...",
+                tags: ["dashboard", "romantico"]
+              })}
+              disabled={createConfessionMutation.isPending}
+              variant="outline" 
+              className="border-discord-blue text-discord-blue hover:bg-discord-blue hover:text-white"
+            >
               <Plus className="w-4 h-4 mr-2" />
-              Crea Confessione
+              {createConfessionMutation.isPending ? "Creando..." : "Crea Confessione"}
+            </Button>
+            <Button 
+              onClick={() => triggerMatchingMutation.mutate()}
+              disabled={triggerMatchingMutation.isPending}
+              className="bg-romantic-pink hover:bg-romantic-pink-dark"
+            >
+              <Heart className="w-4 h-4 mr-2" />
+              {triggerMatchingMutation.isPending ? "Cercando..." : "Trova Anime Affini"}
             </Button>
           </div>
         </div>
@@ -352,9 +425,18 @@ export default function Dashboard() {
                   <Lock className="w-5 h-5 text-green-500 mr-3" />
                   Gestione Canali Privati
                 </div>
-                <Button size="sm" className="bg-romantic-pink hover:bg-romantic-pink-dark">
+                <Button 
+                  size="sm" 
+                  onClick={() => createPrivateChannelMutation.mutate({
+                    user1Id: 1,
+                    user2Id: 2,
+                    type: "temporary"
+                  })}
+                  disabled={createPrivateChannelMutation.isPending}
+                  className="bg-romantic-pink hover:bg-romantic-pink-dark"
+                >
                   <Plus className="w-4 h-4 mr-2" />
-                  Nuova Stanza
+                  {createPrivateChannelMutation.isPending ? "Creando..." : "Nuova Stanza"}
                 </Button>
               </CardTitle>
             </CardHeader>

@@ -154,6 +154,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trigger AI matching
+  app.post("/api/trigger/matching", async (req, res) => {
+    try {
+      const newSuggestions = await storage.triggerAIMatching();
+      res.json({ success: true, suggestions: newSuggestions });
+    } catch (error) {
+      console.error("Error triggering AI matching:", error);
+      res.status(500).json({ error: "Errore nell'attivazione del matching AI" });
+    }
+  });
+
+  // Send heartbeat
+  app.post("/api/heartbeat", async (req, res) => {
+    try {
+      const { targetUserId, type } = req.body;
+      await storage.sendHeartbeat(targetUserId, type);
+      res.json({ success: true, message: "Battito del cuore inviato" });
+    } catch (error) {
+      console.error("Error sending heartbeat:", error);
+      res.status(500).json({ error: "Errore nell'invio del battito" });
+    }
+  });
+
+  // Create event
+  app.post("/api/events", async (req, res) => {
+    try {
+      const eventData = req.body;
+      const event = await storage.createEvent(eventData);
+      res.json(event);
+    } catch (error) {
+      console.error("Error creating event:", error);
+      res.status(500).json({ error: "Errore nella creazione dell'evento" });
+    }
+  });
+
+  // Get events
+  app.get("/api/events", async (req, res) => {
+    try {
+      const events = await storage.getEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      res.status(500).json({ error: "Errore nel recupero degli eventi" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
