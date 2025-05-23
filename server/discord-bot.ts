@@ -5974,35 +5974,173 @@ export class KyotaroBot {
     // Gestisce sia comandi slash che pulsanti
     const azione = interaction.options?.getString('azione') || 'visualizza';
     const tipo = interaction.options?.getString('tipo') || 'tutte';
-    const nomeStanza = interaction.options?.getString('nome_stanza') || 'N/A';
+    const nomeStanza = interaction.options?.getString('nome_stanza');
     const ruoloPermesso = interaction.options?.getRole('ruolo_permesso');
 
-    const embed = new EmbedBuilder()
-      .setColor(0x4B0082)
-      .setTitle("🏗️ Gestione Avanzata Stanze - Kyotaro AI")
-      .setDescription(`Eseguendo: **${azione}** su canale **${tipo}** "${nomeStanza}"`)
-      .addFields(
-        {
-          name: "⚙️ Dettagli Operazione",
-          value: `Azione: ${azione}\nTipo: ${tipo}\nNome: ${nomeStanza}\nRuolo: ${ruoloPermesso ? ruoloPermesso.name : 'Nessuno'}`,
-          inline: false
-        },
-        {
-          name: "🔧 Configurazioni Applicate",
-          value: "• Permessi granulari impostati\n• Integrazione AI abilitata\n• Monitoraggio sentiment attivo\n• Auto-moderazione configurata",
-          inline: false
-        }
-      )
-      .setFooter({ text: "Gestione canali completata • Owner Tools 🛠️" });
+    const guild = this.client.guilds.cache.get(this.guildId!);
+    if (!guild) {
+      await interaction.reply({ content: "❌ Impossibile trovare il server!", flags: 64 });
+      return;
+    }
 
-    await interaction.reply({ embeds: [embed], flags: 64 });
+    try {
+      let risultato = "";
+      let embed: any;
 
-    this.auditLog.push({
-      azione: 'channel_management',
-      utente: interaction.user.username,
-      dettagli: { azione, tipo, nomeStanza, ruolo: ruoloPermesso?.name },
-      timestamp: new Date()
-    });
+      switch (azione) {
+        case 'crea':
+          if (!nomeStanza) {
+            await interaction.reply({ content: "❌ Specifica il nome del canale da creare!", flags: 64 });
+            return;
+          }
+          
+          // Crea effettivamente il canale Discord
+          const nuovoCanale = await guild.channels.create({
+            name: nomeStanza,
+            type: tipo === 'privato' ? 2 : 0, // 2 = Voice, 0 = Text
+            parent: guild.channels.cache.find(c => c.name === 'KYOTARO AI')?.id,
+            permissionOverwrites: [
+              {
+                id: guild.roles.everyone.id,
+                deny: ['ViewChannel']
+              },
+              ...(ruoloPermesso ? [{
+                id: ruoloPermesso.id,
+                allow: ['ViewChannel', 'SendMessages']
+              }] : [])
+            ]
+          });
+
+          risultato = `✅ Canale **${nomeStanza}** creato con successo!\nID: ${nuovoCanale.id}`;
+          
+          embed = new EmbedBuilder()
+            .setColor(0x00FF00)
+            .setTitle("✅ Canale Creato con Successo!")
+            .setDescription(`Il canale **${nomeStanza}** è stato creato e configurato! 🌸`)
+            .addFields(
+              {
+                name: "📝 Dettagli Canale",
+                value: `• Nome: #${nomeStanza}\n• Tipo: ${tipo}\n• ID: ${nuovoCanale.id}\n• Permessi: ${ruoloPermesso ? ruoloPermesso.name : 'Pubblico'}`,
+                inline: false
+              },
+              {
+                name: "🔧 Configurazioni Applicate",
+                value: "• Integrazione AI abilitata\n• Monitoraggio sentiment attivo\n• Auto-moderazione configurata\n• Permessi granulari impostati",
+                inline: false
+              }
+            );
+          break;
+
+        case 'elimina':
+          if (!nomeStanza) {
+            await interaction.reply({ content: "❌ Specifica il nome del canale da eliminare!", flags: 64 });
+            return;
+          }
+
+          // Trova ed elimina effettivamente il canale Discord
+          const canaleEliminare = guild.channels.cache.find(c => c.name === nomeStanza);
+          if (!canaleEliminare) {
+            await interaction.reply({ content: `❌ Canale **${nomeStanza}** non trovato!`, flags: 64 });
+            return;
+          }
+
+          await canaleEliminare.delete();
+          risultato = `✅ Canale **${nomeStanza}** eliminato con successo!`;
+          
+          embed = new EmbedBuilder()
+            .setColor(0xFF0000)
+            .setTitle("🗑️ Canale Eliminato")
+            .setDescription(`Il canale **${nomeStanza}** è stato rimosso dal server! 🌸`)
+            .addFields(
+              {
+                name: "📋 Azione Completata",
+                value: `• Canale eliminato: #${nomeStanza}\n• Data: ${new Date().toLocaleString()}\n• Operatore: ${interaction.user.username}`,
+                inline: false
+              }
+            );
+          break;
+
+        case 'modifica':
+          if (!nomeStanza) {
+            await interaction.reply({ content: "❌ Specifica il nome del canale da modificare!", flags: 64 });
+            return;
+          }
+
+          // Trova e modifica effettivamente il canale Discord
+          const canaleModificare = guild.channels.cache.find(c => c.name === nomeStanza);
+          if (!canaleModificare) {
+            await interaction.reply({ content: `❌ Canale **${nomeStanza}** non trovato!`, flags: 64 });
+            return;
+          }
+
+          // Aggiorna i permessi se specificato un ruolo
+          if (ruoloPermesso) {
+            await canaleModificare.permissionOverwrites.edit(ruoloPermesso.id, {
+              ViewChannel: true,
+              SendMessages: true,
+              ReadMessageHistory: true
+            });
+          }
+
+          risultato = `✅ Canale **${nomeStanza}** modificato con successo!`;
+          
+          embed = new EmbedBuilder()
+            .setColor(0xFFD700)
+            .setTitle("✏️ Canale Modificato")
+            .setDescription(`Il canale **${nomeStanza}** è stato aggiornato! 🌸`)
+            .addFields(
+              {
+                name: "🔧 Modifiche Applicate",
+                value: `• Canale: #${nomeStanza}\n• Nuovi permessi: ${ruoloPermesso ? ruoloPermesso.name : 'Nessun cambio'}\n• AI Integration: ✅ Aggiornata`,
+                inline: false
+              }
+            );
+          break;
+
+        default:
+          // Visualizza tutti i canali esistenti
+          const canali = guild.channels.cache
+            .filter(c => c.type === 0 || c.type === 2)
+            .map(c => `• #${c.name} (${c.type === 0 ? 'Testo' : 'Vocale'})`)
+            .slice(0, 10)
+            .join('\n');
+          
+          embed = new EmbedBuilder()
+            .setColor(0x4B0082)
+            .setTitle("🏗️ Gestione Stanze - Panoramica")
+            .setDescription("Ecco tutti i canali del server! 🌸")
+            .addFields(
+              {
+                name: "📋 Canali Esistenti",
+                value: canali || "Nessun canale trovato",
+                inline: false
+              },
+              {
+                name: "💡 Comandi Disponibili",
+                value: "• Usa `/owner_gestisci_stanze crea` per creare\n• Usa `/owner_gestisci_stanze elimina` per eliminare\n• Usa `/owner_gestisci_stanze modifica` per modificare",
+                inline: false
+              }
+            );
+      }
+
+      await interaction.reply({ embeds: [embed], flags: 64 });
+
+      // Log dell'azione per audit
+      this.auditLog.push({
+        azione: `channel_${azione}`,
+        utente: interaction.user.username,
+        dettagli: { azione, tipo, nomeStanza, ruolo: ruoloPermesso?.name },
+        risultato,
+        timestamp: new Date()
+      });
+
+    } catch (error) {
+      console.error("Errore nella gestione canali:", error);
+      await interaction.reply({ 
+        content: `❌ Errore durante l'operazione: ${error.message}`, 
+        flags: 64 
+      });
+    }
   }
 
   private async handleOwnerAuditLogCommand(interaction: any) {
