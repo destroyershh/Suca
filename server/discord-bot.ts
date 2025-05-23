@@ -326,24 +326,17 @@ export class KyotaroBot {
       const baseName = channelNames[Math.floor(Math.random() * channelNames.length)];
       const channelName = `🌸-${baseName}-${Date.now().toString().slice(-4)}`;
 
-      // Create Discord channel
+      // Per ora creiamo solo il canale senza permessi specifici per evitare errori
+      // TODO: Implementare gestione permessi quando avremo utenti Discord reali
       const channel = await guild.channels.create({
         name: channelName,
         type: ChannelType.GuildText,
-        topic: `Canale privato per ${user1.username} e ${user2.username}`,
+        topic: `💕 Canale privato creato da Kyotaro per connessioni autentiche`,
         permissionOverwrites: [
           {
             id: guild.id,
             deny: [PermissionFlagsBits.ViewChannel],
-          },
-          {
-            id: user1.discordId,
-            allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages],
-          },
-          {
-            id: user2.discordId,
-            allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages],
-          },
+          }
         ],
       });
 
