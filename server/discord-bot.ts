@@ -1037,6 +1037,9 @@ export class KyotaroBot {
         await this.handleArchiviaSpazioCommand(interaction);
         break;
       // Comandi di Utilità e Supporto
+      case 'kyotaro':
+        await this.handleKyotaroMainMenuCommand(interaction);
+        break;
       case 'aiuto':
         await this.handleAiutoCommand(interaction);
         break;
@@ -3531,6 +3534,9 @@ export class KyotaroBot {
       case 'calendario_event_select':
         await this.handleCalendarioEventSelection(interaction, selectedValue);
         break;
+      case 'kyotaro_all_commands_select':
+        await this.handleAllCommandsSelection(interaction, selectedValue);
+        break;
       default:
         await interaction.reply({
           content: "🤖 Menu non riconosciuto! Kyotaro sta ancora imparando... 🌸",
@@ -4016,6 +4022,232 @@ export class KyotaroBot {
       .setFooter({ text: "💕 Clicca per partecipare a questo evento romantico! 🌸" });
 
     await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleKyotaroMainMenuCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("🌸 Kyotaro AI - Menu Principale Unificato")
+      .setDescription("Tutti i 29+ comandi di Kyotaro organizzati per categoria! Scegli quello che vuoi fare nel nostro angolo segreto romantico! 💕")
+      .setFooter({ text: "💕 Kyotaro AI - Il tuo assistente romantico personale • 'The Dangers in My Heart' 🌸" });
+
+    // Mega menu dropdown con TUTTI i comandi
+    const Discord = await import('discord.js');
+    const { ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } = Discord;
+    
+    const allCommandsMenu = new ActionRowBuilder()
+      .addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId('kyotaro_all_commands_select')
+          .setPlaceholder('🌸 Scegli qualsiasi comando di Kyotaro AI...')
+          .addOptions([
+            // 💕 INTERAZIONI ROMANTICHE
+            {
+              label: '💕 Suggerisci Icebreaker',
+              description: 'AI genera domande personalizzate (5 tipi)',
+              value: 'cmd_suggerisci_icebreaker',
+              emoji: '💕'
+            },
+            {
+              label: '💓 Invia Battito Cuore',
+              description: 'Battiti animati (4 tipologie emotive)',
+              value: 'cmd_invia_battito_cuore',
+              emoji: '💓'
+            },
+            {
+              label: '🤖 Chiedi a Kyotaro su Noi',
+              description: 'Analisi AI delle vostre affinità',
+              value: 'cmd_chiedi_a_kyotaro_su_noi',
+              emoji: '🤖'
+            },
+            {
+              label: '💌 Confessione Anonima',
+              description: 'Confida segreti del cuore',
+              value: 'cmd_confessione_anonima',
+              emoji: '💌'
+            },
+            {
+              label: '📮 Postino Silenzioso',
+              description: 'Messaggi anonimi romantici',
+              value: 'cmd_postino_silenzioso',
+              emoji: '📮'
+            },
+            {
+              label: '💫 Confessione Anonima Avanzata',
+              description: 'Sistema avanzato confessioni',
+              value: 'cmd_anon_confessione',
+              emoji: '💫'
+            },
+            {
+              label: '👁️ Sguardo Anonimo',
+              description: 'Lancia sguardi discreti',
+              value: 'cmd_anon_sguardo',
+              emoji: '👁️'
+            },
+            // 🎮 MINI-GIOCHI COOPERATIVI
+            {
+              label: '🎮 Mini-Giochi Cooperativi',
+              description: '6 giochi per conoscersi meglio',
+              value: 'cmd_condividi_segreto_minigioco',
+              emoji: '🎮'
+            },
+            {
+              label: '💭 Pensiero Incompleto',
+              description: 'Completa pensieri romantici',
+              value: 'cmd_pensiero_incompleto',
+              emoji: '💭'
+            },
+            {
+              label: '🌊 Sondaggio Animo',
+              description: 'Condividi il tuo stato d\'animo',
+              value: 'cmd_sondaggio_animo',
+              emoji: '🌊'
+            },
+            // 📅 EVENTI E COMMUNITY
+            {
+              label: '📅 Calendario Eventi',
+              description: 'Calendario interattivo con RSVP',
+              value: 'cmd_calendario_eventi',
+              emoji: '📅'
+            },
+            {
+              label: '🎪 Eventi Community',
+              description: 'Visualizza eventi programmati',
+              value: 'cmd_eventi',
+              emoji: '🎪'
+            },
+            {
+              label: '🎯 Proponi Evento',
+              description: 'Proponi eventi con votazione',
+              value: 'cmd_proponi_evento_kyotaro',
+              emoji: '🎯'
+            },
+            {
+              label: '💡 Suggerisci Evento',
+              description: 'AI suggerisce eventi personalizzati',
+              value: 'cmd_suggerisci_evento',
+              emoji: '💡'
+            },
+            {
+              label: '🗳️ Vota Evento',
+              description: 'Sistema democratico di voto',
+              value: 'cmd_vota_evento',
+              emoji: '🗳️'
+            },
+            {
+              label: '🎊 Partecipa Evento',
+              description: 'RSVP automatico agli eventi',
+              value: 'cmd_partecipa_evento',
+              emoji: '🎊'
+            },
+            // 🏠 SPAZI PRIVATI E CRESCITA
+            {
+              label: '🌱 Inizia Percorso',
+              description: 'Questionario interattivo guidato',
+              value: 'cmd_inizia_percorso',
+              emoji: '🌱'
+            },
+            {
+              label: '📔 Diario Segreto',
+              description: 'Scrivi nel tuo diario privato',
+              value: 'cmd_diario',
+              emoji: '📔'
+            },
+            {
+              label: '🏠 Mio Spazio Privato',
+              description: 'Gestisci i tuoi canali privati',
+              value: 'cmd_mio_spazio_privato',
+              emoji: '🏠'
+            },
+            {
+              label: '🎨 Nomina Spazio',
+              description: 'Dai nomi poetici ai tuoi spazi',
+              value: 'cmd_nomina_spazio',
+              emoji: '🎨'
+            },
+            {
+              label: '📚 Archivia Spazio',
+              description: 'Archivia conversazioni importanti',
+              value: 'cmd_archivia_spazio',
+              emoji: '📚'
+            },
+            {
+              label: '📈 Evoluzione',
+              description: 'Monitora la tua crescita romantica',
+              value: 'cmd_evoluzione',
+              emoji: '📈'
+            }
+          ])
+      );
+
+    // Pulsanti di accesso rapido alle categorie più usate
+    const quickAccessButtons = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId('quick_romantic')
+          .setLabel('💕 Romantico')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('💕'),
+        new ButtonBuilder()
+          .setCustomId('quick_games')
+          .setLabel('🎮 Giochi')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('🎮'),
+        new ButtonBuilder()
+          .setCustomId('quick_events')
+          .setLabel('📅 Eventi')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('📅'),
+        new ButtonBuilder()
+          .setCustomId('quick_private')
+          .setLabel('🏠 Privato')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('🏠')
+      );
+
+    // Pulsanti per configurazione e aiuto
+    const adminButtons = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId('quick_help')
+          .setLabel('❓ Aiuto Completo')
+          .setStyle(ButtonStyle.Primary)
+          .setEmoji('❓'),
+        new ButtonBuilder()
+          .setCustomId('quick_setup')
+          .setLabel('⚙️ Configurazione')
+          .setStyle(ButtonStyle.Danger)
+          .setEmoji('⚙️'),
+        new ButtonBuilder()
+          .setCustomId('quick_random')
+          .setLabel('🎲 Comando Casuale')
+          .setStyle(ButtonStyle.Success)
+          .setEmoji('🎲')
+      );
+
+    embed.addFields(
+      {
+        name: "🌸 **Menu Unificato Completo**",
+        value: "Tutti i comandi di Kyotaro sono ora accessibili dal menu dropdown sopra! Scegli qualsiasi funzione e Kyotaro ti guiderà! 💕",
+        inline: false
+      },
+      {
+        name: "🎯 **Accesso Rapido per Categoria**",
+        value: "• **💕 Romantico**: Icebreaker, battiti, confessioni\n• **🎮 Giochi**: Mini-giochi cooperativi e attività\n• **📅 Eventi**: Calendario e community\n• **🏠 Privato**: Spazi personali e crescita",
+        inline: false
+      },
+      {
+        name: "✨ **29+ Comandi Disponibili**",
+        value: "Interazioni romantiche, mini-giochi, eventi, spazi privati, configurazione AI e molto altro! Tutto in un unico menu! 🌸",
+        inline: false
+      }
+    );
+
+    await interaction.reply({ 
+      embeds: [embed], 
+      components: [allCommandsMenu, quickAccessButtons, adminButtons],
+      ephemeral: true 
+    });
   }
 
   private async handleCalendarioEventiCommand(interaction: any) {
