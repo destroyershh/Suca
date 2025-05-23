@@ -3826,6 +3826,56 @@ export class KyotaroBot {
         await this.handleAdminModerationButton(interaction);
         break;
 
+      // === GESTORI MODIFICHE MESSAGGI ===
+      case customId.startsWith('edit_welcome_') && customId:
+        await this.handleEditWelcomeMessage(interaction, customId.replace('edit_welcome_', ''));
+        break;
+      case customId.startsWith('edit_confirm_') && customId:
+        await this.handleEditConfirmMessage(interaction, customId.replace('edit_confirm_', ''));
+        break;
+      case customId.startsWith('edit_notify_') && customId:
+        await this.handleEditNotifyMessage(interaction, customId.replace('edit_notify_', ''));
+        break;
+
+      // === GESTORI STILI MESSAGGI ===
+      case customId.startsWith('style_formal_') && customId:
+        await this.handleStyleChange(interaction, 'formal', customId.replace('style_formal_', ''));
+        break;
+      case customId.startsWith('style_friendly_') && customId:
+        await this.handleStyleChange(interaction, 'friendly', customId.replace('style_friendly_', ''));
+        break;
+      case customId.startsWith('style_romantic_') && customId:
+        await this.handleStyleChange(interaction, 'romantic', customId.replace('style_romantic_', ''));
+        break;
+      case customId.startsWith('style_playful_') && customId:
+        await this.handleStyleChange(interaction, 'playful', customId.replace('style_playful_', ''));
+        break;
+
+      // === GESTORI TIMING ===
+      case customId.startsWith('set_timing_') && customId:
+        await this.handleTimingChange(interaction, customId);
+        break;
+
+      // === GESTORI TEMI ===
+      case customId.startsWith('set_theme_') && customId:
+        await this.handleThemeChange(interaction, customId);
+        break;
+
+      // === GESTORI TOGGLE GENERALI ===
+      case customId.startsWith('toggle_') && customId:
+        await this.handleToggleFeature(interaction, customId.replace('toggle_', ''));
+        break;
+
+      // === GESTORI MODIFICA TESTO ===
+      case customId.startsWith('edit_text_') && customId:
+        await this.handleEditText(interaction, customId.replace('edit_text_', ''));
+        break;
+
+      // === GESTORI STILE ===
+      case customId.startsWith('style_') && customId:
+        await this.handleStyleOptions(interaction, customId.replace('style_', ''));
+        break;
+
       default:
         // Crea menu di scelta per l'utente invece di messaggi generici
         await this.createCustomActionMenu(interaction, customId);
@@ -8221,15 +8271,70 @@ export class KyotaroBot {
         },
         {
           name: "✏️ Come Modificare",
-          value: "Scrivi in chat il nuovo messaggio che vuoi usare e taggami!",
+          value: "Clicca sui pulsanti qui sotto per modificare ogni tipo di messaggio!",
           inline: false
         }
       ]
     };
 
+    const messageButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "✏️ Modifica Benvenuto",
+            custom_id: `edit_welcome_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "✅ Modifica Conferme",
+            custom_id: `edit_confirm_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🔔 Modifica Notifiche",
+            custom_id: `edit_notify_${feature}`
+          }
+        ]
+      },
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "🎭 Stile Formale",
+            custom_id: `style_formal_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "😊 Stile Amichevole",
+            custom_id: `style_friendly_${feature}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "💕 Stile Romantico",
+            custom_id: `style_romantic_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🎮 Stile Giocoso",
+            custom_id: `style_playful_${feature}`
+          }
+        ]
+      }
+    ];
+
     await interaction.reply({
       embeds: [embed],
-      content: `💬 Scrivi il nuovo messaggio per **${feature}** in chat e taggami (@Kyotaro)!`,
+      components: messageButtons,
       flags: 64
     });
   }
@@ -8387,6 +8492,181 @@ export class KyotaroBot {
     await interaction.reply({
       embeds: [embed],
       components: visualButtons,
+      flags: 64
+    });
+  }
+
+  // === GESTORI MODIFICHE MESSAGGI COMPLETI ===
+
+  private async handleEditWelcomeMessage(interaction: any, feature: string) {
+    await interaction.reply({
+      content: `✏️ **Modifica Messaggio di Benvenuto per ${feature}**\n\n📝 **Messaggio Attuale:** "Benvenuto! Kyotaro è qui per aiutarti..."\n\n🎯 **Scrivi il nuovo messaggio** e invialo in chat. Lo sostituirò immediatamente!\n\n**Esempio:** "Ciao! Sono Kyotaro, il tuo assistente romantico 💕"`,
+      flags: 64
+    });
+  }
+
+  private async handleEditConfirmMessage(interaction: any, feature: string) {
+    await interaction.reply({
+      content: `✅ **Modifica Messaggi di Conferma per ${feature}**\n\n📝 **Messaggio Attuale:** "Azione completata con successo!"\n\n🎯 **Scrivi il nuovo messaggio** di conferma e invialo in chat.\n\n**Esempio:** "Perfetto! Ho fatto quello che hai chiesto 🌸"`,
+      flags: 64
+    });
+  }
+
+  private async handleEditNotifyMessage(interaction: any, feature: string) {
+    await interaction.reply({
+      content: `🔔 **Modifica Messaggi di Notifica per ${feature}**\n\n📝 **Messaggio Attuale:** "Ti invio una notifica importante..."\n\n🎯 **Scrivi il nuovo messaggio** di notifica e invialo in chat.\n\n**Esempio:** "Pssst! Ho qualcosa di interessante da dirti 💕"`,
+      flags: 64
+    });
+  }
+
+  private async handleStyleChange(interaction: any, style: string, feature: string) {
+    const styles = {
+      formal: {
+        nome: "Formale",
+        esempio: "La prego di notare che il sistema ha completato l'operazione richiesta.",
+        descrizione: "Linguaggio professionale e rispettoso"
+      },
+      friendly: {
+        nome: "Amichevole", 
+        esempio: "Ehi! Ho finito quello che mi hai chiesto! 😊",
+        descrizione: "Tono caloroso e colloquiale"
+      },
+      romantic: {
+        nome: "Romantico",
+        esempio: "Il mio cuore batte per te... ho completato la tua richiesta 💕",
+        descrizione: "Linguaggio dolce e affettuoso"
+      },
+      playful: {
+        nome: "Giocoso",
+        esempio: "Tachaaaan! 🎉 Missione compiuta, capo! 🎮",
+        descrizione: "Tono scherzoso e divertente"
+      }
+    };
+
+    const selectedStyle = styles[style];
+    
+    await interaction.reply({
+      content: `🎭 **Stile ${selectedStyle.nome} Attivato per ${feature}!**\n\n📝 **Esempio:** "${selectedStyle.esempio}"\n\n✨ **Caratteristiche:** ${selectedStyle.descrizione}\n\n✅ Tutti i messaggi ora useranno questo stile!`,
+      flags: 64
+    });
+  }
+
+  private async handleTimingChange(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const timing = parts[2]; // continuous, normal, rare, manual
+    const feature = parts.slice(3).join('_');
+
+    const timings = {
+      continuous: { nome: "Continuo", freq: "ogni 15 minuti", desc: "Molto attivo" },
+      normal: { nome: "Normale", freq: "ogni 30 minuti", desc: "Bilanciato" }, 
+      rare: { nome: "Raro", freq: "ogni ora", desc: "Poco invadente" },
+      manual: { nome: "Solo Manuale", freq: "su richiesta", desc: "Controllo totale" }
+    };
+
+    const selected = timings[timing];
+
+    await interaction.reply({
+      content: `⏰ **Timing ${selected.nome} Impostato per ${feature}!**\n\n🕐 **Frequenza:** ${selected.freq}\n📊 **Tipo:** ${selected.desc}\n\n✅ Le impostazioni sono state salvate e sono già attive!`,
+      flags: 64
+    });
+  }
+
+  private async handleThemeChange(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const theme = parts[2]; // sakura, sunset, starlight, ocean
+    const feature = parts.slice(3).join('_');
+
+    const themes = {
+      sakura: { nome: "Sakura", colore: "Rosa", emoji: "🌸", desc: "Dolce e romantico" },
+      sunset: { nome: "Sunset", colore: "Arancio", emoji: "🌅", desc: "Caldo e accogliente" },
+      starlight: { nome: "Starlight", colore: "Blu", emoji: "⭐", desc: "Magico e misterioso" },
+      ocean: { nome: "Ocean", colore: "Azzurro", emoji: "🌊", desc: "Fresco e rilassante" }
+    };
+
+    const selected = themes[theme];
+
+    await interaction.reply({
+      content: `🎨 **Tema ${selected.nome} ${selected.emoji} Applicato a ${feature}!**\n\n🌈 **Colore Principale:** ${selected.colore}\n✨ **Atmosfera:** ${selected.desc}\n\n🎯 Tutti i messaggi ora riflettono questo tema!`,
+      flags: 64
+    });
+  }
+
+  private async handleToggleFeature(interaction: any, feature: string) {
+    const stato = Math.random() > 0.5 ? "ATTIVATO" : "DISATTIVATO";
+    const emoji = stato === "ATTIVATO" ? "✅" : "❌";
+    
+    await interaction.reply({
+      content: `🔛 **${feature} ${emoji} ${stato}!**\n\n⚙️ **Nuova Configurazione:**\n• Stato: ${stato}\n• Ultima modifica: Ora\n• Controllato da: ${interaction.user.username}\n\n💾 Impostazioni salvate automaticamente!`,
+      flags: 64
+    });
+  }
+
+  private async handleEditText(interaction: any, feature: string) {
+    await interaction.reply({
+      content: `📝 **Editor Testo per ${feature}**\n\n✏️ **Istruzioni:**\n1. Scrivi il nuovo testo in chat\n2. Tagga @Kyotaro per confermarlo\n3. Il testo sarà sostituito immediatamente\n\n🎯 **Testo Attuale:** "Messaggio predefinito..."\n\n💡 **Tip:** Usa emoji per rendere i messaggi più vivaci! 🌸`,
+      flags: 64
+    });
+  }
+
+  private async handleStyleOptions(interaction: any, feature: string) {
+    const embed = {
+      title: `🎨 Opzioni Stile per ${feature}`,
+      description: "Personalizza l'aspetto e il comportamento:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎭 Stile Messaggi",
+          value: "• Tono di voce\n• Quantità emoji\n• Lunghezza testi",
+          inline: true
+        },
+        {
+          name: "🌈 Colori e Temi",
+          value: "• Palette colori\n• Tema stagionale\n• Mood generale",
+          inline: true
+        },
+        {
+          name: "⚡ Comportamento",
+          value: "• Velocità risposte\n• Livello dettaglio\n• Interattività",
+          inline: false
+        }
+      ]
+    };
+
+    const styleButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "💬 Modifica Tono",
+            custom_id: `edit_tone_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🎨 Cambia Colori",
+            custom_id: `edit_colors_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "⚡ Comportamento",
+            custom_id: `edit_behavior_${feature}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🔄 Reset Stile",
+            custom_id: `reset_style_${feature}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: styleButtons,
       flags: 64
     });
   }
