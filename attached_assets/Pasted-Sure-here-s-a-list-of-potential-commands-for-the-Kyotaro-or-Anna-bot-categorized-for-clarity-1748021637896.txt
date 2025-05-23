@@ -1,0 +1,57 @@
+Sure, here's a list of potential commands for the "Kyotaro" (or "Anna") bot, categorized for clarity:
+Comandi del Bot "Kyotaro" (o "Anna")
+Comandi per Iniziare e Gestire il Profilo/Pensieri:
+ * /inizio_percorso:
+   * Descrizione: Avvia l'utente nel sistema del bot, fornendo una breve introduzione e le prime istruzioni. Potrebbe avviare un breve "questionario" non tradizionale per impostare le preferenze iniziali (es. "Qual è il tuo genere letterario preferito?", "Qual è la cosa che ti imbarazza di più?").
+   * Permessi: Tutti gli utenti.
+ * /diario [pensiero/osservazione]:
+   * Descrizione: Consente all'utente di registrare un pensiero, una riflessione o un'osservazione privata. Questo input viene utilizzato dal bot per affinare l'algoritmo di affinità (in modo anonimo). Il contenuto non è visibile ad altri.
+   * Alias: /registra_pensiero, /rifletti
+   * Permessi: Tutti gli utenti.
+ * /anon_confessione [il_tuo_testo]:
+   * Descrizione: Invia un messaggio anonimo al canale #confessioni-silenti. Utile per esprimere sentimenti o insicurezze senza esporsi.
+   * Permessi: Tutti gli utenti.
+ * /anon_sguardo [descrizione_osservazione]:
+   * Descrizione: Invia una descrizione anonima e rispettosa di un "momento" o "impressione" osservata su un utente (senza menzionare nomi direttamente, ma magari riferendosi a un'azione o una reazione specifica) al canale #l'angolo-dello-sguardo.
+   * Permessi: Tutti gli utenti.
+Comandi per Interagire e Scoprire:
+ * /eventi:
+   * Descrizione: Mostra gli eventi di gruppo "senza impegno" in programma organizzati dal bot (es. serate film, sessioni di lettura).
+   * Permessi: Tutti gli utenti.
+ * /partecipa_evento [ID_evento]:
+   * Descrizione: Permette all'utente di iscriversi a un evento specifico organizzato dal bot.
+   * Permessi: Tutti gli utenti.
+ * /invia_pensiero_anonimo [ID_utente] [messaggio]:
+   * Descrizione: Invia un messaggio completamente anonimo a un utente specifico. Il bot applica filtri per contenuti inappropriati e limiti di invio.
+   * Permessi: Tutti gli utenti (con restrizioni/cooldown).
+ * /i_miei_badge:
+   * Descrizione: Mostra i "badge" o i "livelli" di "Evoluzione del Cuore" che l'utente ha sbloccato.
+   * Permessi: Tutti gli utenti.
+Comandi di Gestione Canali Privati (Automatici ma con Possibilità di Interazione):
+ * /mio_spazio_privato:
+   * Descrizione: Se l'utente fa parte di un canale privato temporaneo o permanente creato dal bot, questo comando gli darà un link diretto o un promemoria per accedervi.
+   * Permessi: Solo utenti con ruoli "Amico Inatteso" o "Connessione Profonda".
+ * /nomina_spazio [nuovo_nome]:
+   * Descrizione: (Disponibile solo per i canali "Connessione Profonda" permanenti). Consente ai membri di quel canale di scegliere un nome personalizzato per il loro spazio privato.
+   * Permessi: Membri del ruolo "Connessione Profonda".
+ * /archivia_spazio:
+   * Descrizione: (Solo per canali temporanei, con limiti). Permette ai membri di un canale "Amico Inatteso" di richiedere l'archiviazione (o la cancellazione anticipata) del loro spazio privato se non è più necessario.
+   * Permessi: Membri del ruolo "Amico Inatteso".
+Comandi di Utilità e Supporto:
+ * /aiuto:
+   * Descrizione: Mostra un elenco di tutti i comandi disponibili e una breve descrizione di ciascuno.
+   * Permessi: Tutti gli utenti.
+ * /segnala [tipo_problema] [descrizione]:
+   * Descrizione: Permette agli utenti di segnalare un problema, un abuso o un comportamento inappropriato al team di moderazione.
+   * Permessi: Tutti gli utenti.
+Comandi per i Moderatori (Solo per Staff del Server):
+ * /mod_verifica_affinità [ID_utente1] [ID_utente2]:
+   * Descrizione: (Solo per i moderatori) Permette di visualizzare il punteggio di affinità tra due utenti per scopi di debugging o monitoraggio (senza rivelare dati sensibili).
+   * Permessi: Ruolo Moderatore.
+ * /mod_assegna_ruolo [ID_utente] [nome_ruolo]:
+   * Descrizione: (Solo per i moderatori) Assegna manualmente un ruolo specifico a un utente, bypassando il sistema automatico del bot.
+   * Permessi: Ruolo Moderatore.
+ * /mod_gestisci_spazio [ID_canale] [azione: es. cancella/riattiva]:
+   * Descrizione: (Solo per i moderatori) Per gestire manualmente i canali privati creati dal bot.
+   * Permessi: Ruolo Moderatore.
+Questa struttura di comandi offre agli utenti un controllo sufficiente sulle loro interazioni, mantenendo al contempo la natura semi-automatica e discreta del bot, fedele all'ispirazione di "The Dangers in My Heart".

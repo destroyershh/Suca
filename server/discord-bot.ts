@@ -21,15 +21,25 @@ export class KyotaroBot {
   }
 
   private setupEventHandlers() {
-    this.client.on("ready", () => {
+    this.client.on("ready", async () => {
       console.log(`🌸 Kyotaro Bot è online come ${this.client.user?.tag}!`);
-      this.setupSlashCommands();
+      
+      // Configura comandi per tutti i server esistenti
+      const guilds = Array.from(this.client.guilds.cache.values());
+      for (const guild of guilds) {
+        this.guildId = guild.id;
+        console.log(`🎌 Configurando server esistente: ${guild.name}`);
+        await this.setupServer(guild.id);
+        await this.setupSlashCommands();
+      }
+      
       this.startPeriodicTasks();
     });
 
     this.client.on("guildCreate", async (guild) => {
       console.log(`🎌 Aggiunto al server: ${guild.name}`);
       await this.setupServer(guild.id);
+      await this.setupSlashCommands();
     });
 
     this.client.on("messageCreate", async (message) => {
@@ -103,12 +113,15 @@ export class KyotaroBot {
     const guild = this.client.guilds.cache.get(guildId);
     if (!guild) return;
 
-    // Store server info
-    await storage.createServer({
-      discordId: guildId,
-      name: guild.name,
-      ownerId: guild.ownerId,
-    });
+    // Store server info (only if not exists)
+    const existingServer = await storage.getServerByDiscordId(guildId);
+    if (!existingServer) {
+      await storage.createServer({
+        discordId: guildId,
+        name: guild.name,
+        ownerId: guild.ownerId,
+      });
+    }
 
     // Create main channels if they don't exist
     await this.createMainChannels(guild);
@@ -458,7 +471,12 @@ export class KyotaroBot {
   // === NUOVE FUNZIONALITÀ AVANZATE ===
 
   private async setupSlashCommands() {
-    if (!this.guildId) return;
+    if (!this.guildId) {
+      console.log("❌ Non posso configurare i comandi: guildId non disponibile");
+      return;
+    }
+
+    console.log(`🔧 Configurando comandi slash per il server: ${this.guildId}`);
 
     const commands = [
       {
