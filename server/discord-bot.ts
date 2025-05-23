@@ -117,7 +117,7 @@ export class KyotaroBot {
           console.error("Errore comando slash:", error);
           await interaction.reply({ 
             content: "Ops! Qualcosa è andato storto... 😅", 
-            ephemeral: true 
+            flags: 64
           });
         }
       } else if (interaction.isButton()) {
@@ -127,7 +127,7 @@ export class KyotaroBot {
           console.error("Errore pulsante:", error);
           await interaction.reply({ 
             content: "Errore nel processare il pulsante! 😅", 
-            ephemeral: true 
+            flags: 64
           });
         }
       } else if (interaction.isStringSelectMenu()) {
@@ -137,7 +137,7 @@ export class KyotaroBot {
           console.error("Errore menu:", error);
           await interaction.reply({ 
             content: "Errore nel processare il menu! 😅", 
-            ephemeral: true 
+            flags: 64
           });
         }
       }
@@ -1134,12 +1134,12 @@ export class KyotaroBot {
       await interaction.user.send({ embeds: [embed] });
       await interaction.reply({ 
         content: "📔 Ti ho aperto il Diario dei Pensieri nei messaggi privati! Vai a vedere... ✨", 
-        ephemeral: true 
+        flags: 64 
       });
     } catch (error) {
       await interaction.reply({ 
         content: "Non riesco ad inviarti un messaggio privato! Assicurati che i DM siano abilitati. 😅", 
-        ephemeral: true 
+        flags: 64 
       });
     }
   }
@@ -1151,7 +1151,7 @@ export class KyotaroBot {
     if (!targetUser || !message) {
       await interaction.reply({ 
         content: "Per favore specifica sia l'utente che il messaggio! 📝", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1159,7 +1159,7 @@ export class KyotaroBot {
     if (targetUser.id === interaction.user.id) {
       await interaction.reply({ 
         content: "Non puoi inviare un messaggio anonimo a te stesso! 😅", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1167,7 +1167,7 @@ export class KyotaroBot {
     if (message.length > 500) {
       await interaction.reply({ 
         content: "Il messaggio è troppo lungo! Massimo 500 caratteri. 📏", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1176,7 +1176,7 @@ export class KyotaroBot {
     if (this.containsInappropriateContent(message)) {
       await interaction.reply({ 
         content: "Il messaggio contiene contenuti inappropriati. Ricorda di essere sempre rispettoso! 🌸", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1197,12 +1197,12 @@ export class KyotaroBot {
       await targetUser.send({ embeds: [embed] });
       await interaction.reply({ 
         content: `💌 Il tuo pensiero anonimo è stato consegnato a ${targetUser.username}! ✨`, 
-        ephemeral: true 
+        flags: 64 
       });
     } catch (error) {
       await interaction.reply({ 
         content: `Non riesco a inviare il messaggio a ${targetUser.username}. Forse ha i DM disabilitati. 😔`, 
-        ephemeral: true 
+        flags: 64 
       });
     }
   }
@@ -1214,7 +1214,7 @@ export class KyotaroBot {
     if (!content) {
       await interaction.reply({ 
         content: "Per favore scrivi il contenuto della confessione! 📝", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1222,7 +1222,7 @@ export class KyotaroBot {
     if (content.length > 1000) {
       await interaction.reply({ 
         content: "La confessione è troppo lunga! Massimo 1000 caratteri. 📏", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1230,7 +1230,7 @@ export class KyotaroBot {
     if (this.containsInappropriateContent(content)) {
       await interaction.reply({ 
         content: "La confessione contiene contenuti inappropriati. Mantieni tutto rispettoso! 🌸", 
-        ephemeral: true 
+        flags: 64 
       });
       return;
     }
@@ -1241,12 +1241,12 @@ export class KyotaroBot {
       await this.sendAnonymousConfession(content, tags);
       await interaction.reply({ 
         content: "💕 La tua confessione anonima è stata pubblicata! Vai a vedere nel canale confessioni-silenti. ✨", 
-        ephemeral: true 
+        flags: 64 
       });
     } catch (error) {
       await interaction.reply({ 
         content: "Ops! Non sono riuscito a pubblicare la confessione. 😅", 
-        ephemeral: true 
+        flags: 64 
       });
     }
   }
@@ -1257,7 +1257,7 @@ export class KyotaroBot {
       if (!userFromDb) {
         await interaction.reply({ 
           content: "Non ho ancora informazioni su di te! Inizia a interagire nel server. 🌱", 
-          ephemeral: true 
+          flags: 64 
         });
         return;
       }
@@ -1282,12 +1282,12 @@ export class KyotaroBot {
         .setFooter({ text: "Continua a interagire per sbloccare nuovi livelli! 💕" })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [embed], ephemeral: true });
+      await interaction.reply({ embeds: [embed], flags: 64 });
     } catch (error) {
       console.error("Errore comando evoluzione:", error);
       await interaction.reply({ 
         content: "Non riesco a recuperare le tue informazioni al momento. 😅", 
-        ephemeral: true 
+        flags: 64 
       });
     }
   }
@@ -3292,7 +3292,7 @@ export class KyotaroBot {
       default:
         await interaction.reply({
           content: "🤖 Funzione non ancora implementata! Kyotaro sta ancora imparando... 🌸",
-          ephemeral: true
+          flags: 64
         });
     }
   }
@@ -3386,11 +3386,11 @@ export class KyotaroBot {
       .setTimestamp()
       .setFooter({ text: "Kyotaro AI • Sistema di configurazione 🎛️" });
 
-    await interaction.followUp({ embeds: [embed], ephemeral: true });
+    await interaction.followUp({ embeds: [embed], flags: 64 });
   }
 
   private async inviaNotificaAzione(interaction: any, messaggio: string) {
-    await interaction.followUp({ content: messaggio, ephemeral: true });
+    await interaction.followUp({ content: messaggio, flags: 64 });
   }
 
   private async creaEventoRapido(interaction: any) {
@@ -3414,7 +3414,7 @@ export class KyotaroBot {
       })
       .setFooter({ text: "Evento creato automaticamente • Kyotaro AI 🎪" });
 
-    await interaction.followUp({ embeds: [embed], ephemeral: true });
+    await interaction.followUp({ embeds: [embed], flags: 64 });
   }
 
   private async mostraAffinitaLive(interaction: any) {
@@ -3441,7 +3441,7 @@ export class KyotaroBot {
       )
       .setFooter({ text: "Dati aggiornati in tempo reale • Kyotaro AI Analytics 📊" });
 
-    await interaction.followUp({ embeds: [embed], ephemeral: true });
+    await interaction.followUp({ embeds: [embed], flags: 64 });
   }
 
   private async regolaSogliaAffinita(interaction: any) {
@@ -3463,13 +3463,13 @@ export class KyotaroBot {
       )
       .setFooter({ text: "Modifica tramite comando /owner_setup per cambiare la soglia 🎯" });
 
-    await interaction.followUp({ embeds: [embed], ephemeral: true });
+    await interaction.followUp({ embeds: [embed], flags: 64 });
   }
 
   private async apriGestioneCalendario(interaction: any) {
     await interaction.followUp({ 
       content: "📅 Aprendo il calendario completo con `/calendario_eventi`...", 
-      ephemeral: true 
+      flags: 64 
     });
   }
 
@@ -3487,7 +3487,7 @@ export class KyotaroBot {
       })
       .setFooter({ text: "Salva questo file per backup delle tue impostazioni! 💾" });
 
-    await interaction.followUp({ embeds: [embed], ephemeral: true });
+    await interaction.followUp({ embeds: [embed], flags: 64 });
   }
 
   private async resetSistema(interaction: any) {
@@ -3502,7 +3502,7 @@ export class KyotaroBot {
       })
       .setFooter({ text: "Usa /owner_setup per un reset guidato sicuro! ⚠️" });
 
-    await interaction.followUp({ embeds: [embed], ephemeral: true });
+    await interaction.followUp({ embeds: [embed], flags: 64 });
   }
 
   private async handleSelectMenuInteraction(interaction: any) {
@@ -3540,7 +3540,7 @@ export class KyotaroBot {
       default:
         await interaction.reply({
           content: "🤖 Menu non riconosciuto! Kyotaro sta ancora imparando... 🌸",
-          ephemeral: true
+          flags: 64
         });
     }
   }
@@ -3708,7 +3708,7 @@ export class KyotaroBot {
     // Handler per menu eventi (da implementare)
     await interaction.reply({
       content: `🎪 Hai selezionato: ${tipo}! Questa funzione sarà presto disponibile! 💕`,
-      ephemeral: true
+      flags: 64
     });
   }
 
@@ -4261,7 +4261,7 @@ export class KyotaroBot {
     await interaction.reply({ 
       embeds: [embed], 
       components: [allCommandsMenu, quickAccessButtons, adminButtons],
-      ephemeral: true 
+      flags: 64 
     });
   }
 
