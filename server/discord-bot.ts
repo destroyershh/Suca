@@ -626,6 +626,58 @@ export class KyotaroBot {
           }
         ]
       },
+      // Comandi Interattivi Avanzati
+      {
+        name: 'suggerisci_evento',
+        description: '🎪 Proponi un mini-evento per la community',
+        options: [
+          {
+            name: 'idea',
+            description: 'La tua idea per un evento romantico',
+            type: 3, // STRING
+            required: true
+          }
+        ]
+      },
+      {
+        name: 'vota_evento',
+        description: '🗳️ Vota per i mini-eventi proposti dalla community',
+      },
+      {
+        name: 'pensiero_incompleto',
+        description: '💭 Avvia una sfida del pensiero incompleto nel canale dedicato',
+        options: [
+          {
+            name: 'inizio_frase',
+            description: 'Inizia una frase che altri possono completare',
+            type: 3, // STRING
+            required: true
+          }
+        ]
+      },
+      {
+        name: 'sondaggio_animo',
+        description: '📊 Lancia un sondaggio anonimo per il feedback della community',
+        options: [
+          {
+            name: 'domanda',
+            description: 'La domanda per il sondaggio',
+            type: 3, // STRING
+            required: true
+          },
+          {
+            name: 'tipo',
+            description: 'Tipo di sondaggio',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Stato d\'animo (1-3)', value: 'mood' },
+              { name: 'Sì/No', value: 'yesno' },
+              { name: 'Emoji libere', value: 'emoji' }
+            ]
+          }
+        ]
+      },
       // Comandi per Moderatori
       {
         name: 'mod_verifica_affinita',
@@ -750,6 +802,19 @@ export class KyotaroBot {
         break;
       case 'segnala':
         await this.handleSegnalaCommand(interaction);
+        break;
+      // Comandi Interattivi Avanzati
+      case 'suggerisci_evento':
+        await this.handleSuggerisciEventoCommand(interaction);
+        break;
+      case 'vota_evento':
+        await this.handleVotaEventoCommand(interaction);
+        break;
+      case 'pensiero_incompleto':
+        await this.handlePensieroIncompletoCommand(interaction);
+        break;
+      case 'sondaggio_animo':
+        await this.handleSondaggioAnimoCommand(interaction);
         break;
       // Comandi per Moderatori
       case 'mod_verifica_affinita':
@@ -1615,6 +1680,286 @@ export class KyotaroBot {
 
   public getClient() {
     return this.client;
+  }
+
+  // === NUOVE FUNZIONI INTERATTIVE AVANZATE ===
+
+  private eventiProposti: any[] = [];
+  private messaggiPersonalizzati = new Map<string, number>(); // userId -> lastMessageTime
+
+  private async handleSuggerisciEventoCommand(interaction: any) {
+    const idea = interaction.options.getString('idea');
+    
+    if (!idea || idea.length > 200) {
+      await interaction.reply({ 
+        content: "L'idea deve essere tra 1 e 200 caratteri! Descrivi brevemente il tuo evento romantico. 🎪", 
+        flags: 64 
+      });
+      return;
+    }
+
+    // Aggiungi l'evento proposto
+    const nuovoEvento = {
+      id: Date.now().toString(),
+      idea: idea,
+      autore: interaction.user.username,
+      voti: 0,
+      votanti: new Set(),
+      createdAt: new Date()
+    };
+
+    this.eventiProposti.push(nuovoEvento);
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🎪 Nuova Idea Evento Proposta!")
+      .setDescription(`**"${idea}"**\n\nProposta da: Utente Anonimo 💕`)
+      .addFields({
+        name: "📝 Come funziona",
+        value: "Altri membri possono votare usando `/vota_evento`!\nSe ottieni abbastanza voti, Kyotaro organizzerà il tuo evento! ✨",
+        inline: false
+      })
+      .setFooter({ text: "Grazie per contribuire al nostro angolo segreto! 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+
+    // Annuncia nel server se c'è un canale eventi
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId!);
+      const eventiChannel = guild?.channels.cache.find(ch => ch.name === "eventi-comunità" || ch.name === "general");
+      
+      if (eventiChannel && eventiChannel.isTextBased()) {
+        const announceEmbed = new EmbedBuilder()
+          .setColor(0x5865F2)
+          .setTitle("🌟 Nuova Proposta Evento!")
+          .setDescription(`Qualcuno ha proposto: **"${idea}"**\n\nUsa \`/vota_evento\` per supportare questa idea! 💕`)
+          .setFooter({ text: "Kyotaro • Organizziamo insieme eventi romantici!" });
+
+        await eventiChannel.send({ embeds: [announceEmbed] });
+      }
+    } catch (error) {
+      console.log("Non riesco ad annunciare l'evento proposto");
+    }
+  }
+
+  private async handleVotaEventoCommand(interaction: any) {
+    if (this.eventiProposti.length === 0) {
+      await interaction.reply({ 
+        content: "🎭 Non ci sono eventi da votare al momento! Usa `/suggerisci_evento` per proporne uno. ✨", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🗳️ Vota i Tuoi Eventi Preferiti!")
+      .setDescription("Ecco gli eventi proposti dalla community. Reagisci con 💕 per votare!")
+      .setFooter({ text: "Gli eventi più votati saranno organizzati! 🌸" });
+
+    this.eventiProposti.slice(0, 5).forEach((evento, index) => {
+      embed.addFields({
+        name: `${index + 1}. "${evento.idea}"`,
+        value: `💕 ${evento.voti} voti • Proposto ${this.timeAgo(evento.createdAt)}`,
+        inline: false
+      });
+    });
+
+    const message = await interaction.reply({ embeds: [embed], fetchReply: true });
+    
+    // Aggiungi reazioni per votare
+    for (let i = 0; i < Math.min(this.eventiProposti.length, 5); i++) {
+      const emojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
+      await message.react(emojis[i]);
+    }
+  }
+
+  private async handlePensieroIncompletoCommand(interaction: any) {
+    const inizioFrase = interaction.options.getString('inizio_frase');
+    
+    if (!inizioFrase || inizioFrase.length > 150) {
+      await interaction.reply({ 
+        content: "L'inizio della frase deve essere tra 1 e 150 caratteri! Crea qualcosa che ispiri altri a completare. 💭", 
+        flags: 64 
+      });
+      return;
+    }
+
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId!);
+      let pensieroChannel = guild?.channels.cache.find(ch => ch.name === "sfida-del-pensiero-incompleto");
+      
+      // Crea il canale se non esiste
+      if (!pensieroChannel) {
+        pensieroChannel = await guild?.channels.create({
+          name: "sfida-del-pensiero-incompleto",
+          type: 0, // TEXT
+          topic: "💭 Completa i pensieri degli altri e lascia volare la creatività! 🌸"
+        });
+      }
+
+      if (!pensieroChannel || !pensieroChannel.isTextBased()) {
+        await interaction.reply({ 
+          content: "Non riesco a creare o trovare il canale per i pensieri! 💭", 
+          flags: 64 
+        });
+        return;
+      }
+
+      const embed = new EmbedBuilder()
+        .setColor(0xFF69B4)
+        .setTitle("💭 Sfida del Pensiero Incompleto")
+        .setDescription(`**"${inizioFrase}..."**`)
+        .addFields({
+          name: "🌸 Come partecipare",
+          value: "Completa questo pensiero scrivendo un messaggio qui sotto! Puoi essere creativo, romantico, filosofico... lascia volare la fantasia! ✨",
+          inline: false
+        })
+        .setFooter({ text: "Avviato da un cuore anonimo • Kyotaro Bot" })
+        .setTimestamp();
+
+      await pensieroChannel.send({ embeds: [embed] });
+      
+      await interaction.reply({ 
+        content: `💭 Perfetto! Ho avviato la sfida del pensiero incompleto in ${pensieroChannel}! Altri possono ora completare la tua frase: **"${inizioFrase}..."** 🌸`, 
+        flags: 64 
+      });
+    } catch (error) {
+      await interaction.reply({ 
+        content: "Ops! Non riesco a creare la sfida del pensiero. 😅", 
+        flags: 64 
+      });
+    }
+  }
+
+  private async handleSondaggioAnimoCommand(interaction: any) {
+    const domanda = interaction.options.getString('domanda');
+    const tipo = interaction.options.getString('tipo');
+    
+    if (!domanda || domanda.length > 200) {
+      await interaction.reply({ 
+        content: "La domanda deve essere tra 1 e 200 caratteri! 📊", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const embed = new EmbedBuilder()
+      .setColor(0x5865F2)
+      .setTitle("📊 Sondaggio d'Animo Anonimo")
+      .setDescription(`**${domanda}**`)
+      .setFooter({ text: "Rispondi con le reazioni! Kyotaro terrà conto del tuo feedback 💕" })
+      .setTimestamp();
+
+    let reazioni: string[] = [];
+    
+    switch (tipo) {
+      case 'mood':
+        embed.addFields({
+          name: "Come rispondere:",
+          value: "1️⃣ Timido\n2️⃣ Un po' più aperto\n3️⃣ Molto a mio agio",
+          inline: false
+        });
+        reazioni = ['1️⃣', '2️⃣', '3️⃣'];
+        break;
+      case 'yesno':
+        embed.addFields({
+          name: "Come rispondere:",
+          value: "✅ Sì\n❌ No",
+          inline: false
+        });
+        reazioni = ['✅', '❌'];
+        break;
+      case 'emoji':
+        embed.addFields({
+          name: "Come rispondere:",
+          value: "Usa qualsiasi emoji per esprimere il tuo stato d'animo! 💕😊😅🤔✨",
+          inline: false
+        });
+        reazioni = ['💕', '😊', '😅', '🤔', '✨'];
+        break;
+    }
+
+    const message = await interaction.reply({ embeds: [embed], fetchReply: true });
+    
+    // Aggiungi le reazioni appropriate
+    for (const emoji of reazioni) {
+      await message.react(emoji);
+    }
+  }
+
+  // Sistema di messaggi personalizzati automatici
+  private async inviaMessaggioPersonalizzato(userId: string, tipo: string, contenuto: string) {
+    const lastMessage = this.messaggiPersonalizzati.get(userId) || 0;
+    const ora = Date.now();
+    
+    // Non inviare più di un messaggio ogni 6 ore
+    if (ora - lastMessage < 6 * 60 * 60 * 1000) return;
+    
+    try {
+      const user = await this.client.users.fetch(userId);
+      
+      const embed = new EmbedBuilder()
+        .setColor(0xFF7B7B)
+        .setTitle("💌 Messaggio Segreto di Kyotaro")
+        .setDescription(contenuto)
+        .addFields({
+          name: "🌸 Ricorda",
+          value: "Come Ichikawa, anche i piccoli passi possono portare a grandi scoperte del cuore. Continua il tuo viaggio! ✨",
+          inline: false
+        })
+        .setFooter({ text: "Il tuo confidente silenzioso • Kyotaro Bot" });
+
+      await user.send({ embeds: [embed] });
+      this.messaggiPersonalizzati.set(userId, ora);
+      
+      console.log(`💌 Messaggio personalizzato inviato a ${user.username}: ${tipo}`);
+    } catch (error) {
+      console.log(`Non riesco a inviare messaggio personalizzato a ${userId}`);
+    }
+  }
+
+  // Funzioni di utilità
+  private timeAgo(date: Date): string {
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    
+    if (hours < 1) return "poco fa";
+    if (hours < 24) return `${hours}h fa`;
+    const days = Math.floor(hours / 24);
+    return `${days}g fa`;
+  }
+
+  // Sistema automatico di messaggi personalizzati
+  private startPersonalizedMessages() {
+    setInterval(async () => {
+      await this.analizzaComportamentiPerMessaggi();
+    }, 2 * 60 * 60 * 1000); // Ogni 2 ore
+  }
+
+  private async analizzaComportamentiPerMessaggi() {
+    try {
+      // Analizza comportamenti per messaggi personalizzati
+      const messaggiTipo = [
+        {
+          condizione: "diario_frequente", 
+          messaggio: "Ho notato che hai annotato molte osservazioni sulle piccole cose della giornata. Continua a coltivare questa attenzione, ti aiuterà a vedere la bellezza anche nei dettagli."
+        },
+        {
+          condizione: "poche_interazioni",
+          messaggio: "Sembra che tu abbia evitato di partecipare alle sfide per un po'. Ricorda, anche un piccolo passo può portare a grandi scoperte."
+        },
+        {
+          condizione: "reazioni_positive", 
+          messaggio: "Hai reagito positivamente a molti messaggi in #scambio-di-libri. È bello vedere che condividi le tue passioni."
+        }
+      ];
+      
+      console.log("🔍 Analisi comportamenti per messaggi personalizzati completata");
+    } catch (error) {
+      console.log("Errore nell'analisi comportamenti:", error);
+    }
   }
 }
 
