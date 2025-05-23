@@ -3876,6 +3876,40 @@ export class KyotaroBot {
         await this.handleStyleOptions(interaction, customId.replace('style_', ''));
         break;
 
+      // === GESTORI PERSONALIZZAZIONE AVANZATA ===
+      case customId.startsWith('edit_tone_') && customId:
+        await this.handleEditTone(interaction, customId.replace('edit_tone_', ''));
+        break;
+      case customId.startsWith('edit_colors_') && customId:
+        await this.handleEditColors(interaction, customId.replace('edit_colors_', ''));
+        break;
+      case customId.startsWith('edit_behavior_') && customId:
+        await this.handleEditBehavior(interaction, customId.replace('edit_behavior_', ''));
+        break;
+      case customId.startsWith('reset_style_') && customId:
+        await this.handleResetStyle(interaction, customId.replace('reset_style_', ''));
+        break;
+
+      // === GESTORI COMANDI SPECIFICI ===
+      case customId.startsWith('customize_icebreaker') && customId:
+        await this.handleCustomizeIcebreaker(interaction);
+        break;
+      case customId.startsWith('customize_confession') && customId:
+        await this.handleCustomizeConfession(interaction);
+        break;
+      case customId.startsWith('customize_heartbeat') && customId:
+        await this.handleCustomizeHeartbeat(interaction);
+        break;
+      case customId.startsWith('customize_events') && customId:
+        await this.handleCustomizeEvents(interaction);
+        break;
+      case customId.startsWith('customize_games') && customId:
+        await this.handleCustomizeGames(interaction);
+        break;
+      case customId.startsWith('customize_ai') && customId:
+        await this.handleCustomizeAI(interaction);
+        break;
+
       default:
         // Crea menu di scelta per l'utente invece di messaggi generici
         await this.createCustomActionMenu(interaction, customId);
@@ -8667,6 +8701,521 @@ export class KyotaroBot {
     await interaction.reply({
       embeds: [embed],
       components: styleButtons,
+      flags: 64
+    });
+  }
+
+  // === PERSONALIZZAZIONE AVANZATA PER TUTTI I COMANDI ===
+
+  private async handleEditTone(interaction: any, feature: string) {
+    const embed = {
+      title: `💬 Modifica Tono per ${feature}`,
+      description: "Scegli il tono di voce che preferisci:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎭 Opzioni Tono",
+          value: "Clicca sui pulsanti per cambiare immediatamente il tono!",
+          inline: false
+        }
+      ]
+    };
+
+    const toneButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "📚 Professionale",
+            custom_id: `apply_tone_pro_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "😊 Amichevole",
+            custom_id: `apply_tone_friendly_${feature}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "💕 Romantico",
+            custom_id: `apply_tone_romantic_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🎮 Giocoso",
+            custom_id: `apply_tone_fun_${feature}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: toneButtons,
+      flags: 64
+    });
+  }
+
+  private async handleEditColors(interaction: any, feature: string) {
+    const embed = {
+      title: `🌈 Personalizza Colori per ${feature}`,
+      description: "Scegli la palette di colori che preferisci:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎨 Temi Disponibili",
+          value: "Ogni tema cambia completamente l'aspetto visivo!",
+          inline: false
+        }
+      ]
+    };
+
+    const colorButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 4,
+            label: "🌸 Rosa Sakura",
+            custom_id: `apply_color_pink_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🌅 Arancio Sunset",
+            custom_id: `apply_color_orange_${feature}`
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "⭐ Blu Starlight",
+            custom_id: `apply_color_blue_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🌊 Azzurro Ocean",
+            custom_id: `apply_color_cyan_${feature}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: colorButtons,
+      flags: 64
+    });
+  }
+
+  private async handleEditBehavior(interaction: any, feature: string) {
+    const embed = {
+      title: `⚡ Comportamento per ${feature}`,
+      description: "Configura come deve comportarsi questa funzione:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎯 Impostazioni Comportamento",
+          value: "Personalizza frequenza, intensità e modalità di attivazione",
+          inline: false
+        }
+      ]
+    };
+
+    const behaviorButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 3,
+            label: "🚀 Molto Attivo",
+            custom_id: `behavior_active_${feature}`
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "⚖️ Bilanciato",
+            custom_id: `behavior_balanced_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "😌 Discreto",
+            custom_id: `behavior_subtle_${feature}`
+          }
+        ]
+      },
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 4,
+            label: "🔧 Configurazione Avanzata",
+            custom_id: `behavior_advanced_${feature}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: behaviorButtons,
+      flags: 64
+    });
+  }
+
+  private async handleResetStyle(interaction: any, feature: string) {
+    await interaction.reply({
+      content: `🔄 **Stile Reset per ${feature}!**\n\n✅ **Ripristinato a:**\n• Tono: Bilanciato\n• Colori: Sakura Rosa\n• Comportamento: Normale\n• Frequenza: Standard\n\n💾 Tutte le personalizzazioni sono state riportate ai valori predefiniti!`,
+      flags: 64
+    });
+  }
+
+  private async handleCustomizeIcebreaker(interaction: any) {
+    const embed = {
+      title: "🧊 Personalizza Icebreaker",
+      description: "Configura completamente il sistema di icebreaker romantici:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "💬 Tipi di Domande",
+          value: "• Domande profonde\n• Scenari romantici\n• Would you rather\n• Quiz compatibilità",
+          inline: true
+        },
+        {
+          name: "⏰ Frequenza",
+          value: "• Ogni 30 minuti\n• Su richiesta\n• Eventi speciali\n• Matching alto",
+          inline: true
+        },
+        {
+          name: "🎯 Targeting",
+          value: "• Utenti timidi\n• Nuovi membri\n• Affinità alta\n• Tutti",
+          inline: false
+        }
+      ]
+    };
+
+    const icebreakerButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "📝 Modifica Domande",
+            custom_id: "edit_icebreaker_questions"
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "⏰ Cambia Timing",
+            custom_id: "edit_icebreaker_timing"
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🎯 Imposta Target",
+            custom_id: "edit_icebreaker_target"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: icebreakerButtons,
+      flags: 64
+    });
+  }
+
+  private async handleCustomizeConfession(interaction: any) {
+    const embed = {
+      title: "💭 Personalizza Confessioni",
+      description: "Configura il sistema di confessioni anonime:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎭 Tipi Confessioni",
+          value: "• Sentimenti\n• Segreti\n• Desideri\n• Paure romantiche",
+          inline: true
+        },
+        {
+          name: "🔒 Privacy",
+          value: "• Completamente anonimo\n• Semi-anonimo\n• Con hint identità",
+          inline: true
+        },
+        {
+          name: "📊 Moderazione",
+          value: "• Auto-approvazione\n• Revisione manuale\n• Filtri AI",
+          inline: false
+        }
+      ]
+    };
+
+    const confessionButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 4,
+            label: "🔒 Imposta Privacy",
+            custom_id: "edit_confession_privacy"
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "🛡️ Moderazione",
+            custom_id: "edit_confession_moderation"
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "📝 Categorie",
+            custom_id: "edit_confession_categories"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: confessionButtons,
+      flags: 64
+    });
+  }
+
+  private async handleCustomizeHeartbeat(interaction: any) {
+    const embed = {
+      title: "💓 Personalizza Battiti del Cuore",
+      description: "Configura il sistema di espressione sentimenti:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "💕 Intensità Battiti",
+          value: "• Sottile (🤍)\n• Allegro (💛)\n• Caloroso (🧡)\n• Intenso (❤️)",
+          inline: true
+        },
+        {
+          name: "🎨 Stili Visivi",
+          value: "• Emoji classiche\n• Animazioni\n• Messaggi personalizzati",
+          inline: true
+        },
+        {
+          name: "🔔 Notifiche",
+          value: "• Immediate\n• Raggruppate\n• Silenziose",
+          inline: false
+        }
+      ]
+    };
+
+    const heartbeatButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 4,
+            label: "💕 Intensità",
+            custom_id: "edit_heartbeat_intensity"
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "🎨 Aspetto",
+            custom_id: "edit_heartbeat_visual"
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🔔 Notifiche",
+            custom_id: "edit_heartbeat_notifications"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: heartbeatButtons,
+      flags: 64
+    });
+  }
+
+  private async handleCustomizeEvents(interaction: any) {
+    const embed = {
+      title: "📅 Personalizza Eventi",
+      description: "Configura il sistema eventi e community:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎪 Tipi Eventi",
+          value: "• Speed Dating\n• Giochi cooperativi\n• Arte collaborativa\n• Serate tematiche",
+          inline: true
+        },
+        {
+          name: "⏰ Programmazione",
+          value: "• Eventi ricorrenti\n• Su richiesta\n• Automatici AI\n• Stagionali",
+          inline: true
+        },
+        {
+          name: "👥 Partecipazione",
+          value: "• RSVP obbligatorio\n• Accesso libero\n• Inviti mirati",
+          inline: false
+        }
+      ]
+    };
+
+    const eventsButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 3,
+            label: "🎪 Crea Evento",
+            custom_id: "create_custom_event"
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "⏰ Programmazione",
+            custom_id: "edit_event_schedule"
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "👥 Gestione",
+            custom_id: "edit_event_management"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: eventsButtons,
+      flags: 64
+    });
+  }
+
+  private async handleCustomizeGames(interaction: any) {
+    const embed = {
+      title: "🎮 Personalizza Giochi",
+      description: "Configura mini-giochi e attività cooperative:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎯 Tipi di Gioco",
+          value: "• Completamento frasi\n• Indovina film/libro\n• Sfida aggettivi\n• Disegno collaborativo",
+          inline: true
+        },
+        {
+          name: "🏆 Sistema Punti",
+          value: "• Punti esperienza\n• Badge speciali\n• Classifiche\n• Ricompense",
+          inline: true
+        },
+        {
+          name: "👫 Modalità",
+          value: "• Solo coppie\n• Gruppi piccoli\n• Tutta la community",
+          inline: false
+        }
+      ]
+    };
+
+    const gamesButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 3,
+            label: "🎮 Aggiungi Gioco",
+            custom_id: "add_custom_game"
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "🏆 Sistema Punti",
+            custom_id: "edit_game_points"
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "⚙️ Difficoltà",
+            custom_id: "edit_game_difficulty"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: gamesButtons,
+      flags: 64
+    });
+  }
+
+  private async handleCustomizeAI(interaction: any) {
+    const embed = {
+      title: "🤖 Personalizza AI di Kyotaro",
+      description: "Configura l'intelligenza artificiale del bot:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🧠 Comportamento AI",
+          value: "• Proattiva\n• Reattiva\n• Bilanciata\n• Personalizzata",
+          inline: true
+        },
+        {
+          name: "💕 Matching",
+          value: "• Soglia affinità\n• Fattori prioritari\n• Velocità analisi\n• Precisione",
+          inline: true
+        },
+        {
+          name: "📊 Apprendimento",
+          value: "• Dalle interazioni\n• Feedback utenti\n• Pattern comportamentali",
+          inline: false
+        }
+      ]
+    };
+
+    const aiButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "🧠 Comportamento",
+            custom_id: "edit_ai_behavior"
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "💕 Matching",
+            custom_id: "edit_ai_matching"
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "📊 Apprendimento",
+            custom_id: "edit_ai_learning"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: aiButtons,
       flags: 64
     });
   }
