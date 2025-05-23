@@ -3546,7 +3546,9 @@ export class KyotaroBot {
       .setDescription("Configurazione dettagliata per la sezione selezionata!")
       .setFooter({ text: "Owner Setup • Configurazione attiva 🤖" });
 
-    const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    const ActionRowBuilder = (await import('discord.js')).ActionRowBuilder;
+    const ButtonBuilder = (await import('discord.js')).ButtonBuilder;
+    const ButtonStyle = (await import('discord.js')).ButtonStyle;
 
     let actionButtons;
     
@@ -3921,6 +3923,99 @@ export class KyotaroBot {
       }
     };
     return info[gioco] || { nome: 'Gioco Romantico', descrizione: 'Un\'esperienza magica!', specialita: 'Crea connessioni autentiche!' };
+  }
+
+  private async handleIcebreakerTypeSelection(interaction: any, tipo: string) {
+    const icebreaker = await this.generaIcebreakerSpecifico(interaction.user.id, undefined, tipo);
+    const embed = new EmbedBuilder()
+      .setColor(0xFFB6C1)
+      .setTitle(`💕 ${this.getTipoIcebreakerNome(tipo)}`)
+      .setDescription(icebreaker.domanda)
+      .addFields(
+        { name: "💡 Suggerimento", value: icebreaker.suggerimento, inline: false },
+        { name: "🎯 Come Usarlo", value: icebreaker.comeUsare, inline: false }
+      )
+      .setFooter({ text: "💕 Perfetto per iniziare conversazioni romantiche! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleConfessionTypeSelection(interaction: any, tipo: string) {
+    const templates = {
+      'romantico': "💕 Template: \"C'è qualcuno qui che mi fa battere il cuore quando...\"",
+      'profondo': "💭 Template: \"A volte penso che la vita sia più bella quando...\"", 
+      'sogno': "🌙 Template: \"Il mio sogno segreto è...\"",
+      'timidezza': "🌸 Template: \"Mi sento timido quando... ma vorrei...\"",
+      'gratitudine': "🙏 Template: \"Vorrei ringraziare qualcuno per...\"",
+      'libera': "✨ Template: \"Quello che non ho mai detto è...\""
+    };
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFFB6C1)
+      .setTitle(`💌 Confessione: ${tipo.charAt(0).toUpperCase() + tipo.slice(1)}`)
+      .setDescription("Usa questo template o scrivi liberamente dal tuo cuore!")
+      .addFields({ name: "📝 Template Suggerito", value: templates[tipo] || "✨ Scrivi quello che senti nel cuore...", inline: false })
+      .setFooter({ text: "💕 La tua confessione sarà completamente anonima! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleHeartbeatTypeSelection(interaction: any, tipo: string) {
+    const battitoInfo = this.getBattitoInfo(tipo);
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle(`💓 ${battitoInfo.nome}`)
+      .setDescription("Battito del cuore selezionato e inviato!")
+      .addFields(
+        { name: "💕 Messaggio", value: battitoInfo.messaggio, inline: false },
+        { name: "🌸 Effetto", value: battitoInfo.effetto, inline: false }
+      )
+      .setFooter({ text: "💕 Il tuo battito è stato inviato discretamente! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+    await this.trackAdvancedInteraction(interaction.user.id, 'battito_cuore_sent', { tipo });
+  }
+
+  private async handleEventiSelection(interaction: any, eventoId: string) {
+    const index = parseInt(eventoId.split('_')[1]);
+    const evento = this.eventiProposti[index];
+    if (!evento) return;
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle(`${this.getTipoEventoEmoji(evento.tipo)} ${evento.titolo}`)
+      .setDescription(evento.descrizione)
+      .addFields(
+        { name: "📅 Quando", value: evento.quando, inline: true },
+        { name: "👥 Target", value: evento.target, inline: true },
+        { name: "🗳️ Voti", value: `+${evento.voti?.filter((v: any) => v.tipo === 'positivo').length || 0} / -${evento.voti?.filter((v: any) => v.tipo === 'negativo').length || 0}`, inline: true }
+      )
+      .setFooter({ text: "🗳️ Vota per questo evento o partecipa! 💕" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleCalendarioEventSelection(interaction: any, eventoId: string) {
+    const index = parseInt(eventoId.split('_')[1]);
+    const evento = this.eventiCalendario[index];
+    if (!evento) return;
+
+    const dataEvento = new Date(evento.dataOra);
+    const partecipanti = evento.partecipanti?.length || 0;
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle(`${this.getTipoEventoEmoji(evento.tipo)} ${evento.titolo}`)
+      .setDescription(evento.descrizione || "Evento romantico speciale nel nostro angolo segreto!")
+      .addFields(
+        { name: "📅 Data", value: dataEvento.toLocaleDateString('it-IT'), inline: true },
+        { name: "🕐 Ora", value: dataEvento.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }), inline: true },
+        { name: "👥 Partecipanti", value: partecipanti.toString(), inline: true },
+        { name: "🎭 Tipo", value: this.getTipoEventoNome(evento.tipo), inline: false }
+      )
+      .setFooter({ text: "💕 Clicca per partecipare a questo evento romantico! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
   }
 
   private async handleCalendarioEventiCommand(interaction: any) {
