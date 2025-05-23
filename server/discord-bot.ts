@@ -1261,13 +1261,10 @@ export class KyotaroBot {
       // Aggiorna lo stato dell'utente
       this.userQuestionnaireState.set(message.author.id, state);
 
-      console.log(`⏰ Programmo la prossima domanda per ${message.author.username} in 2.5 secondi...`);
+      console.log(`📤 Invio immediatamente la prossima domanda a ${message.author.username}...`);
 
-      // Pausa prima della prossima domanda per dare un ritmo naturale
-      setTimeout(async () => {
-        console.log(`📤 Invio prossima domanda a ${message.author.username}...`);
-        await this.askNextQuestion(message.author);
-      }, 2500);
+      // Invia la prossima domanda immediatamente
+      await this.askNextQuestion(message.author);
     } catch (error) {
       console.error("Errore nella gestione risposta questionario:", error);
     }
