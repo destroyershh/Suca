@@ -1,6 +1,7 @@
 import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBits, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { storage } from "./storage";
 import { personalizationManager } from "./personalization";
+import { bugDetectionSystem, withBugDetection } from "./bug-detection";
 
 export class KyotaroBot {
   private client: Client;
@@ -1303,6 +1304,10 @@ export class KyotaroBot {
       {
         name: 'admin_gestisci_sistema',
         description: '⚙️ [ADMIN] Pannello gestione sistema completo',
+      },
+      {
+        name: 'bug_report',
+        description: '🐛 Sistema automatico rilevamento e report bug'
       }
     ];
 
@@ -1501,6 +1506,9 @@ export class KyotaroBot {
         break;
       case 'admin_gestisci_sistema':
         await this.handleAdminGestisciSistemaCommand(interaction);
+        break;
+      case 'bug_report':
+        await this.handleBugReportCommand(interaction);
         break;
       case 'mio_profilo':
         await this.handleMioProfiloCommand(interaction);
