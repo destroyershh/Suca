@@ -122,9 +122,9 @@ export class KyotaroBot {
         }
       } else if (interaction.isButton()) {
         try {
-          // Gestione speciale per i pulsanti del menu /inizio
-          if (interaction.customId.startsWith('inizio_')) {
-            await this.handleInizioButtonInteraction(interaction);
+          // Gestione speciale per i pulsanti del menu /aiuto
+          if (interaction.customId.startsWith('aiuto_')) {
+            await this.handleAiutoButtonInteraction(interaction);
           } else {
             await this.handleButtonInteraction(interaction);
           }
@@ -522,11 +522,7 @@ export class KyotaroBot {
     console.log(`🔧 Configurando comandi slash per il server: ${this.guildId}`);
 
     const commands = [
-      // === COMANDO PRINCIPALE DI NAVIGAZIONE ===
-      {
-        name: 'inizio',
-        description: '🌸 Menu completo di tutti i comandi con navigazione a pagine'
-      },
+
       
       // === NUOVI COMANDI ECOSISTEMA AVANZATO ===
       
@@ -1229,9 +1225,6 @@ export class KyotaroBot {
         await this.handleArchiviaSpazioCommand(interaction);
         break;
       // Comandi di Utilità e Supporto
-      case 'inizio':
-        await this.handleInizioCommand(interaction);
-        break;
       case 'kyotaro':
         await this.handleKyotaroMainMenuCommand(interaction);
         break;
@@ -4405,7 +4398,7 @@ export class KyotaroBot {
     await interaction.update({ embeds: [embed] });
   }
 
-  private async handleInizioCommand(interaction: any) {
+  private async handleAiutoCommand(interaction: any) {
     await this.showCommandPage(interaction, 0);
   }
 
@@ -4509,16 +4502,16 @@ export class KyotaroBot {
     const navigationRow = new ActionRowBuilder()
       .addComponents(
         new ButtonBuilder()
-          .setCustomId(`inizio_prev_${pageIndex}`)
+          .setCustomId(`aiuto_prev_${pageIndex}`)
           .setLabel('⬅️ Precedente')
           .setStyle(ButtonStyle.Secondary)
           .setDisabled(pageIndex === 0),
         new ButtonBuilder()
-          .setCustomId(`inizio_home`)
+          .setCustomId(`aiuto_home`)
           .setLabel('🏠 Menu')
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
-          .setCustomId(`inizio_next_${pageIndex}`)
+          .setCustomId(`aiuto_next_${pageIndex}`)
           .setLabel('Successiva ➡️')
           .setStyle(ButtonStyle.Secondary)
           .setDisabled(pageIndex === totalPages - 1)
@@ -4533,18 +4526,18 @@ export class KyotaroBot {
     }
   }
 
-  private async handleInizioButtonInteraction(interaction: any) {
+  private async handleAiutoButtonInteraction(interaction: any) {
     const customId = interaction.customId;
     
-    if (customId.startsWith('inizio_prev_')) {
+    if (customId.startsWith('aiuto_prev_')) {
       const currentPage = parseInt(customId.split('_')[2]);
       const prevPage = Math.max(0, currentPage - 1);
       await this.showCommandPage(interaction, prevPage);
-    } else if (customId.startsWith('inizio_next_')) {
+    } else if (customId.startsWith('aiuto_next_')) {
       const currentPage = parseInt(customId.split('_')[2]);
       const nextPage = currentPage + 1;
       await this.showCommandPage(interaction, nextPage);
-    } else if (customId === 'inizio_home') {
+    } else if (customId === 'aiuto_home') {
       // Torna alla prima pagina
       await this.showCommandPage(interaction, 0);
     }
