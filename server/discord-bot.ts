@@ -1840,31 +1840,51 @@ export class KyotaroBot {
   private async handleAiutoCommand(interaction: any) {
     const embed = new EmbedBuilder()
       .setColor(0xFF7B7B)
-      .setTitle("❓ Guida Completa di Kyotaro Bot")
-      .setDescription("Ecco tutti i comandi per navigare nel nostro angolo segreto!")
+      .setTitle("🌸 Kyotaro AI - Guida Completa Ultra-Avanzata")
+      .setDescription("Benvenuto nel tuo angolo segreto! Come Ichikawa che scopre gradualmente i suoi sentimenti, esplora tutte le funzionalità romantiche AI disponibili.")
       .addFields(
-        { 
-          name: "🌱 Comandi per Iniziare", 
-          value: "`/inizio_percorso` - Inizia il tuo viaggio\n`/diario` - Scrivi pensieri privati\n`/anon_confessione` - Confessione anonima\n`/anon_sguardo` - Osservazione discreta", 
-          inline: false 
+        {
+          name: "🎯 COMANDO PRINCIPALE",
+          value: "• **`/kyotaro_menu`** - Menu interattivo con tutte le categorie organizzate\n📱 *Il modo più facile per navigare tra tutti i comandi!*",
+          inline: false
         },
-        { 
-          name: "💕 Comandi Sociali", 
-          value: "`/eventi` - Vedi eventi romantici\n`/partecipa_evento` - Iscriviti a un evento\n`/invia_pensiero_anonimo` - Messaggio anonimo\n`/i_miei_badge` - Vedi i tuoi progressi", 
-          inline: false 
+        {
+          name: "💕 Interazioni Romantiche AI (5 comandi)",
+          value: "• `/suggerisci_icebreaker` - AI genera domande personalizzate (5 tipi)\n• `/invia_battito_cuore` - Battiti animati (4 tipologie emotive)\n• `/chiedi_a_kyotaro_su_noi` - Analisi AI delle vostre affinità\n• `/confessione_anonima` - Confida segreti del cuore\n• `/postino_silenzioso` - Messaggi anonimi romantici",
+          inline: false
         },
-        { 
-          name: "🌸 Spazi Privati", 
-          value: "`/mio_spazio_privato` - Accedi ai tuoi canali\n`/nomina_spazio` - Personalizza nome canale\n`/archivia_spazio` - Chiudi canale temporaneo", 
-          inline: false 
+        {
+          name: "🎮 Mini-Giochi Cooperativi (7 comandi)",
+          value: "• `/condividi_segreto_minigioco` - **6 giochi per conoscersi:**\n  - Completamento Frase, Indovina Dettaglio, 3 Aggettivi\n  - **Il Libro Iniziato**, **Disegno Mutuo**, **Playlist dell'Anima**\n• `/pensiero_incompleto` - Completa pensieri romantici\n• `/sondaggio_animo` - Condividi il tuo stato d'animo",
+          inline: false
         },
-        { 
-          name: "🛠️ Utilità", 
-          value: "`/aiuto` - Questa guida\n`/segnala` - Segnala problemi", 
-          inline: false 
+        {
+          name: "📅 Sistema Eventi Dinamico (5 comandi)",
+          value: "• `/calendario_eventi` - Calendario interattivo con RSVP\n• `/proponi_evento_kyotaro` - Proponi eventi con votazione\n• `/suggerisci_evento` - AI suggerisce eventi personalizzati\n• `/vota_evento` - Sistema democratico di voto\n• `/partecipa_evento` - RSVP automatico agli eventi",
+          inline: false
+        },
+        {
+          name: "🏠 Spazi Privati e Crescita (6 comandi)",
+          value: "• `/inizio_percorso` - Questionario interattivo guidato\n• `/diario` - Scrivi nel tuo diario segreto\n• `/mio_spazio_privato` - Gestisci spazi intimi\n• `/nomina_spazio` - Personalizza i tuoi angoli\n• `/archivia_spazio` - Salva conversazioni speciali\n• `/evoluzione` - Monitora la tua crescita romantica",
+          inline: false
+        },
+        {
+          name: "🌟 AI Automatico Attivo in Background",
+          value: "• **Matching Intelligente** - Suggerisce connessioni discrete\n• **Analisi Sentiment** - Monitora mood del server\n• **Messaggi Personalizzati** - Riflessioni comportamentali\n• **Moderazione Predittiva** - Ambiente sicuro\n• **Canali Privati Auto** - Creati per affinità alte",
+          inline: false
+        },
+        {
+          name: "💡 Come Iniziare il Tuo Viaggio Romantico",
+          value: "1. **Nuovo?** → `/inizio_percorso` per il questionario magico\n2. **Esplora** → `/kyotaro_menu` per vedere tutte le opzioni\n3. **Conosci qualcuno?** → `/suggerisci_icebreaker`\n4. **Vuoi divertirti?** → `/condividi_segreto_minigioco`\n5. **Cerca eventi?** → `/calendario_eventi`",
+          inline: false
+        },
+        {
+          name: "🛠️ Utilità e Supporto",
+          value: "• `/aiuto` - Questa guida completa\n• `/segnala` - Segnala problemi o comportamenti\n• `/anon_confessione` - Confessioni anonime\n• `/anon_sguardo` - Osservazioni discrete",
+          inline: false
         }
       )
-      .setFooter({ text: "Buon viaggio nel nostro mondo romantico! 💕" });
+      .setFooter({ text: "Kyotaro AI • Oltre 30 comandi per il tuo cuore • 'The Dangers in My Heart' 🌸" });
 
     await interaction.reply({ embeds: [embed], flags: 64 });
   }
