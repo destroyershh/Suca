@@ -304,11 +304,20 @@ export class KyotaroBot {
   }
 
   public async createPrivateChannel(user1Id: number, user2Id: number, type: "temporary" | "permanent") {
+    // Server supportati
+    const supportedServers = ["1375524486090068048", "1375518167832723476"];
+    
     if (!this.guildId) return null;
 
     try {
       const guild = this.client.guilds.cache.get(this.guildId);
       if (!guild) return null;
+      
+      // Verifica che il server sia supportato
+      if (!supportedServers.includes(guild.id)) {
+        console.log(`⚠️ Server ${guild.id} non supportato. Supportati: ${supportedServers.join(", ")}`);
+        return null;
+      }
 
       const user1 = await storage.getUser(user1Id);
       const user2 = await storage.getUser(user2Id);
