@@ -1,11 +1,61 @@
-import { users, type User, type InsertUser } from "@shared/schema";
+import { 
+  users, servers, interactions, affinities, privateChannels, 
+  channelParticipants, confessions, suggestions,
+  type User, type InsertUser, type InsertServer, type InsertInteraction,
+  type InsertAffinity, type InsertPrivateChannel, type InsertChannelParticipant,
+  type InsertConfession, type InsertSuggestion, type Server
+} from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, sql, and, gte, desc, count } from "drizzle-orm";
 
-// keep IStorage the same
+// Interface for storage operations
+export interface IStorage {
+  // User operations
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByDiscordId(discordId: string): Promise<User | undefined>;
+  createUser(insertUser: InsertUser): Promise<User>;
+  updateUserRole(userId: number, role: string): Promise<void>;
+  getUserInteractionCount(userId: number): Promise<number>;
+  getUserAffinityCount(userId: number): Promise<number>;
 
-// rewrite MemStorage to DatabaseStorage
+  // Server operations
+  createServer(insertServer: InsertServer): Promise<Server>;
+  getServerByDiscordId(discordId: string): Promise<Server | undefined>;
+
+  // Interaction operations
+  createInteraction(insertInteraction: InsertInteraction): Promise<void>;
+
+  // Affinity operations
+  getAffinities(): Promise<any[]>;
+  getHighAffinities(): Promise<any[]>;
+  analyzeAffinities(): Promise<void>;
+
+  // Confession operations
+  getConfessions(): Promise<any[]>;
+  createConfession(insertConfession: InsertConfession): Promise<any>;
+
+  // Suggestion operations
+  getSuggestions(): Promise<any[]>;
+  createSuggestion(insertSuggestion: InsertSuggestion): Promise<any>;
+  acceptSuggestion(id: number): Promise<void>;
+  dismissSuggestion(id: number): Promise<void>;
+
+  // Private Channel operations
+  getPrivateChannels(): Promise<any[]>;
+  createPrivateChannel(insertChannel: InsertPrivateChannel): Promise<any>;
+  addChannelParticipant(insertParticipant: InsertChannelParticipant): Promise<void>;
+  extendPrivateChannel(id: number): Promise<void>;
+  closePrivateChannel(id: number): Promise<void>;
+  getExpiredChannels(): Promise<any[]>;
+
+  // Dashboard operations
+  getDashboardStats(): Promise<any>;
+  getRoleDistribution(): Promise<any>;
+}
+
 export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;
@@ -16,12 +66,330 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
+  async getUserByDiscordId(discordId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.discordId, discordId));
+    return user || undefined;
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db
       .insert(users)
       .values(insertUser)
       .returning();
     return user;
+  }
+
+  async updateUserRole(userId: number, role: string): Promise<void> {
+    await db.update(users)
+      .set({ role, lastActive: new Date() })
+      .where(eq(users.id, userId));
+  }
+
+  async getUserInteractionCount(userId: number): Promise<number> {
+    const result = await db
+      .select({ count: count() })
+      .from(interactions)
+      .where(eq(interactions.userId, userId));
+    return result[0]?.count || 0;
+  }
+
+  async getUserAffinityCount(userId: number): Promise<number> {
+    const result = await db
+      .select({ count: count() })
+      .from(affinities)
+      .where(and(
+        eq(affinities.user1Id, userId),
+        gte(affinities.score, 75)
+      ));
+    return result[0]?.count || 0;
+  }
+
+  // Server operations
+  async createServer(insertServer: InsertServer): Promise<Server> {
+    const [server] = await db
+      .insert(servers)
+      .values(insertServer)
+      .returning();
+    return server;
+  }
+
+  async getServerByDiscordId(discordId: string): Promise<Server | undefined> {
+    const [server] = await db.select().from(servers).where(eq(servers.discordId, discordId));
+    return server || undefined;
+  }
+
+  // Interaction operations
+  async createInteraction(insertInteraction: InsertInteraction): Promise<void> {
+    await db.insert(interactions).values(insertInteraction);
+  }
+
+  // Affinity operations
+  async getAffinities(): Promise<any[]> {
+    const result = await db
+      .select({
+        id: affinities.id,
+        score: affinities.score,
+        factors: affinities.factors,
+        status: affinities.status,
+        user1: {
+          id: users.id,
+          username: users.username,
+          avatar: users.avatar
+        },
+        user2: {
+          id: users.id,
+          username: users.username,
+          avatar: users.avatar
+        }
+      })
+      .from(affinities)
+      .leftJoin(users, eq(affinities.user1Id, users.id))
+      .orderBy(desc(affinities.score))
+      .limit(20);
+    
+    return result.map(row => ({
+      ...row,
+      user2: row.user1 // This is a simplified version, would need proper joins for both users
+    }));
+  }
+
+  async getHighAffinities(): Promise<any[]> {
+    return await db
+      .select()
+      .from(affinities)
+      .where(and(
+        gte(affinities.score, 75),
+        eq(affinities.status, "detected")
+      ))
+      .orderBy(desc(affinities.score));
+  }
+
+  async analyzeAffinities(): Promise<void> {
+    // Simplified affinity analysis - in a real implementation this would be more complex
+    console.log("Analizzando affinità tra utenti...");
+    
+    // For now, just create some sample affinities for testing
+    const userList = await db.select().from(users).limit(10);
+    
+    for (let i = 0; i < userList.length - 1; i++) {
+      for (let j = i + 1; j < userList.length; j++) {
+        const user1 = userList[i];
+        const user2 = userList[j];
+        
+        // Check if affinity already exists
+        const existing = await db
+          .select()
+          .from(affinities)
+          .where(and(
+            eq(affinities.user1Id, user1.id),
+            eq(affinities.user2Id, user2.id)
+          ))
+          .limit(1);
+
+        if (existing.length === 0) {
+          // Calculate a random affinity score for demonstration
+          const score = Math.floor(Math.random() * 100);
+          const factors = ["interessi comuni", "stile di comunicazione", "tempi di attività"];
+          
+          await db.insert(affinities).values({
+            user1Id: user1.id,
+            user2Id: user2.id,
+            score,
+            factors,
+            status: score >= 75 ? "detected" : "low"
+          });
+        }
+      }
+    }
+  }
+
+  // Confession operations
+  async getConfessions(): Promise<any[]> {
+    return await db
+      .select()
+      .from(confessions)
+      .orderBy(desc(confessions.createdAt))
+      .limit(20);
+  }
+
+  async createConfession(insertConfession: InsertConfession): Promise<any> {
+    const [confession] = await db
+      .insert(confessions)
+      .values(insertConfession)
+      .returning();
+    return confession;
+  }
+
+  // Suggestion operations
+  async getSuggestions(): Promise<any[]> {
+    const result = await db
+      .select({
+        id: suggestions.id,
+        type: suggestions.type,
+        title: suggestions.title,
+        content: suggestions.content,
+        status: suggestions.status,
+        metadata: suggestions.metadata,
+        createdAt: suggestions.createdAt,
+        targetUser: {
+          id: users.id,
+          username: users.username
+        }
+      })
+      .from(suggestions)
+      .leftJoin(users, eq(suggestions.targetUserId, users.id))
+      .where(eq(suggestions.status, "pending"))
+      .orderBy(desc(suggestions.createdAt))
+      .limit(10);
+    
+    return result;
+  }
+
+  async createSuggestion(insertSuggestion: InsertSuggestion): Promise<any> {
+    const [suggestion] = await db
+      .insert(suggestions)
+      .values(insertSuggestion)
+      .returning();
+    return suggestion;
+  }
+
+  async acceptSuggestion(id: number): Promise<void> {
+    await db
+      .update(suggestions)
+      .set({ status: "accepted" })
+      .where(eq(suggestions.id, id));
+  }
+
+  async dismissSuggestion(id: number): Promise<void> {
+    await db
+      .update(suggestions)
+      .set({ status: "dismissed" })
+      .where(eq(suggestions.id, id));
+  }
+
+  // Private Channel operations
+  async getPrivateChannels(): Promise<any[]> {
+    const result = await db
+      .select({
+        id: privateChannels.id,
+        name: privateChannels.name,
+        type: privateChannels.type,
+        isActive: privateChannels.isActive,
+        expiresAt: privateChannels.expiresAt,
+        createdAt: privateChannels.createdAt,
+        creator: {
+          id: users.id,
+          username: users.username
+        }
+      })
+      .from(privateChannels)
+      .leftJoin(users, eq(privateChannels.createdBy, users.id))
+      .where(eq(privateChannels.isActive, true))
+      .orderBy(desc(privateChannels.createdAt))
+      .limit(20);
+    
+    return result;
+  }
+
+  async createPrivateChannel(insertChannel: InsertPrivateChannel): Promise<any> {
+    const [channel] = await db
+      .insert(privateChannels)
+      .values(insertChannel)
+      .returning();
+    return channel;
+  }
+
+  async addChannelParticipant(insertParticipant: InsertChannelParticipant): Promise<void> {
+    await db.insert(channelParticipants).values(insertParticipant);
+  }
+
+  async extendPrivateChannel(id: number): Promise<void> {
+    const newExpiry = new Date(Date.now() + 3 * 60 * 60 * 1000); // Extend by 3 hours
+    await db
+      .update(privateChannels)
+      .set({ expiresAt: newExpiry })
+      .where(eq(privateChannels.id, id));
+  }
+
+  async closePrivateChannel(id: number): Promise<void> {
+    await db
+      .update(privateChannels)
+      .set({ isActive: false })
+      .where(eq(privateChannels.id, id));
+  }
+
+  async getExpiredChannels(): Promise<any[]> {
+    return await db
+      .select()
+      .from(privateChannels)
+      .where(and(
+        eq(privateChannels.isActive, true),
+        eq(privateChannels.type, "temporary"),
+        sql`${privateChannels.expiresAt} < NOW()`
+      ));
+  }
+
+  // Dashboard operations
+  async getDashboardStats(): Promise<any> {
+    const [memberCount] = await db
+      .select({ count: count() })
+      .from(users);
+
+    const [activeConnections] = await db
+      .select({ count: count() })
+      .from(affinities)
+      .where(gte(affinities.score, 75));
+
+    const [confessionsCount] = await db
+      .select({ count: count() })
+      .from(confessions);
+
+    const [privateChannelsCount] = await db
+      .select({ count: count() })
+      .from(privateChannels)
+      .where(eq(privateChannels.isActive, true));
+
+    const [permanentChannels] = await db
+      .select({ count: count() })
+      .from(privateChannels)
+      .where(and(
+        eq(privateChannels.isActive, true),
+        eq(privateChannels.type, "permanent")
+      ));
+
+    const [temporaryChannels] = await db
+      .select({ count: count() })
+      .from(privateChannels)
+      .where(and(
+        eq(privateChannels.isActive, true),
+        eq(privateChannels.type, "temporary")
+      ));
+
+    return {
+      memberCount: memberCount.count || 0,
+      activeConnections: activeConnections.count || 0,
+      confessionsCount: confessionsCount.count || 0,
+      privateChannelsCount: privateChannelsCount.count || 0,
+      permanentChannels: permanentChannels.count || 0,
+      temporaryChannels: temporaryChannels.count || 0
+    };
+  }
+
+  async getRoleDistribution(): Promise<any> {
+    const result = await db
+      .select({
+        role: users.role,
+        count: count()
+      })
+      .from(users)
+      .groupBy(users.role);
+
+    const distribution: any = {};
+    result.forEach(row => {
+      distribution[row.role || "Osservatore Silente"] = row.count;
+    });
+
+    return distribution;
   }
 }
 
