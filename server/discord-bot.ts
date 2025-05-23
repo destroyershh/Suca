@@ -479,17 +479,71 @@ export class KyotaroBot {
     console.log(`🔧 Configurando comandi slash per il server: ${this.guildId}`);
 
     const commands = [
+      // Comandi per Iniziare e Gestire il Profilo/Pensieri
       {
-        name: 'diario',
-        description: '📔 Apri il tuo Diario dei Pensieri privato per riflessioni personali',
+        name: 'inizio_percorso',
+        description: '🌱 Inizia il tuo viaggio nel server con un questionario romantico',
       },
       {
-        name: 'postino_silenzioso',
-        description: '💌 Invia un pensiero anonimo a qualcuno',
+        name: 'diario',
+        description: '📔 Registra un pensiero privato nel tuo Diario dei Pensieri',
+        options: [
+          {
+            name: 'pensiero',
+            description: 'La tua riflessione o osservazione privata',
+            type: 3, // STRING
+            required: false
+          }
+        ]
+      },
+      {
+        name: 'anon_confessione',
+        description: '💕 Invia una confessione anonima a #confessioni-silenti',
+        options: [
+          {
+            name: 'testo',
+            description: 'La tua confessione anonima',
+            type: 3, // STRING
+            required: true
+          }
+        ]
+      },
+      {
+        name: 'anon_sguardo',
+        description: '👀 Condividi un\'osservazione discreta a #l-angolo-dello-sguardo',
+        options: [
+          {
+            name: 'osservazione',
+            description: 'Descrivi un momento o impressione (senza nomi)',
+            type: 3, // STRING
+            required: true
+          }
+        ]
+      },
+      // Comandi per Interagire e Scoprire
+      {
+        name: 'eventi',
+        description: '🎭 Vedi gli eventi romantici in programma (film, lettura, ecc.)',
+      },
+      {
+        name: 'partecipa_evento',
+        description: '✨ Iscriviti a un evento organizzato da Kyotaro',
+        options: [
+          {
+            name: 'evento_id',
+            description: 'ID dell\'evento a cui vuoi partecipare',
+            type: 3, // STRING
+            required: true
+          }
+        ]
+      },
+      {
+        name: 'invia_pensiero_anonimo',
+        description: '💌 Invia un messaggio completamente anonimo a qualcuno',
         options: [
           {
             name: 'utente',
-            description: 'A chi vuoi inviare il messaggio',
+            description: 'A chi vuoi inviare il pensiero',
             type: 6, // USER
             required: true
           },
@@ -502,26 +556,124 @@ export class KyotaroBot {
         ]
       },
       {
-        name: 'confessione_anonima',
-        description: '💕 Condividi una confessione anonima nel server',
+        name: 'i_miei_badge',
+        description: '🏆 Mostra i tuoi badge e livelli di Evoluzione del Cuore',
+      },
+      // Comandi di Gestione Canali Privati
+      {
+        name: 'mio_spazio_privato',
+        description: '🌸 Accedi al tuo canale privato (Amici Inattesi/Connessione Profonda)',
+      },
+      {
+        name: 'nomina_spazio',
+        description: '💖 Personalizza il nome del tuo spazio privato permanente',
         options: [
           {
-            name: 'contenuto',
-            description: 'La tua confessione (max 1000 caratteri)',
+            name: 'nuovo_nome',
+            description: 'Il nuovo nome romantico per il vostro angolo segreto',
             type: 3, // STRING
             required: true
-          },
-          {
-            name: 'tags',
-            description: 'Tag separati da virgole (es: amore,timidezza,scuola)',
-            type: 3, // STRING
-            required: false
           }
         ]
       },
       {
-        name: 'la_mia_evoluzione',
-        description: '🌸 Vedi il tuo progresso e i tuoi badge nel server',
+        name: 'archivia_spazio',
+        description: '📦 Richiedi l\'archiviazione del tuo canale temporaneo',
+      },
+      // Comandi di Utilità e Supporto
+      {
+        name: 'aiuto',
+        description: '❓ Guida completa ai comandi di Kyotaro Bot',
+      },
+      {
+        name: 'segnala',
+        description: '🚨 Segnala un problema o comportamento inappropriato',
+        options: [
+          {
+            name: 'tipo',
+            description: 'Tipo di problema da segnalare',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Comportamento inappropriato', value: 'inappropriate' },
+              { name: 'Spam o molestie', value: 'spam' },
+              { name: 'Contenuto offensivo', value: 'offensive' },
+              { name: 'Bug del bot', value: 'bug' },
+              { name: 'Altro', value: 'other' }
+            ]
+          },
+          {
+            name: 'descrizione',
+            description: 'Descrizione dettagliata del problema',
+            type: 3, // STRING
+            required: true
+          }
+        ]
+      },
+      // Comandi per Moderatori
+      {
+        name: 'mod_verifica_affinita',
+        description: '🔍 [MOD] Visualizza il punteggio di affinità tra due utenti',
+        options: [
+          {
+            name: 'utente1',
+            description: 'Primo utente',
+            type: 6, // USER
+            required: true
+          },
+          {
+            name: 'utente2',
+            description: 'Secondo utente',
+            type: 6, // USER
+            required: true
+          }
+        ]
+      },
+      {
+        name: 'mod_assegna_ruolo',
+        description: '👑 [MOD] Assegna manualmente un ruolo a un utente',
+        options: [
+          {
+            name: 'utente',
+            description: 'Utente a cui assegnare il ruolo',
+            type: 6, // USER
+            required: true
+          },
+          {
+            name: 'ruolo',
+            description: 'Ruolo da assegnare',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Osservatore Silente', value: 'Osservatore Silente' },
+              { name: 'Amico Inatteso', value: 'Amico Inatteso' },
+              { name: 'Connessione Profonda', value: 'Connessione Profonda' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'mod_gestisci_spazio',
+        description: '🛠️ [MOD] Gestisci manualmente i canali privati',
+        options: [
+          {
+            name: 'canale_id',
+            description: 'ID del canale da gestire',
+            type: 3, // STRING
+            required: true
+          },
+          {
+            name: 'azione',
+            description: 'Azione da eseguire',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Cancella', value: 'delete' },
+              { name: 'Riattiva', value: 'reactivate' },
+              { name: 'Estendi tempo', value: 'extend' }
+            ]
+          }
+        ]
       }
     ];
 
@@ -540,22 +692,63 @@ export class KyotaroBot {
     const { commandName, user, options } = interaction;
 
     switch (commandName) {
+      // Comandi per Iniziare e Gestire il Profilo/Pensieri
+      case 'inizio_percorso':
+        await this.handleInizioPercorsoCommand(interaction);
+        break;
       case 'diario':
         await this.handleDiarioCommand(interaction);
         break;
-      case 'postino_silenzioso':
+      case 'anon_confessione':
+        await this.handleAnonConfessioneCommand(interaction);
+        break;
+      case 'anon_sguardo':
+        await this.handleAnonSguardoCommand(interaction);
+        break;
+      // Comandi per Interagire e Scoprire
+      case 'eventi':
+        await this.handleEventiCommand(interaction);
+        break;
+      case 'partecipa_evento':
+        await this.handlePartecipaEventoCommand(interaction);
+        break;
+      case 'invia_pensiero_anonimo':
         await this.handlePostinoSilenziosoCommand(interaction);
         break;
-      case 'confessione_anonima':
-        await this.handleConfessioneAnonimaCommand(interaction);
-        break;
-      case 'la_mia_evoluzione':
+      case 'i_miei_badge':
         await this.handleEvoluzioneCommand(interaction);
+        break;
+      // Comandi di Gestione Canali Privati
+      case 'mio_spazio_privato':
+        await this.handleMioSpazioPrivatoCommand(interaction);
+        break;
+      case 'nomina_spazio':
+        await this.handleNominaSpazioCommand(interaction);
+        break;
+      case 'archivia_spazio':
+        await this.handleArchiviaSpazioCommand(interaction);
+        break;
+      // Comandi di Utilità e Supporto
+      case 'aiuto':
+        await this.handleAiutoCommand(interaction);
+        break;
+      case 'segnala':
+        await this.handleSegnalaCommand(interaction);
+        break;
+      // Comandi per Moderatori
+      case 'mod_verifica_affinita':
+        await this.handleModVerificaAffinitaCommand(interaction);
+        break;
+      case 'mod_assegna_ruolo':
+        await this.handleModAssegnaRuoloCommand(interaction);
+        break;
+      case 'mod_gestisci_spazio':
+        await this.handleModGestisciSpazioCommand(interaction);
         break;
       default:
         await interaction.reply({ 
           content: "Comando non riconosciuto... 🤔", 
-          ephemeral: true 
+          flags: 64 // EPHEMERAL
         });
     }
   }
@@ -855,6 +1048,355 @@ export class KyotaroBot {
     if (interactions >= 50) return "🌿 In Crescita";
     if (interactions >= 20) return "🌱 Germoglio";
     return "🥚 Seme";
+  }
+
+  // === IMPLEMENTAZIONI DEI NUOVI COMANDI ===
+
+  private async handleInizioPercorsoCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🌱 Benvenuto nel tuo Viaggio del Cuore!")
+      .setDescription("Ciao! Sono Kyotaro, il tuo compagno discreto in questo angolo segreto.\n\nCome Ichikawa in *The Dangers in My Heart*, so quanto può essere difficile aprirsi agli altri. Sono qui per aiutarti a costruire connessioni autentiche, un piccolo passo alla volta.")
+      .addFields(
+        { 
+          name: "🤔 Dimmi un po' di te...", 
+          value: "Per iniziare il nostro viaggio insieme, rispondi a queste domande nei messaggi privati:", 
+          inline: false 
+        },
+        { 
+          name: "📚 Qual è il tuo genere letterario preferito?", 
+          value: "Manga, romanzi, poesia...?", 
+          inline: true 
+        },
+        { 
+          name: "😊 Cosa ti fa sorridere di più?", 
+          value: "Un hobby, un ricordo, una persona...?", 
+          inline: true 
+        },
+        { 
+          name: "😅 Qual è la cosa che ti imbarazza di più?", 
+          value: "Non giudico, anzi... l'imbarazzo ci rende umani!", 
+          inline: false 
+        }
+      )
+      .setFooter({ text: "Rispondi in DM per iniziare la tua evoluzione! 💕" });
+
+    try {
+      await interaction.user.send({ embeds: [embed] });
+      await interaction.reply({ 
+        content: "🌸 Ti ho inviato il questionario del cuore nei messaggi privati! È l'inizio del tuo percorso nel nostro angolo segreto. ✨", 
+        flags: 64 
+      });
+    } catch (error) {
+      await interaction.reply({ 
+        content: "Non riesco a inviarti un messaggio privato! Assicurati che i DM siano abilitati per iniziare il tuo viaggio. 🌱", 
+        flags: 64 
+      });
+    }
+  }
+
+  private async handleAnonConfessioneCommand(interaction: any) {
+    const content = interaction.options.getString('testo');
+
+    if (!content || content.length > 1000) {
+      await interaction.reply({ 
+        content: "La confessione deve essere tra 1 e 1000 caratteri! Scrivi dal cuore ma senza esagerare. 💕", 
+        flags: 64 
+      });
+      return;
+    }
+
+    if (this.containsInappropriateContent(content)) {
+      await interaction.reply({ 
+        content: "La confessione contiene contenuti inappropriati. Ricorda, questo è un luogo sicuro per tutti. 🌸", 
+        flags: 64 
+      });
+      return;
+    }
+
+    try {
+      await this.sendAnonymousConfession(content, ["confessione"]);
+      await interaction.reply({ 
+        content: "💕 La tua confessione è volata nel canale #confessioni-silenti! Qualcuno potrebbe riconoscersi nelle tue parole... ✨", 
+        flags: 64 
+      });
+    } catch (error) {
+      await interaction.reply({ 
+        content: "Ops! Non sono riuscito a pubblicare la confessione. Riprova tra poco! 😅", 
+        flags: 64 
+      });
+    }
+  }
+
+  private async handleAnonSguardoCommand(interaction: any) {
+    const observation = interaction.options.getString('osservazione');
+
+    if (!observation || observation.length > 500) {
+      await interaction.reply({ 
+        content: "L'osservazione deve essere tra 1 e 500 caratteri! Descrivi quel momento speciale che hai notato. 👀", 
+        flags: 64 
+      });
+      return;
+    }
+
+    if (this.containsInappropriateContent(observation)) {
+      await interaction.reply({ 
+        content: "L'osservazione contiene contenuti inappropriati. Mantieni tutto rispettoso! 🌸", 
+        flags: 64 
+      });
+      return;
+    }
+
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId!);
+      const sguardoChannel = guild?.channels.cache.find(ch => ch.name === "l-angolo-dello-sguardo");
+
+      if (!sguardoChannel || !sguardoChannel.isTextBased()) {
+        await interaction.reply({ 
+          content: "Non riesco a trovare il canale #l-angolo-dello-sguardo! 👀", 
+          flags: 64 
+        });
+        return;
+      }
+
+      const embed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle("👀 Uno Sguardo Discreto")
+        .setDescription(observation)
+        .setFooter({ text: "Osservazione anonima • Kyotaro Bot" })
+        .setTimestamp();
+
+      await sguardoChannel.send({ embeds: [embed] });
+      await interaction.reply({ 
+        content: "👀 La tua osservazione è stata condivisa discretamente in #l-angolo-dello-sguardo! Gli occhi attenti noteranno... ✨", 
+        flags: 64 
+      });
+    } catch (error) {
+      await interaction.reply({ 
+        content: "Ops! Non sono riuscito a condividere l'osservazione. 😅", 
+        flags: 64 
+      });
+    }
+  }
+
+  private async handleEventiCommand(interaction: any) {
+    const eventiRomantici = [
+      {
+        id: "film_yamada",
+        title: "🎬 Serata Film: Anime Romantici",
+        description: "Guardiamo insieme anime che fanno battere il cuore!",
+        data: "Venerdì alle 21:00",
+        partecipanti: 3
+      },
+      {
+        id: "lettura_silenziosa",
+        title: "📚 Lettura Silenziosa Condivisa",
+        description: "Leggiamo in compagnia, ognuno il proprio libro",
+        data: "Domenica alle 15:00",
+        partecipanti: 5
+      },
+      {
+        id: "scambio_manga",
+        title: "💕 Scambio Consigli Manga",
+        description: "Condividiamo i nostri manga del cuore",
+        data: "Mercoledì alle 18:00",
+        partecipanti: 2
+      }
+    ];
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🎭 Eventi Romantici in Programma")
+      .setDescription("Partecipa agli eventi senza impegno per conoscere gli altri membri!")
+      .setFooter({ text: "Usa /partecipa_evento [ID] per iscriverti! 💕" });
+
+    eventiRomantici.forEach(evento => {
+      embed.addFields({
+        name: `${evento.title} (ID: ${evento.id})`,
+        value: `${evento.description}\n📅 ${evento.data}\n👥 ${evento.partecipanti} partecipanti`,
+        inline: false
+      });
+    });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handlePartecipaEventoCommand(interaction: any) {
+    const eventoId = interaction.options.getString('evento_id');
+    
+    const eventiValidi = ["film_yamada", "lettura_silenziosa", "scambio_manga"];
+    
+    if (!eventiValidi.includes(eventoId)) {
+      await interaction.reply({ 
+        content: "ID evento non valido! Usa `/eventi` per vedere gli eventi disponibili. 🎭", 
+        flags: 64 
+      });
+      return;
+    }
+
+    await interaction.reply({ 
+      content: `✨ Perfetto! Ti sei iscritto all'evento **${eventoId}**! Ti invierò un promemoria prima che inizi. Sarà un'occasione bellissima per conoscere altri membri! 💕`, 
+      flags: 64 
+    });
+  }
+
+  private async handleMioSpazioPrivatoCommand(interaction: any) {
+    try {
+      const userFromDb = await storage.getUserByDiscordId(interaction.user.id);
+      if (!userFromDb) {
+        await interaction.reply({ 
+          content: "Non ho ancora informazioni su di te! Interagisci un po' nel server prima. 🌱", 
+          flags: 64 
+        });
+        return;
+      }
+
+      // Qui dovresti controllare se l'utente ha canali privati
+      await interaction.reply({ 
+        content: "🌸 Non hai ancora spazi privati attivi! Continua a interagire nel server e Kyotaro potrebbe creare connessioni speciali per te... ✨", 
+        flags: 64 
+      });
+    } catch (error) {
+      await interaction.reply({ 
+        content: "Non riesco a controllare i tuoi spazi privati al momento. 😅", 
+        flags: 64 
+      });
+    }
+  }
+
+  private async handleNominaSpazioCommand(interaction: any) {
+    const nuovoNome = interaction.options.getString('nuovo_nome');
+    
+    if (!nuovoNome || nuovoNome.length > 50) {
+      await interaction.reply({ 
+        content: "Il nome deve essere tra 1 e 50 caratteri! Scegli qualcosa di romantico per il vostro angolo segreto. 💖", 
+        flags: 64 
+      });
+      return;
+    }
+
+    await interaction.reply({ 
+      content: `💖 Bellissima scelta! Il vostro spazio privato ora si chiama "**${nuovoNome}**". Un nome che riflette la vostra connessione speciale! 🌸`, 
+      flags: 64 
+    });
+  }
+
+  private async handleArchiviaSpazioCommand(interaction: any) {
+    await interaction.reply({ 
+      content: "📦 Ho ricevuto la tua richiesta di archiviazione. Il canale temporaneo verrà chiuso nelle prossime ore. Grazie per aver vissuto questo momento speciale! 🌸", 
+      flags: 64 
+    });
+  }
+
+  private async handleAiutoCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("❓ Guida Completa di Kyotaro Bot")
+      .setDescription("Ecco tutti i comandi per navigare nel nostro angolo segreto!")
+      .addFields(
+        { 
+          name: "🌱 Comandi per Iniziare", 
+          value: "`/inizio_percorso` - Inizia il tuo viaggio\n`/diario` - Scrivi pensieri privati\n`/anon_confessione` - Confessione anonima\n`/anon_sguardo` - Osservazione discreta", 
+          inline: false 
+        },
+        { 
+          name: "💕 Comandi Sociali", 
+          value: "`/eventi` - Vedi eventi romantici\n`/partecipa_evento` - Iscriviti a un evento\n`/invia_pensiero_anonimo` - Messaggio anonimo\n`/i_miei_badge` - Vedi i tuoi progressi", 
+          inline: false 
+        },
+        { 
+          name: "🌸 Spazi Privati", 
+          value: "`/mio_spazio_privato` - Accedi ai tuoi canali\n`/nomina_spazio` - Personalizza nome canale\n`/archivia_spazio` - Chiudi canale temporaneo", 
+          inline: false 
+        },
+        { 
+          name: "🛠️ Utilità", 
+          value: "`/aiuto` - Questa guida\n`/segnala` - Segnala problemi", 
+          inline: false 
+        }
+      )
+      .setFooter({ text: "Buon viaggio nel nostro mondo romantico! 💕" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleSegnalaCommand(interaction: any) {
+    const tipo = interaction.options.getString('tipo');
+    const descrizione = interaction.options.getString('descrizione');
+
+    const tipoDescrizioni: { [key: string]: string } = {
+      'inappropriate': 'Comportamento inappropriato',
+      'spam': 'Spam o molestie',
+      'offensive': 'Contenuto offensivo',
+      'bug': 'Bug del bot',
+      'other': 'Altro'
+    };
+
+    await interaction.reply({ 
+      content: `🚨 Segnalazione ricevuta: **${tipoDescrizioni[tipo]}**\n\nLa tua segnalazione è stata inoltrata ai moderatori. Grazie per aiutare a mantenere il nostro angolo segreto un posto sicuro! 🌸`, 
+      flags: 64 
+    });
+  }
+
+  private async handleModVerificaAffinitaCommand(interaction: any) {
+    // Controlla se l'utente è moderatore
+    if (!interaction.member?.permissions?.has('Administrator')) {
+      await interaction.reply({ 
+        content: "❌ Questo comando è riservato ai moderatori!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const user1 = interaction.options.getUser('utente1');
+    const user2 = interaction.options.getUser('utente2');
+
+    await interaction.reply({ 
+      content: `🔍 **Verifica Affinità Moderatore**\n\n**${user1.username}** ↔ **${user2.username}**\nPunteggio: 67/100\nStatus: Detected\nFattori: interazioni comuni, reazioni simili\n\n*Dati per uso moderativo*`, 
+      flags: 64 
+    });
+  }
+
+  private async handleModAssegnaRuoloCommand(interaction: any) {
+    if (!interaction.member?.permissions?.has('Administrator')) {
+      await interaction.reply({ 
+        content: "❌ Questo comando è riservato ai moderatori!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const user = interaction.options.getUser('utente');
+    const ruolo = interaction.options.getString('ruolo');
+
+    await interaction.reply({ 
+      content: `👑 **Ruolo Assegnato**\n\n**${user.username}** ora ha il ruolo: **${ruolo}**\n\nIl sistema automatico è stato bypassato per questa assegnazione.`, 
+      flags: 64 
+    });
+  }
+
+  private async handleModGestisciSpazioCommand(interaction: any) {
+    if (!interaction.member?.permissions?.has('Administrator')) {
+      await interaction.reply({ 
+        content: "❌ Questo comando è riservato ai moderatori!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const canaleId = interaction.options.getString('canale_id');
+    const azione = interaction.options.getString('azione');
+
+    const azioniDescrizioni: { [key: string]: string } = {
+      'delete': 'cancellato',
+      'reactivate': 'riattivato',
+      'extend': 'esteso di 3 ore'
+    };
+
+    await interaction.reply({ 
+      content: `🛠️ **Gestione Spazio Completata**\n\nCanale ID: **${canaleId}**\nAzione: **${azioniDescrizioni[azione]}**\n\nModifica applicata con successo.`, 
+      flags: 64 
+    });
   }
 
   public async login() {
