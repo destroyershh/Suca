@@ -4646,7 +4646,8 @@ export class KyotaroBot {
       return;
     }
 
-    const sezione = interaction.options.getString('sezione') || 'iniziale';
+    // Gestisce sia comandi slash che pulsanti
+    const sezione = interaction.options?.getString('sezione') || 'iniziale';
 
     const embed = new EmbedBuilder()
       .setColor(0x800080)
@@ -4788,10 +4789,11 @@ export class KyotaroBot {
       return;
     }
 
-    const azione = interaction.options.getString('azione');
-    const tipo = interaction.options.getString('tipo');
-    const nomeStanza = interaction.options.getString('nome_stanza');
-    const ruoloPermesso = interaction.options.getRole('ruolo_permesso');
+    // Gestisce sia comandi slash che pulsanti
+    const azione = interaction.options?.getString('azione') || 'visualizza';
+    const tipo = interaction.options?.getString('tipo') || 'tutte';
+    const nomeStanza = interaction.options?.getString('nome_stanza') || 'N/A';
+    const ruoloPermesso = interaction.options?.getRole('ruolo_permesso');
 
     const embed = new EmbedBuilder()
       .setColor(0x4B0082)
@@ -4830,8 +4832,9 @@ export class KyotaroBot {
       return;
     }
 
-    const tipoAzione = interaction.options.getString('tipo_azione') || 'tutte';
-    const periodo = interaction.options.getString('periodo') || '24h';
+    // Gestisce sia comandi slash che pulsanti
+    const tipoAzione = interaction.options?.getString('tipo_azione') || 'tutte';
+    const periodo = interaction.options?.getString('periodo') || '24h';
 
     const embed = new EmbedBuilder()
       .setColor(0x2F4F4F)
@@ -4876,7 +4879,8 @@ export class KyotaroBot {
       return;
     }
 
-    const periodo = interaction.options.getString('periodo') || 'today';
+    // Gestisce sia comandi slash che pulsanti
+    const periodo = interaction.options?.getString('periodo') || 'today';
 
     const embed = new EmbedBuilder()
       .setColor(0xFF6347)
