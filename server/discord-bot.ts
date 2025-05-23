@@ -3236,17 +3236,18 @@ export class KyotaroBot {
   }
 
   private async handleButtonInteraction(interaction: any) {
-    const customId = interaction.customId;
+    try {
+      const customId = interaction.customId;
 
-    // Gestione navigazione tra sezioni del pannello
-    if (customId.startsWith('pannello_')) {
-      const sezione = customId.replace('pannello_', '');
-      await this.aggiornarePannello(interaction, sezione);
-      return;
-    }
+      // Gestione navigazione tra sezioni del pannello
+      if (customId.startsWith('pannello_')) {
+        const sezione = customId.replace('pannello_', '');
+        await this.aggiornarePannello(interaction, sezione);
+        return;
+      }
 
-    // Gestione toggle delle funzioni
-    switch (customId) {
+      // Gestione toggle delle funzioni
+      switch (customId) {
       case 'toggle_ai_matching':
         this.configurazioniSistema.aiMatching = !this.configurazioniSistema.aiMatching;
         await this.aggiornarePannello(interaction, 'ai_auto');
@@ -3308,10 +3309,10 @@ export class KyotaroBot {
         await this.handleQuickPrivateButton(interaction);
         break;
       case 'quick_help':
-        await this.handleAiutoCommand(interaction);
+        await this.handleQuickHelpButton(interaction);
         break;
       case 'quick_setup':
-        await this.handleOwnerSetupCommand(interaction);
+        await this.handleQuickSetupButton(interaction);
         break;
       case 'quick_random':
         await this.handleQuickRandomButton(interaction);
@@ -3322,6 +3323,24 @@ export class KyotaroBot {
           content: "🤖 Funzione non ancora implementata! Kyotaro sta ancora imparando... 🌸",
           flags: 64
         });
+      }
+    } catch (error) {
+      console.error('Errore pulsante:', error);
+      try {
+        if (interaction.replied || interaction.deferred) {
+          await interaction.followUp({
+            content: "❌ Si è verificato un errore! Kyotaro si sta riprendendo... 🌸",
+            flags: 64
+          });
+        } else {
+          await interaction.reply({
+            content: "❌ Si è verificato un errore! Kyotaro si sta riprendendo... 🌸",
+            flags: 64
+          });
+        }
+      } catch (followUpError) {
+        console.error('Errore nel gestire l\'errore del pulsante:', followUpError);
+      }
     }
   }
 
@@ -4423,6 +4442,69 @@ export class KyotaroBot {
         inline: false
       })
       .setFooter({ text: "🎲 A volte le migliori sorprese sono quelle inaspettate! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleQuickHelpButton(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("❓ Guida Completa Kyotaro AI")
+      .setDescription("Tutto quello che devi sapere per navigare nel mondo romantico di Kyotaro! 🌸")
+      .addFields(
+        {
+          name: "🌸 Come Iniziare",
+          value: "• Usa `/kyotaro` per accedere a tutti i comandi\n• Inizia con `/inizia_percorso` se sei nuovo\n• Esplora `/condividi_segreto_minigioco` per divertirti",
+          inline: false
+        },
+        {
+          name: "💕 Comandi Principali",
+          value: "• **Romantici**: Icebreaker, battiti del cuore, confessioni\n• **Giochi**: 6 mini-giochi cooperativi\n• **Eventi**: Calendario con RSVP\n• **Privati**: Spazi personali",
+          inline: false
+        },
+        {
+          name: "✨ Funzioni AI Automatiche",
+          value: "• Matching intelligente ogni 30 minuti\n• Analisi sentiment del server\n• Messaggi personalizzati\n• Canali privati automatici",
+          inline: false
+        }
+      )
+      .setFooter({ text: "💕 Usa `/aiuto` per la guida completa dettagliata! 🌸" });
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleQuickSetupButton(interaction: any) {
+    // Verifica se l'utente è owner prima di procedere
+    if (!this.isOwner(interaction.user.id)) {
+      await interaction.reply({ 
+        content: "❌ Questo pulsante è riservato al proprietario del server!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const embed = new EmbedBuilder()
+      .setColor(0x800080)
+      .setTitle("⚙️ Configurazione Rapida Kyotaro AI")
+      .setDescription("Accesso rapido alle impostazioni principali del tuo ecosistema romantico! 💕")
+      .addFields(
+        {
+          name: "🎯 Configurazioni Disponibili",
+          value: "• **Setup Iniziale**: Configurazione base\n• **AI Matching**: Calibrazione intelligenza\n• **Messaggi**: Personalizzazione tono\n• **Temi**: Stile canali romantici\n• **Ruoli**: Integrazione permessi",
+          inline: false
+        },
+        {
+          name: "⚡ Stato Sistema Attuale",
+          value: `• AI Matching: ${this.configurazioniSistema.aiMatching ? "✅ Attivo" : "❌ Disattivo"}\n• Messaggi Personalizzati: ${this.configurazioniSistema.messaggiPersonalizzati ? "✅ Attivi" : "❌ Disattivi"}\n• Canali Automatici: ${this.configurazioniSistema.canaliPrivatiAuto ? "✅ Attivi" : "❌ Disattivi"}`,
+          inline: false
+        },
+        {
+          name: "💡 Suggerimento",
+          value: "Usa il comando `/owner_setup` per accedere al pannello completo con menu interattivi! 🌸",
+          inline: false
+        }
+      )
+      .setFooter({ text: "⚙️ Configurazione • Sistema Kyotaro AI 🤖" });
 
     await interaction.update({ embeds: [embed] });
   }
