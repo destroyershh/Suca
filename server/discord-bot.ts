@@ -46,7 +46,8 @@ export class KyotaroBot {
       if (message.author.bot) return;
       
       // Se è un DM e l'utente ha un questionario attivo
-      if (message.channel.type === 1) { // DM channel
+      if (message.guild === null) { // DM channel (più affidabile)
+        console.log(`📩 Messaggio DM ricevuto da ${message.author.username}: "${message.content}"`);
         await this.handleQuestionnaireResponse(message);
         return;
       }
@@ -1236,7 +1237,12 @@ export class KyotaroBot {
 
   private async handleQuestionnaireResponse(message: any) {
     const state = this.userQuestionnaireState.get(message.author.id);
-    if (!state) return; // L'utente non ha un questionario attivo
+    if (!state) {
+      console.log(`🔍 Questionario non attivo per utente: ${message.author.username}`);
+      return; // L'utente non ha un questionario attivo
+    }
+
+    console.log(`💕 Risposta ricevuta da ${message.author.username}: "${message.content}" (Step: ${state.step})`);
 
     // Salva la risposta
     state.answers.push(message.content);
@@ -1249,15 +1255,22 @@ export class KyotaroBot {
       .setDescription(`Grazie per aver condiviso: *"${message.content.substring(0, 100)}${message.content.length > 100 ? '...' : ''}"*\n\nIl tuo cuore è davvero speciale! 🌸`)
       .setFooter({ text: "Preparando la prossima domanda..." });
 
-    await message.reply({ embeds: [confirmEmbed] });
+    try {
+      await message.reply({ embeds: [confirmEmbed] });
+      
+      // Aggiorna lo stato dell'utente
+      this.userQuestionnaireState.set(message.author.id, state);
 
-    // Aggiorna lo stato dell'utente
-    this.userQuestionnaireState.set(message.author.id, state);
+      console.log(`⏰ Programmo la prossima domanda per ${message.author.username} in 2.5 secondi...`);
 
-    // Pausa prima della prossima domanda per dare un ritmo naturale
-    setTimeout(() => {
-      this.askNextQuestion(message.author);
-    }, 2500);
+      // Pausa prima della prossima domanda per dare un ritmo naturale
+      setTimeout(async () => {
+        console.log(`📤 Invio prossima domanda a ${message.author.username}...`);
+        await this.askNextQuestion(message.author);
+      }, 2500);
+    } catch (error) {
+      console.error("Errore nella gestione risposta questionario:", error);
+    }
   }
 
   private async handleAnonConfessioneCommand(interaction: any) {
