@@ -52,6 +52,11 @@ export interface IStorage {
   // Dashboard operations
   getDashboardStats(): Promise<any>;
   getRoleDistribution(): Promise<any>;
+
+  // Advanced affinity operations
+  getAffinityBetweenUsers(user1Id: number, user2Id: number): Promise<any>;
+  createAffinity(insertAffinity: InsertAffinity): Promise<any>;
+  updateAffinityScore(affinityId: number, newScore: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -390,6 +395,39 @@ export class DatabaseStorage implements IStorage {
     });
 
     return distribution;
+  }
+
+  // Advanced affinity operations
+  async getAffinityBetweenUsers(user1Id: number, user2Id: number): Promise<any> {
+    const [affinity] = await db
+      .select()
+      .from(affinities)
+      .where(and(
+        eq(affinities.user1Id, user1Id),
+        eq(affinities.user2Id, user2Id)
+      ))
+      .limit(1);
+    
+    return affinity || null;
+  }
+
+  async createAffinity(insertAffinity: InsertAffinity): Promise<any> {
+    const [affinity] = await db
+      .insert(affinities)
+      .values(insertAffinity)
+      .returning();
+    return affinity;
+  }
+
+  async updateAffinityScore(affinityId: number, newScore: number): Promise<void> {
+    await db
+      .update(affinities)
+      .set({ 
+        score: newScore, 
+        lastCalculated: new Date(),
+        status: newScore >= 90 ? "connected" : newScore >= 75 ? "suggested" : "detected"
+      })
+      .where(eq(affinities.id, affinityId));
   }
 }
 
