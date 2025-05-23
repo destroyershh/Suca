@@ -122,7 +122,12 @@ export class KyotaroBot {
         }
       } else if (interaction.isButton()) {
         try {
-          await this.handleButtonInteraction(interaction);
+          // Gestione speciale per i pulsanti del menu /inizio
+          if (interaction.customId.startsWith('inizio_')) {
+            await this.handleInizioButtonInteraction(interaction);
+          } else {
+            await this.handleButtonInteraction(interaction);
+          }
         } catch (error) {
           console.error("Errore pulsante:", error);
           await interaction.reply({ 
@@ -517,6 +522,12 @@ export class KyotaroBot {
     console.log(`🔧 Configurando comandi slash per il server: ${this.guildId}`);
 
     const commands = [
+      // === COMANDO PRINCIPALE DI NAVIGAZIONE ===
+      {
+        name: 'inizio',
+        description: '🌸 Menu completo di tutti i comandi con navigazione a pagine'
+      },
+      
       // === NUOVI COMANDI ECOSISTEMA AVANZATO ===
       
       // SISTEMA DI PROFILO (5 COMANDI UNICI)
@@ -1218,6 +1229,9 @@ export class KyotaroBot {
         await this.handleArchiviaSpazioCommand(interaction);
         break;
       // Comandi di Utilità e Supporto
+      case 'inizio':
+        await this.handleInizioCommand(interaction);
+        break;
       case 'kyotaro':
         await this.handleKyotaroMainMenuCommand(interaction);
         break;
@@ -4389,6 +4403,151 @@ export class KyotaroBot {
       .setFooter({ text: "💕 Kyotaro AI - Comando selezionato con successo! 🌸" });
 
     await interaction.update({ embeds: [embed] });
+  }
+
+  private async handleInizioCommand(interaction: any) {
+    await this.showCommandPage(interaction, 0);
+  }
+
+  private async showCommandPage(interaction: any, pageIndex: number = 0) {
+    // Organizza tutti i comandi in categorie
+    const commandPages = [
+      {
+        title: "🌸 Comandi Principali & Profilo",
+        description: "Gestisci il tuo profilo e inizia il tuo viaggio romantico",
+        commands: [
+          "`/mio_profilo` - Visualizza profilo completo con badge e statistiche",
+          "`/modifica_bio` - Modifica la tua biografia personale",
+          "`/modifica_interessi` - Gestisci i tuoi interessi per il matching AI",
+          "`/playlist_anima_aggiungi` - Aggiungi canzoni alla tua Playlist dell'Anima",
+          "`/playlist_anima_ascolta` - Ascolta playlist romantiche",
+          "`/inizio_percorso` - Inizia con un questionario romantico",
+          "`/diario` - Scrivi pensieri privati nel tuo Diario",
+          "`/i_miei_badge` - Mostra i tuoi badge e livelli"
+        ]
+      },
+      {
+        title: "💕 Interazioni Romantiche",
+        description: "Connessioni autentiche e comunicazione del cuore",
+        commands: [
+          "`/suggerisci_icebreaker` - AI genera domande personalizzate (5 tipi)",
+          "`/invia_battito_cuore` - Battiti animati (4 tipologie emotive)",
+          "`/chiedi_a_kyotaro_su_noi` - Analisi AI delle vostre affinità",
+          "`/confessione_anonima` - Confida segreti del cuore",
+          "`/postino_silenzioso` - Messaggi anonimi romantici",
+          "`/anon_confessione` - Sistema avanzato confessioni",
+          "`/anon_sguardo` - Lancia sguardi discreti",
+          "`/invia_pensiero_anonimo` - Pensieri completamente anonimi"
+        ]
+      },
+      {
+        title: "🎮 Mini-Giochi & Attività",
+        description: "Giochi cooperativi per conoscersi meglio",
+        commands: [
+          "`/condividi_segreto_minigioco` - 6 mini-giochi cooperativi",
+          "`/pensiero_incompleto` - Completa pensieri romantici",
+          "`/sondaggio_animo` - Condividi il tuo stato d'animo",
+          "`/anon_domanda` - Fai domande anonime alla community",
+          "`/anon_rispondi` - Rispondi anonimamente a domande",
+          "`/valuta_interazione` - Valuta interazioni suggerite",
+          "`/feedback_bot` - Invia feedback agli sviluppatori",
+          "`/domanda_del_giorno` - Ricevi domande riflessive quotidiane"
+        ]
+      },
+      {
+        title: "📅 Eventi & Community",
+        description: "Partecipa a eventi romantici e attività di gruppo",
+        commands: [
+          "`/calendario_eventi` - Visualizza eventi con RSVP",
+          "`/proponi_evento_kyotaro` - Proponi nuovi eventi",
+          "`/suggerisci_evento` - AI suggerisce eventi personalizzati",
+          "`/vota_evento` - Vota eventi proposti dalla community",
+          "`/partecipa_evento` - Iscriviti agli eventi",
+          "`/eventi` - Vedi eventi romantici in programma",
+          "`/eventi_prossimi` - Eventi imminenti nel server"
+        ]
+      },
+      {
+        title: "🏠 Spazi Privati & Gestione",
+        description: "Canali privati e gestione degli spazi personali",
+        commands: [
+          "`/mio_spazio_privato` - Gestisci il tuo spazio intimo",
+          "`/nomina_spazio` - Dai un nome al tuo spazio",
+          "`/archivia_spazio` - Archivia conversazioni speciali",
+          "`/evoluzione` - Vedi la tua crescita personale",
+          "`/momenti_salvati` - Vedi momenti significativi salvati"
+        ]
+      },
+      {
+        title: "🛠️ Utilità & Supporto",
+        description: "Aiuto, configurazione e funzionalità avanzate",
+        commands: [
+          "`/kyotaro` - Menu principale unificato",
+          "`/aiuto` - Guida completa al bot",
+          "`/segnala` - Segnala problemi o comportamenti",
+          "`/mod_verifica_affinita` - [MOD] Verifica affinità utenti",
+          "`/mod_assegna_ruolo` - [MOD] Gestione ruoli",
+          "`/owner_setup` - [OWNER] Configurazione completa",
+          "`/owner_gestisci_stanze` - [OWNER] Gestione canali",
+          "`/owner_audit_log` - [OWNER] Log dettagliato azioni"
+        ]
+      }
+    ];
+
+    const currentPage = commandPages[pageIndex];
+    const totalPages = commandPages.length;
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle(`${currentPage.title}`)
+      .setDescription(`${currentPage.description}\n\n${currentPage.commands.join('\n')}`)
+      .setFooter({ 
+        text: `💕 Pagina ${pageIndex + 1} di ${totalPages} • Usa le frecce per navigare • Kyotaro AI 🌸` 
+      });
+
+    // Crea i pulsanti di navigazione
+    const navigationRow = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId(`inizio_prev_${pageIndex}`)
+          .setLabel('⬅️ Precedente')
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(pageIndex === 0),
+        new ButtonBuilder()
+          .setCustomId(`inizio_home`)
+          .setLabel('🏠 Menu')
+          .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+          .setCustomId(`inizio_next_${pageIndex}`)
+          .setLabel('Successiva ➡️')
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(pageIndex === totalPages - 1)
+      );
+
+    const components = [navigationRow];
+
+    if (interaction.replied || interaction.deferred) {
+      await interaction.editReply({ embeds: [embed], components });
+    } else {
+      await interaction.reply({ embeds: [embed], components, flags: 64 });
+    }
+  }
+
+  private async handleInizioButtonInteraction(interaction: any) {
+    const customId = interaction.customId;
+    
+    if (customId.startsWith('inizio_prev_')) {
+      const currentPage = parseInt(customId.split('_')[2]);
+      const prevPage = Math.max(0, currentPage - 1);
+      await this.showCommandPage(interaction, prevPage);
+    } else if (customId.startsWith('inizio_next_')) {
+      const currentPage = parseInt(customId.split('_')[2]);
+      const nextPage = currentPage + 1;
+      await this.showCommandPage(interaction, nextPage);
+    } else if (customId === 'inizio_home') {
+      // Torna alla prima pagina
+      await this.showCommandPage(interaction, 0);
+    }
   }
 
   private async handleKyotaroMainMenuCommand(interaction: any) {
