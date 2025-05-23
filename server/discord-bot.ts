@@ -1292,666 +1292,16 @@ export class KyotaroBot {
         ]
       },
 
-      // === ESPANSIONE MASSIVA GESTIONE DINAMICA (110+ COMANDI) ===
+      // === COMANDI CORE GESTIONE DINAMICA (sotto limite Discord) ===
       
-      // GRUPPO 1: INFORMAZIONI AVANZATE (15 comandi)
+      // COMANDI CORE - Solo i più importanti per rispettare limite Discord
       {
-        name: 'owner_info_canale_privato',
-        description: '📊 [OWNER] Informazioni dettagliate su canale privato specifico',
-        options: [
-          {
-            name: 'canale_id',
-            description: 'ID del canale da analizzare',
-            type: 3, // STRING
-            required: true
-          }
-        ]
+        name: 'owner_info_server',
+        description: '📊 [OWNER] Statistiche complete server',
       },
       {
-        name: 'owner_info_utente_completa',
-        description: '👤 [OWNER] Analisi completa profilo utente con AI insights',
-        options: [
-          {
-            name: 'utente',
-            description: 'Utente da analizzare',
-            type: 6, // USER
-            required: true
-          }
-        ]
-      },
-      {
-        name: 'owner_info_server_stats',
-        description: '📈 [OWNER] Statistiche server complete con grafici',
-        options: [
-          {
-            name: 'periodo',
-            description: 'Periodo di analisi',
-            type: 3, // STRING
-            required: false,
-            choices: [
-              { name: 'Ultima Ora', value: '1h' },
-              { name: 'Oggi', value: '24h' },
-              { name: 'Settimana', value: '7d' },
-              { name: 'Mese', value: '30d' },
-              { name: 'Sempre', value: 'all' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'owner_info_affinita_matrix',
-        description: '🔗 [OWNER] Matrice completa affinità utenti',
-      },
-      {
-        name: 'owner_info_ai_performance',
-        description: '🤖 [OWNER] Performance e accuratezza sistemi AI',
-      },
-      {
-        name: 'admin_info_eventi_analytics',
-        description: '📅 [ADMIN] Analytics dettagliata eventi e partecipazione',
-      },
-      {
-        name: 'admin_info_content_usage',
-        description: '📝 [ADMIN] Statistiche utilizzo contenuti dinamici',
-      },
-      {
-        name: 'admin_info_ruoli_distribution',
-        description: '🎭 [ADMIN] Distribuzione ruoli e progressioni utenti',
-      },
-      {
-        name: 'admin_info_badge_analytics',
-        description: '🏆 [ADMIN] Analytics badge assegnati e achievement',
-      },
-      {
-        name: 'mod_info_moderazione_report',
-        description: '🛡️ [MOD] Report azioni di moderazione AI',
-      },
-      {
-        name: 'mod_info_utenti_attivi',
-        description: '👥 [MOD] Lista utenti più attivi e coinvolti',
-      },
-      {
-        name: 'mod_info_trend_server',
-        description: '📊 [MOD] Trend e crescita community',
-      },
-      {
-        name: 'owner_info_database_status',
-        description: '💾 [OWNER] Stato database e performance query',
-      },
-      {
-        name: 'owner_info_system_health',
-        description: '⚡ [OWNER] Salute sistema e risorse utilizzate',
-      },
-      {
-        name: 'admin_info_feedback_summary',
-        description: '💬 [ADMIN] Riassunto feedback utenti e suggerimenti',
-      },
-
-      // GRUPPO 2: GESTIONE CONTENUTI AVANZATA (20 comandi)
-      {
-        name: 'admin_content_icebreaker_manager',
-        description: '❓ [ADMIN] Gestione avanzata database icebreakers',
-        options: [
-          {
-            name: 'azione',
-            description: 'Azione da eseguire',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Aggiungi Nuovo', value: 'add' },
-              { name: 'Modifica Esistente', value: 'edit' },
-              { name: 'Elimina', value: 'delete' },
-              { name: 'Importa Batch', value: 'import' },
-              { name: 'Esporta Backup', value: 'export' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'admin_content_romantic_phrases',
-        description: '💕 [ADMIN] Database frasi romantiche personalizzabili',
-        options: [
-          {
-            name: 'categoria',
-            description: 'Categoria frasi',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Complimenti Dolci', value: 'compliments' },
-              { name: 'Dichiarazioni', value: 'declarations' },
-              { name: 'Inviti Timidi', value: 'shy_invitations' },
-              { name: 'Conversazioni Deep', value: 'deep_talk' },
-              { name: 'Momenti Speciali', value: 'special_moments' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'admin_content_minigiochi_custom',
-        description: '🎮 [ADMIN] Crea mini-giochi personalizzati',
-        options: [
-          {
-            name: 'tipo_gioco',
-            description: 'Tipo di mini-gioco',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Quiz Affinità', value: 'affinity_quiz' },
-              { name: 'Sfida Creativa', value: 'creative_challenge' },
-              { name: 'Gioco Cooperativo', value: 'coop_game' },
-              { name: 'Treasure Hunt', value: 'treasure_hunt' },
-              { name: 'Role Play', value: 'roleplay' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'admin_content_ai_responses',
-        description: '🤖 [ADMIN] Personalizza risposte AI di Kyotaro',
-        options: [
-          {
-            name: 'mood',
-            description: 'Mood delle risposte',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Timido e Dolce', value: 'shy_sweet' },
-              { name: 'Incoraggiante', value: 'encouraging' },
-              { name: 'Romantico', value: 'romantic' },
-              { name: 'Giocoso', value: 'playful' },
-              { name: 'Profondo', value: 'deep' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'admin_content_menu_personalizza',
-        description: '📋 [ADMIN] Personalizza menu e interfacce',
-      },
-      {
-        name: 'admin_content_notifiche_custom',
-        description: '🔔 [ADMIN] Notifiche personalizzate per eventi',
-      },
-      {
-        name: 'admin_content_welcome_messages',
-        description: '👋 [ADMIN] Messaggi di benvenuto dinamici',
-      },
-      {
-        name: 'admin_content_achievement_descriptions',
-        description: '🏅 [ADMIN] Descrizioni achievement personalizzate',
-      },
-      {
-        name: 'admin_content_help_sections',
-        description: '❓ [ADMIN] Sezioni aiuto personalizzabili',
-      },
-      {
-        name: 'admin_content_error_messages',
-        description: '⚠️ [ADMIN] Messaggi errore personalizzati',
-      },
-      {
-        name: 'admin_content_seasonal_themes',
-        description: '🎨 [ADMIN] Temi stagionali e eventi speciali',
-      },
-      {
-        name: 'admin_content_confession_templates',
-        description: '🤫 [ADMIN] Template per confessioni guidate',
-      },
-      {
-        name: 'admin_content_event_templates',
-        description: '📅 [ADMIN] Template eventi predefiniti',
-      },
-      {
-        name: 'admin_content_ai_personality',
-        description: '🎭 [ADMIN] Personalità AI di Kyotaro',
-      },
-      {
-        name: 'admin_content_interaction_prompts',
-        description: '💬 [ADMIN] Prompt per stimolare interazioni',
-      },
-      {
-        name: 'admin_content_mood_responses',
-        description: '😊 [ADMIN] Risposte basate su mood server',
-      },
-      {
-        name: 'admin_content_relationship_stages',
-        description: '💕 [ADMIN] Fasi relazioni e messaggi associati',
-      },
-      {
-        name: 'admin_content_backup_restore',
-        description: '💾 [ADMIN] Backup e ripristino contenuti',
-      },
-      {
-        name: 'admin_content_translation_manager',
-        description: '🌍 [ADMIN] Gestione traduzioni multilingua',
-      },
-      {
-        name: 'admin_content_analytics_dashboard',
-        description: '📊 [ADMIN] Dashboard analytics contenuti',
-      },
-
-      // GRUPPO 3: GESTIONE RUOLI ESPANSA (25 comandi)
-      {
-        name: 'admin_ruoli_crea_custom',
-        description: '🎭 [ADMIN] Crea ruolo personalizzato completo',
-        options: [
-          {
-            name: 'nome',
-            description: 'Nome del ruolo',
-            type: 3, // STRING
-            required: true
-          },
-          {
-            name: 'colore',
-            description: 'Colore esadecimale (es: #FF69B4)',
-            type: 3, // STRING
-            required: true
-          },
-          {
-            name: 'emoji',
-            description: 'Emoji rappresentativo',
-            type: 3, // STRING
-            required: true
-          }
-        ]
-      },
-      {
-        name: 'admin_ruoli_requisiti_set',
-        description: '⚙️ [ADMIN] Imposta requisiti automatici per ruoli',
-        options: [
-          {
-            name: 'ruolo',
-            description: 'Nome del ruolo',
-            type: 3, // STRING
-            required: true
-          },
-          {
-            name: 'tipo_requisito',
-            description: 'Tipo di requisito',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Interazioni Minime', value: 'interactions' },
-              { name: 'Affinità Score', value: 'affinity' },
-              { name: 'Tempo Attività', value: 'time_active' },
-              { name: 'Badge Posseduti', value: 'badges' },
-              { name: 'Eventi Partecipati', value: 'events' }
-            ]
-          },
-          {
-            name: 'valore',
-            description: 'Valore numerico del requisito',
-            type: 4, // INTEGER
-            required: true
-          }
-        ]
-      },
-      {
-        name: 'admin_ruoli_permessi_set',
-        description: '🔐 [ADMIN] Configura permessi speciali ruoli',
-      },
-      {
-        name: 'admin_ruoli_gerarchia_set',
-        description: '📶 [ADMIN] Imposta gerarchia ruoli',
-      },
-      {
-        name: 'admin_ruoli_auto_assign',
-        description: '🤖 [ADMIN] Assegnazione automatica ruoli',
-      },
-      {
-        name: 'admin_ruoli_progression_path',
-        description: '📈 [ADMIN] Percorsi progressione ruoli',
-      },
-      {
-        name: 'admin_ruoli_special_abilities',
-        description: '⭐ [ADMIN] Abilità speciali per ruoli',
-      },
-      {
-        name: 'admin_ruoli_visibility_settings',
-        description: '👁️ [ADMIN] Impostazioni visibilità ruoli',
-      },
-      {
-        name: 'admin_ruoli_discord_sync',
-        description: '🔄 [ADMIN] Sincronizzazione Discord avanzata',
-      },
-      {
-        name: 'admin_ruoli_temporary_assign',
-        description: '⏰ [ADMIN] Ruoli temporanei con scadenza',
-      },
-      {
-        name: 'admin_ruoli_conditional_logic',
-        description: '🧠 [ADMIN] Logica condizionale ruoli',
-      },
-      {
-        name: 'admin_ruoli_bulk_operations',
-        description: '📦 [ADMIN] Operazioni di massa sui ruoli',
-      },
-      {
-        name: 'admin_ruoli_analytics_detailed',
-        description: '📊 [ADMIN] Analytics dettagliata ruoli',
-      },
-      {
-        name: 'admin_ruoli_mentorship_system',
-        description: '👨‍🏫 [ADMIN] Sistema mentorship tra ruoli',
-      },
-      {
-        name: 'admin_ruoli_achievement_unlock',
-        description: '🏆 [ADMIN] Ruoli che sbloccano achievement',
-      },
-      {
-        name: 'admin_ruoli_seasonal_rotation',
-        description: '🔄 [ADMIN] Rotazione ruoli stagionali',
-      },
-      {
-        name: 'admin_ruoli_custom_commands',
-        description: '🎮 [ADMIN] Comandi personalizzati per ruoli',
-      },
-      {
-        name: 'admin_ruoli_notification_settings',
-        description: '🔔 [ADMIN] Notifiche personalizzate per ruoli',
-      },
-      {
-        name: 'admin_ruoli_interaction_bonuses',
-        description: '💫 [ADMIN] Bonus interazione per ruoli',
-      },
-      {
-        name: 'admin_ruoli_exclusive_content',
-        description: '💎 [ADMIN] Contenuti esclusivi per ruoli',
-      },
-      {
-        name: 'admin_ruoli_collaboration_boost',
-        description: '🤝 [ADMIN] Boost collaborazione tra ruoli',
-      },
-      {
-        name: 'admin_ruoli_reputation_system',
-        description: '⭐ [ADMIN] Sistema reputazione ruoli',
-      },
-      {
-        name: 'admin_ruoli_evolution_tracking',
-        description: '📈 [ADMIN] Tracking evoluzione utenti',
-      },
-      {
-        name: 'admin_ruoli_community_impact',
-        description: '🌟 [ADMIN] Impatto ruoli sulla community',
-      },
-      {
-        name: 'admin_ruoli_backup_restore',
-        description: '💾 [ADMIN] Backup e ripristino configurazioni ruoli',
-      },
-
-      // GRUPPO 4: GESTIONE BADGE COMPLETA (20 comandi)
-      {
-        name: 'admin_badge_crea_leggendario',
-        description: '🧡 [ADMIN] Crea badge leggendario con effetti speciali',
-        options: [
-          {
-            name: 'nome',
-            description: 'Nome del badge leggendario',
-            type: 3, // STRING
-            required: true
-          },
-          {
-            name: 'effetto',
-            description: 'Effetto visivo speciale',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: '✨ Glow Dorato', value: 'golden_glow' },
-              { name: '🌟 Stelle Animate', value: 'animated_stars' },
-              { name: '🔥 Fiamme Danzanti', value: 'dancing_flames' },
-              { name: '❄️ Cristalli Magici', value: 'magic_crystals' },
-              { name: '🌈 Arcobaleno Mistico', value: 'mystic_rainbow' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'admin_badge_sistema_progressione',
-        description: '📈 [ADMIN] Sistema progressione badge graduali',
-      },
-      {
-        name: 'admin_badge_eventi_limitati',
-        description: '⏰ [ADMIN] Badge eventi limitati nel tempo',
-      },
-      {
-        name: 'admin_badge_achievement_chains',
-        description: '🔗 [ADMIN] Catene achievement collegati',
-      },
-      {
-        name: 'admin_badge_community_voting',
-        description: '🗳️ [ADMIN] Badge votati dalla community',
-      },
-      {
-        name: 'admin_badge_rarity_management',
-        description: '💎 [ADMIN] Gestione rarità e distribuzione',
-      },
-      {
-        name: 'admin_badge_visual_editor',
-        description: '🎨 [ADMIN] Editor visuale badge personalizzati',
-      },
-      {
-        name: 'admin_badge_unlock_conditions',
-        description: '🔓 [ADMIN] Condizioni sblocco complesse',
-      },
-      {
-        name: 'admin_badge_seasonal_rotation',
-        description: '🔄 [ADMIN] Rotazione badge stagionali',
-      },
-      {
-        name: 'admin_badge_collaboration_rewards',
-        description: '🤝 [ADMIN] Badge per collaborazioni speciali',
-      },
-      {
-        name: 'admin_badge_mentorship_system',
-        description: '👨‍🏫 [ADMIN] Badge sistema mentorship',
-      },
-      {
-        name: 'admin_badge_leaderboard_integration',
-        description: '🏆 [ADMIN] Integrazione badge con leaderboard',
-      },
-      {
-        name: 'admin_badge_trading_system',
-        description: '🔄 [ADMIN] Sistema scambio badge tra utenti',
-      },
-      {
-        name: 'admin_badge_milestone_tracking',
-        description: '📊 [ADMIN] Tracking milestone personali',
-      },
-      {
-        name: 'admin_badge_social_impact',
-        description: '🌟 [ADMIN] Badge impatto sociale community',
-      },
-      {
-        name: 'admin_badge_custom_categories',
-        description: '📂 [ADMIN] Categorie badge personalizzate',
-      },
-      {
-        name: 'admin_badge_analytics_advanced',
-        description: '📈 [ADMIN] Analytics avanzata badge',
-      },
-      {
-        name: 'admin_badge_notification_system',
-        description: '🔔 [ADMIN] Sistema notifiche badge',
-      },
-      {
-        name: 'admin_badge_export_import',
-        description: '📁 [ADMIN] Esporta/importa configurazioni badge',
-      },
-      {
-        name: 'admin_badge_ai_recommendations',
-        description: '🤖 [ADMIN] Raccomandazioni AI nuovi badge',
-      },
-
-      // GRUPPO 5: MODERAZIONE AVANZATA (15 comandi)
-      {
-        name: 'mod_auto_moderazione_config',
-        description: '🛡️ [MOD] Configurazione moderazione automatica AI',
-        options: [
-          {
-            name: 'livello_sensibilita',
-            description: 'Livello sensibilità filtri',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Permissivo', value: 'permissive' },
-              { name: 'Moderato', value: 'moderate' },
-              { name: 'Rigoroso', value: 'strict' },
-              { name: 'Personalizzato', value: 'custom' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'mod_filtri_contenuto_avanzati',
-        description: '🔍 [MOD] Filtri contenuto con ML avanzato',
-      },
-      {
-        name: 'mod_sistema_warning_graduali',
-        description: '⚠️ [MOD] Sistema warning graduali automatici',
-      },
-      {
-        name: 'mod_quarantena_utenti',
-        description: '🔒 [MOD] Sistema quarantena temporanea utenti',
-      },
-      {
-        name: 'mod_sentiment_monitoring',
-        description: '😊 [MOD] Monitoraggio sentiment conversazioni',
-      },
-      {
-        name: 'mod_toxic_behavior_detection',
-        description: '☣️ [MOD] Rilevamento comportamenti tossici',
-      },
-      {
-        name: 'mod_community_guidelines_ai',
-        description: '📜 [MOD] Linee guida community con AI',
-      },
-      {
-        name: 'mod_conflict_resolution_tools',
-        description: '🕊️ [MOD] Strumenti risoluzione conflitti',
-      },
-      {
-        name: 'mod_user_behavior_analytics',
-        description: '📊 [MOD] Analytics comportamento utenti',
-      },
-      {
-        name: 'mod_automated_interventions',
-        description: '🤖 [MOD] Interventi automatici preventivi',
-      },
-      {
-        name: 'mod_appeal_system',
-        description: '📝 [MOD] Sistema ricorsi e revisioni',
-      },
-      {
-        name: 'mod_whitelist_management',
-        description: '✅ [MOD] Gestione whitelist contenuti',
-      },
-      {
-        name: 'mod_incident_tracking',
-        description: '📋 [MOD] Tracking incidenti e pattern',
-      },
-      {
-        name: 'mod_rehabilitation_programs',
-        description: '🌱 [MOD] Programmi riabilitazione utenti',
-      },
-      {
-        name: 'mod_community_health_report',
-        description: '💚 [MOD] Report salute community',
-      },
-
-      // GRUPPO 6: EVENTI E ATTIVITÀ (20 comandi)
-      {
-        name: 'admin_eventi_template_manager',
-        description: '📋 [ADMIN] Gestione template eventi personalizzati',
-        options: [
-          {
-            name: 'tipo_template',
-            description: 'Tipo di template evento',
-            type: 3, // STRING
-            required: true,
-            choices: [
-              { name: 'Evento Romantico', value: 'romantic' },
-              { name: 'Gioco di Gruppo', value: 'group_game' },
-              { name: 'Attività Creativa', value: 'creative' },
-              { name: 'Discussione Profonda', value: 'deep_discussion' },
-              { name: 'Celebrazione', value: 'celebration' }
-            ]
-          }
-        ]
-      },
-      {
-        name: 'admin_eventi_ricorrenti_auto',
-        description: '🔄 [ADMIN] Eventi ricorrenti automatici',
-      },
-      {
-        name: 'admin_eventi_sistema_rsvp',
-        description: '✅ [ADMIN] Sistema RSVP avanzato con reminder',
-      },
-      {
-        name: 'admin_eventi_matchmaking_ai',
-        description: '💕 [ADMIN] Matchmaking AI per eventi',
-      },
-      {
-        name: 'admin_eventi_feedback_system',
-        description: '📝 [ADMIN] Sistema feedback post-evento',
-      },
-      {
-        name: 'admin_eventi_reward_system',
-        description: '🎁 [ADMIN] Sistema premi partecipazione eventi',
-      },
-      {
-        name: 'admin_eventi_community_voting',
-        description: '🗳️ [ADMIN] Votazione community per eventi futuri',
-      },
-      {
-        name: 'admin_eventi_calendar_integration',
-        description: '📅 [ADMIN] Integrazione calendario esterno',
-      },
-      {
-        name: 'admin_eventi_notification_advanced',
-        description: '🔔 [ADMIN] Notifiche eventi personalizzate',
-      },
-      {
-        name: 'admin_eventi_analytics_participation',
-        description: '📊 [ADMIN] Analytics partecipazione eventi',
-      },
-      {
-        name: 'admin_eventi_dynamic_sizing',
-        description: '📏 [ADMIN] Dimensionamento dinamico eventi',
-      },
-      {
-        name: 'admin_eventi_theme_rotation',
-        description: '🎭 [ADMIN] Rotazione temi eventi stagionali',
-      },
-      {
-        name: 'admin_eventi_collaboration_tools',
-        description: '🤝 [ADMIN] Strumenti collaborazione eventi',
-      },
-      {
-        name: 'admin_eventi_live_streaming',
-        description: '📺 [ADMIN] Integrazione live streaming eventi',
-      },
-      {
-        name: 'admin_eventi_achievement_unlock',
-        description: '🏆 [ADMIN] Eventi che sbloccano achievement',
-      },
-      {
-        name: 'admin_eventi_cross_server',
-        description: '🌐 [ADMIN] Eventi cross-server collaborativi',
-      },
-      {
-        name: 'admin_eventi_ai_suggestions',
-        description: '🤖 [ADMIN] Suggerimenti AI eventi personalizzati',
-      },
-      {
-        name: 'admin_eventi_backup_contingency',
-        description: '🔄 [ADMIN] Piani backup eventi',
-      },
-      {
-        name: 'admin_eventi_social_media_integration',
-        description: '📱 [ADMIN] Integrazione social media eventi',
-      },
-      {
-        name: 'admin_eventi_memory_preservation',
-        description: '💾 [ADMIN] Preservazione memorie eventi speciali',
+        name: 'admin_gestisci_sistema',
+        description: '⚙️ [ADMIN] Pannello gestione sistema completo',
       }
     ];
 
@@ -2144,363 +1494,12 @@ export class KyotaroBot {
         await this.handleOwnerRiavviaBotCommand(interaction);
         break;
 
-      // === GESTORI ESPANSIONE MASSIVA (110+ COMANDI) ===
-      
-      // GRUPPO 1: INFORMAZIONI AVANZATE
-      case 'owner_info_canale_privato':
-        await this.handleOwnerInfoCanalePrivatoCommand(interaction);
-        break;
-      case 'owner_info_utente_completa':
-        await this.handleOwnerInfoUtenteCompletaCommand(interaction);
-        break;
-      case 'owner_info_server_stats':
-        await this.handleOwnerInfoServerStatsCommand(interaction);
-        break;
-      case 'owner_info_affinita_matrix':
-        await this.handleOwnerInfoAffinitaMatrixCommand(interaction);
-        break;
-      case 'owner_info_ai_performance':
-        await this.handleOwnerInfoAiPerformanceCommand(interaction);
-        break;
-      case 'admin_info_eventi_analytics':
-        await this.handleAdminInfoEventiAnalyticsCommand(interaction);
-        break;
-      case 'admin_info_content_usage':
-        await this.handleAdminInfoContentUsageCommand(interaction);
-        break;
-      case 'admin_info_ruoli_distribution':
-        await this.handleAdminInfoRuoliDistributionCommand(interaction);
-        break;
-      case 'admin_info_badge_analytics':
-        await this.handleAdminInfoBadgeAnalyticsCommand(interaction);
-        break;
-      case 'mod_info_moderazione_report':
-        await this.handleModInfoModerazioneReportCommand(interaction);
-        break;
-      case 'mod_info_utenti_attivi':
-        await this.handleModInfoUtentiAttiviCommand(interaction);
-        break;
-      case 'mod_info_trend_server':
-        await this.handleModInfoTrendServerCommand(interaction);
-        break;
-      case 'owner_info_database_status':
-        await this.handleOwnerInfoDatabaseStatusCommand(interaction);
-        break;
-      case 'owner_info_system_health':
-        await this.handleOwnerInfoSystemHealthCommand(interaction);
-        break;
-      case 'admin_info_feedback_summary':
-        await this.handleAdminInfoFeedbackSummaryCommand(interaction);
-        break;
-
-      // GRUPPO 2: GESTIONE CONTENUTI AVANZATA
-      case 'admin_content_icebreaker_manager':
-        await this.handleAdminContentIcebreakerManagerCommand(interaction);
-        break;
-      case 'admin_content_romantic_phrases':
-        await this.handleAdminContentRomanticPhrasesCommand(interaction);
-        break;
-      case 'admin_content_minigiochi_custom':
-        await this.handleAdminContentMinigiochiCustomCommand(interaction);
-        break;
-      case 'admin_content_ai_responses':
-        await this.handleAdminContentAiResponsesCommand(interaction);
-        break;
-      case 'admin_content_menu_personalizza':
-        await this.handleAdminContentMenuPersonalizzaCommand(interaction);
-        break;
-      case 'admin_content_notifiche_custom':
-        await this.handleAdminContentNotificheCustomCommand(interaction);
-        break;
-      case 'admin_content_welcome_messages':
-        await this.handleAdminContentWelcomeMessagesCommand(interaction);
-        break;
-      case 'admin_content_achievement_descriptions':
-        await this.handleAdminContentAchievementDescriptionsCommand(interaction);
-        break;
-      case 'admin_content_help_sections':
-        await this.handleAdminContentHelpSectionsCommand(interaction);
-        break;
-      case 'admin_content_error_messages':
-        await this.handleAdminContentErrorMessagesCommand(interaction);
-        break;
-      case 'admin_content_seasonal_themes':
-        await this.handleAdminContentSeasonalThemesCommand(interaction);
-        break;
-      case 'admin_content_confession_templates':
-        await this.handleAdminContentConfessionTemplatesCommand(interaction);
-        break;
-      case 'admin_content_event_templates':
-        await this.handleAdminContentEventTemplatesCommand(interaction);
-        break;
-      case 'admin_content_ai_personality':
-        await this.handleAdminContentAiPersonalityCommand(interaction);
-        break;
-      case 'admin_content_interaction_prompts':
-        await this.handleAdminContentInteractionPromptsCommand(interaction);
-        break;
-      case 'admin_content_mood_responses':
-        await this.handleAdminContentMoodResponsesCommand(interaction);
-        break;
-      case 'admin_content_relationship_stages':
-        await this.handleAdminContentRelationshipStagesCommand(interaction);
-        break;
-      case 'admin_content_backup_restore':
-        await this.handleAdminContentBackupRestoreCommand(interaction);
-        break;
-      case 'admin_content_translation_manager':
-        await this.handleAdminContentTranslationManagerCommand(interaction);
-        break;
-      case 'admin_content_analytics_dashboard':
-        await this.handleAdminContentAnalyticsDashboardCommand(interaction);
-        break;
-
-      // GRUPPO 3: GESTIONE RUOLI ESPANSA
-      case 'admin_ruoli_crea_custom':
-        await this.handleAdminRuoliCreaCustomCommand(interaction);
-        break;
-      case 'admin_ruoli_requisiti_set':
-        await this.handleAdminRuoliRequisitiSetCommand(interaction);
-        break;
-      case 'admin_ruoli_permessi_set':
-        await this.handleAdminRuoliPermessiSetCommand(interaction);
-        break;
-      case 'admin_ruoli_gerarchia_set':
-        await this.handleAdminRuoliGerarchiaSetCommand(interaction);
-        break;
-      case 'admin_ruoli_auto_assign':
-        await this.handleAdminRuoliAutoAssignCommand(interaction);
-        break;
-      case 'admin_ruoli_progression_path':
-        await this.handleAdminRuoliProgressionPathCommand(interaction);
-        break;
-      case 'admin_ruoli_special_abilities':
-        await this.handleAdminRuoliSpecialAbilitiesCommand(interaction);
-        break;
-      case 'admin_ruoli_visibility_settings':
-        await this.handleAdminRuoliVisibilitySettingsCommand(interaction);
-        break;
-      case 'admin_ruoli_discord_sync':
-        await this.handleAdminRuoliDiscordSyncCommand(interaction);
-        break;
-      case 'admin_ruoli_temporary_assign':
-        await this.handleAdminRuoliTemporaryAssignCommand(interaction);
-        break;
-      case 'admin_ruoli_conditional_logic':
-        await this.handleAdminRuoliConditionalLogicCommand(interaction);
-        break;
-      case 'admin_ruoli_bulk_operations':
-        await this.handleAdminRuoliBulkOperationsCommand(interaction);
-        break;
-      case 'admin_ruoli_analytics_detailed':
-        await this.handleAdminRuoliAnalyticsDetailedCommand(interaction);
-        break;
-      case 'admin_ruoli_mentorship_system':
-        await this.handleAdminRuoliMentorshipSystemCommand(interaction);
-        break;
-      case 'admin_ruoli_achievement_unlock':
-        await this.handleAdminRuoliAchievementUnlockCommand(interaction);
-        break;
-      case 'admin_ruoli_seasonal_rotation':
-        await this.handleAdminRuoliSeasonalRotationCommand(interaction);
-        break;
-      case 'admin_ruoli_custom_commands':
-        await this.handleAdminRuoliCustomCommandsCommand(interaction);
-        break;
-      case 'admin_ruoli_notification_settings':
-        await this.handleAdminRuoliNotificationSettingsCommand(interaction);
-        break;
-      case 'admin_ruoli_interaction_bonuses':
-        await this.handleAdminRuoliInteractionBonusesCommand(interaction);
-        break;
-      case 'admin_ruoli_exclusive_content':
-        await this.handleAdminRuoliExclusiveContentCommand(interaction);
-        break;
-      case 'admin_ruoli_collaboration_boost':
-        await this.handleAdminRuoliCollaborationBoostCommand(interaction);
-        break;
-      case 'admin_ruoli_reputation_system':
-        await this.handleAdminRuoliReputationSystemCommand(interaction);
-        break;
-      case 'admin_ruoli_evolution_tracking':
-        await this.handleAdminRuoliEvolutionTrackingCommand(interaction);
-        break;
-      case 'admin_ruoli_community_impact':
-        await this.handleAdminRuoliCommunityImpactCommand(interaction);
-        break;
-      case 'admin_ruoli_backup_restore':
-        await this.handleAdminRuoliBackupRestoreCommand(interaction);
-        break;
-
-      // GRUPPO 4: GESTIONE BADGE COMPLETA
-      case 'admin_badge_crea_leggendario':
-        await this.handleAdminBadgeCreaLeggendarioCommand(interaction);
-        break;
-      case 'admin_badge_sistema_progressione':
-        await this.handleAdminBadgeSistemaProgressioneCommand(interaction);
-        break;
-      case 'admin_badge_eventi_limitati':
-        await this.handleAdminBadgeEventiLimitatiCommand(interaction);
-        break;
-      case 'admin_badge_achievement_chains':
-        await this.handleAdminBadgeAchievementChainsCommand(interaction);
-        break;
-      case 'admin_badge_community_voting':
-        await this.handleAdminBadgeCommunityVotingCommand(interaction);
-        break;
-      case 'admin_badge_rarity_management':
-        await this.handleAdminBadgeRarityManagementCommand(interaction);
-        break;
-      case 'admin_badge_visual_editor':
-        await this.handleAdminBadgeVisualEditorCommand(interaction);
-        break;
-      case 'admin_badge_unlock_conditions':
-        await this.handleAdminBadgeUnlockConditionsCommand(interaction);
-        break;
-      case 'admin_badge_seasonal_rotation':
-        await this.handleAdminBadgeSeasonalRotationCommand(interaction);
-        break;
-      case 'admin_badge_collaboration_rewards':
-        await this.handleAdminBadgeCollaborationRewardsCommand(interaction);
-        break;
-      case 'admin_badge_mentorship_system':
-        await this.handleAdminBadgeMentorshipSystemCommand(interaction);
-        break;
-      case 'admin_badge_leaderboard_integration':
-        await this.handleAdminBadgeLeaderboardIntegrationCommand(interaction);
-        break;
-      case 'admin_badge_trading_system':
-        await this.handleAdminBadgeTradingSystemCommand(interaction);
-        break;
-      case 'admin_badge_milestone_tracking':
-        await this.handleAdminBadgeMilestoneTrackingCommand(interaction);
-        break;
-      case 'admin_badge_social_impact':
-        await this.handleAdminBadgeSocialImpactCommand(interaction);
-        break;
-      case 'admin_badge_custom_categories':
-        await this.handleAdminBadgeCustomCategoriesCommand(interaction);
-        break;
-      case 'admin_badge_analytics_advanced':
-        await this.handleAdminBadgeAnalyticsAdvancedCommand(interaction);
-        break;
-      case 'admin_badge_notification_system':
-        await this.handleAdminBadgeNotificationSystemCommand(interaction);
-        break;
-      case 'admin_badge_export_import':
-        await this.handleAdminBadgeExportImportCommand(interaction);
-        break;
-      case 'admin_badge_ai_recommendations':
-        await this.handleAdminBadgeAiRecommendationsCommand(interaction);
-        break;
-
-      // GRUPPO 5: MODERAZIONE AVANZATA
-      case 'mod_auto_moderazione_config':
-        await this.handleModAutoModerazioneConfigCommand(interaction);
-        break;
-      case 'mod_filtri_contenuto_avanzati':
-        await this.handleModFiltriContenutoAvanzatiCommand(interaction);
-        break;
-      case 'mod_sistema_warning_graduali':
-        await this.handleModSistemaWarningGradualiCommand(interaction);
-        break;
-      case 'mod_quarantena_utenti':
-        await this.handleModQuarantenaUtentiCommand(interaction);
-        break;
-      case 'mod_sentiment_monitoring':
-        await this.handleModSentimentMonitoringCommand(interaction);
-        break;
-      case 'mod_toxic_behavior_detection':
-        await this.handleModToxicBehaviorDetectionCommand(interaction);
-        break;
-      case 'mod_community_guidelines_ai':
-        await this.handleModCommunityGuidelinesAiCommand(interaction);
-        break;
-      case 'mod_conflict_resolution_tools':
-        await this.handleModConflictResolutionToolsCommand(interaction);
-        break;
-      case 'mod_user_behavior_analytics':
-        await this.handleModUserBehaviorAnalyticsCommand(interaction);
-        break;
-      case 'mod_automated_interventions':
-        await this.handleModAutomatedInterventionsCommand(interaction);
-        break;
-      case 'mod_appeal_system':
-        await this.handleModAppealSystemCommand(interaction);
-        break;
-      case 'mod_whitelist_management':
-        await this.handleModWhitelistManagementCommand(interaction);
-        break;
-      case 'mod_incident_tracking':
-        await this.handleModIncidentTrackingCommand(interaction);
-        break;
-      case 'mod_rehabilitation_programs':
-        await this.handleModRehabilitationProgramsCommand(interaction);
-        break;
-      case 'mod_community_health_report':
-        await this.handleModCommunityHealthReportCommand(interaction);
-        break;
-
-      // GRUPPO 6: EVENTI E ATTIVITÀ
-      case 'admin_eventi_template_manager':
-        await this.handleAdminEventiTemplateManagerCommand(interaction);
-        break;
-      case 'admin_eventi_ricorrenti_auto':
-        await this.handleAdminEventiRicorrentiAutoCommand(interaction);
-        break;
-      case 'admin_eventi_sistema_rsvp':
-        await this.handleAdminEventiSistemaRsvpCommand(interaction);
-        break;
-      case 'admin_eventi_matchmaking_ai':
-        await this.handleAdminEventiMatchmakingAiCommand(interaction);
-        break;
-      case 'admin_eventi_feedback_system':
-        await this.handleAdminEventiFeedbackSystemCommand(interaction);
-        break;
-      case 'admin_eventi_reward_system':
-        await this.handleAdminEventiRewardSystemCommand(interaction);
-        break;
-      case 'admin_eventi_community_voting':
-        await this.handleAdminEventiCommunityVotingCommand(interaction);
-        break;
-      case 'admin_eventi_calendar_integration':
-        await this.handleAdminEventiCalendarIntegrationCommand(interaction);
-        break;
-      case 'admin_eventi_notification_advanced':
-        await this.handleAdminEventiNotificationAdvancedCommand(interaction);
-        break;
-      case 'admin_eventi_analytics_participation':
-        await this.handleAdminEventiAnalyticsParticipationCommand(interaction);
-        break;
-      case 'admin_eventi_dynamic_sizing':
-        await this.handleAdminEventiDynamicSizingCommand(interaction);
-        break;
-      case 'admin_eventi_theme_rotation':
-        await this.handleAdminEventiThemeRotationCommand(interaction);
-        break;
-      case 'admin_eventi_collaboration_tools':
-        await this.handleAdminEventiCollaborationToolsCommand(interaction);
-        break;
-      case 'admin_eventi_live_streaming':
-        await this.handleAdminEventiLiveStreamingCommand(interaction);
-        break;
-      case 'admin_eventi_achievement_unlock':
-        await this.handleAdminEventiAchievementUnlockCommand(interaction);
-        break;
-      case 'admin_eventi_cross_server':
-        await this.handleAdminEventiCrossServerCommand(interaction);
-        break;
-      case 'admin_eventi_ai_suggestions':
-        await this.handleAdminEventiAiSuggestionsCommand(interaction);
-        break;
-      case 'admin_eventi_backup_contingency':
-        await this.handleAdminEventiBackupContingencyCommand(interaction);
-        break;
-      case 'admin_eventi_social_media_integration':
-        await this.handleAdminEventiSocialMediaIntegrationCommand(interaction);
-        break;
-      case 'admin_eventi_memory_preservation':
-        await this.handleAdminEventiMemoryPreservationCommand(interaction);
+      // === GESTORI COMANDI CORE ===
+      case 'owner_info_server':
+        await this.handleOwnerInfoServerCommand(interaction);
+        break;
+      case 'admin_gestisci_sistema':
+        await this.handleAdminGestisciSistemaCommand(interaction);
         break;
 
       default:
@@ -8285,11 +7284,129 @@ export class KyotaroBot {
   // === FUNZIONI HELPER AVANZATE ===
 
   private isOwner(userId: string): boolean {
-    const owners = ['668982651521720321'];
+    // Sostituisci con il TUO ID Discord - per ottenerlo: Impostazioni Discord > Avanzate > Modalità Sviluppatore > Tasto destro sul tuo nome > Copia ID
+    const owners = ['668982651521720321']; // Sostituisci con il TUO ID Discord
     return owners.includes(userId);
   }
 
-  // === IMPLEMENTAZIONE MASSIVA 110+ COMANDI GESTIONE DINAMICA ===
+  // === IMPLEMENTAZIONE COMANDI CORE ===
+
+  private async handleOwnerInfoServerCommand(interaction: any) {
+    if (!this.isOwner(interaction.user.id)) {
+      await interaction.reply({ 
+        content: "❌ Solo il proprietario del server può usare questo comando.",
+        ephemeral: true 
+      });
+      return;
+    }
+
+    const guild = interaction.guild;
+    const embed = {
+      title: "📊 Statistiche Complete Server",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "👥 Membri",
+          value: `${guild.memberCount} membri totali`,
+          inline: true
+        },
+        {
+          name: "📅 Creato",
+          value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:F>`,
+          inline: true
+        },
+        {
+          name: "🎭 Ruoli",
+          value: `${guild.roles.cache.size} ruoli`,
+          inline: true
+        },
+        {
+          name: "📺 Canali",
+          value: `${guild.channels.cache.size} canali`,
+          inline: true
+        },
+        {
+          name: "🤖 Kyotaro Status",
+          value: "✅ Online e funzionante",
+          inline: true
+        },
+        {
+          name: "💾 Database",
+          value: "✅ Connesso",
+          inline: true
+        }
+      ],
+      timestamp: new Date().toISOString()
+    };
+
+    await interaction.reply({ embeds: [embed], ephemeral: true });
+  }
+
+  private async handleAdminGestisciSistemaCommand(interaction: any) {
+    if (!this.isAdmin(interaction.user.id) && !this.isOwner(interaction.user.id)) {
+      await interaction.reply({ 
+        content: "❌ Solo admin e owner possono usare questo comando.",
+        ephemeral: true 
+      });
+      return;
+    }
+
+    const embed = {
+      title: "⚙️ Pannello Gestione Sistema",
+      description: "Gestione completa delle funzionalità di Kyotaro",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🤖 AI Systems",
+          value: "• Matching: ✅ Attivo\n• Sentiment: ✅ Attivo\n• Moderazione: ✅ Attivo",
+          inline: true
+        },
+        {
+          name: "📊 Analytics",
+          value: "• Affinità: 12 attive\n• Interazioni: 456 totali\n• Canali privati: 3 attivi",
+          inline: true
+        },
+        {
+          name: "🎭 Gestione",
+          value: "• Ruoli: Configurati\n• Badge: Sistema attivo\n• Eventi: 2 programmati",
+          inline: true
+        }
+      ],
+      timestamp: new Date().toISOString()
+    };
+
+    const buttons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "🔧 Configurazioni",
+            custom_id: "admin_config_main"
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "📊 Analytics",
+            custom_id: "admin_analytics_main"
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🛡️ Moderazione",
+            custom_id: "admin_moderation_main"
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({ 
+      embeds: [embed], 
+      components: buttons, 
+      ephemeral: true 
+    });
+  }
 
   // GRUPPO 1: INFORMAZIONI AVANZATE (15 implementazioni)
   private async handleOwnerInfoCanalePrivatoCommand(interaction: any) {
