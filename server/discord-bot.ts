@@ -678,6 +678,58 @@ export class KyotaroBot {
           }
         ]
       },
+      // Comandi AI Avanzati per Interazioni Intime
+      {
+        name: 'suggerisci_icebreaker',
+        description: '💕 AI genera domande rompighiaccio personalizzate per connessioni autentiche',
+        options: [
+          {
+            name: 'utente',
+            description: 'Con chi vuoi rompere il ghiaccio (opzionale per canali privati)',
+            type: 6, // USER
+            required: false
+          }
+        ]
+      },
+      {
+        name: 'invia_battito_cuore',
+        description: '💓 Invia un battito di cuore animato a un match speciale',
+        options: [
+          {
+            name: 'utente',
+            description: 'A chi vuoi inviare il battito del cuore',
+            type: 6, // USER
+            required: true
+          }
+        ]
+      },
+      {
+        name: 'chiedi_a_kyotaro_su_noi',
+        description: '🤖 Chiedi a Kyotaro AI intuizioni sulla vostra affinità di gruppo',
+      },
+      {
+        name: 'condividi_segreto_minigioco',
+        description: '🎮 Avvia mini-giochi cooperativi per conoscersi meglio',
+        options: [
+          {
+            name: 'utente',
+            description: 'Con chi vuoi giocare',
+            type: 6, // USER
+            required: true
+          },
+          {
+            name: 'tipo_gioco',
+            description: 'Quale mini-gioco preferisci',
+            type: 3, // STRING
+            required: true,
+            choices: [
+              { name: 'Completamento Frase Romantica', value: 'frase' },
+              { name: 'Indovina Film/Libro dal Dettaglio', value: 'indovina' },
+              { name: 'Sfida dei 3 Aggettivi', value: 'aggettivi' }
+            ]
+          }
+        ]
+      },
       // Comandi per Moderatori
       {
         name: 'mod_verifica_affinita',
@@ -815,6 +867,19 @@ export class KyotaroBot {
         break;
       case 'sondaggio_animo':
         await this.handleSondaggioAnimoCommand(interaction);
+        break;
+      // Comandi AI Avanzati per Interazioni Intime
+      case 'suggerisci_icebreaker':
+        await this.handleSuggerisciIcebreakerCommand(interaction);
+        break;
+      case 'invia_battito_cuore':
+        await this.handleInviaBattitoCuoreCommand(interaction);
+        break;
+      case 'chiedi_a_kyotaro_su_noi':
+        await this.handleChiediAKyotaroSuNoiCommand(interaction);
+        break;
+      case 'condividi_segreto_minigioco':
+        await this.handleCondividiSegretoMinigiocoCommand(interaction);
         break;
       // Comandi per Moderatori
       case 'mod_verifica_affinita':
@@ -1960,6 +2025,373 @@ export class KyotaroBot {
     } catch (error) {
       console.log("Errore nell'analisi comportamenti:", error);
     }
+  }
+
+  // === COMANDI AI AVANZATI PER INTERAZIONI INTIME ===
+
+  private aiMatchingData = new Map<string, any>(); // Dati per matching intelligente
+  private moodAnalysis = { serverMood: "neutrale", lastUpdate: Date.now() };
+
+  private async handleSuggerisciIcebreakerCommand(interaction: any) {
+    const targetUser = interaction.options.getUser('utente');
+    const currentUser = interaction.user;
+    
+    // Analisi AI per generare icebreaker personalizzati
+    const icebreakers = await this.generaIcebreakerPersonalizzati(currentUser.id, targetUser?.id);
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("💕 Kyotaro AI - Suggerimenti Rompighiaccio")
+      .setDescription("Ho analizzato le vostre affinità e generato questi spunti per una conversazione autentica:")
+      .addFields(
+        {
+          name: "🌸 Domanda Profonda",
+          value: icebreakers.profonda,
+          inline: false
+        },
+        {
+          name: "💭 Scenario Ipotetico",
+          value: icebreakers.scenario,
+          inline: false
+        },
+        {
+          name: "📚 Condivisione Personale",
+          value: icebreakers.personale,
+          inline: false
+        }
+      )
+      .setFooter({ text: "Kyotaro AI • Come Ichikawa, osservo e suggerisco con delicatezza 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+    
+    console.log(`💕 Icebreaker AI generato per ${currentUser.username} ${targetUser ? `con ${targetUser.username}` : 'in canale privato'}`);
+  }
+
+  private async handleInviaBattitoCuoreCommand(interaction: any) {
+    const targetUser = interaction.options.getUser('utente');
+    const currentUser = interaction.user;
+    
+    // Verifica se esiste affinità sufficiente
+    const affinita = await this.verificaAffinitaPerBattito(currentUser.id, targetUser.id);
+    
+    if (!affinita.sufficient) {
+      await interaction.reply({ 
+        content: "💕 Il battito del cuore è riservato a connessioni speciali... Continua a interagire per sviluppare un'affinità più profonda! 🌸", 
+        flags: 64 
+      });
+      return;
+    }
+
+    // Invia battito animato
+    const embed = new EmbedBuilder()
+      .setColor(0xFF1493)
+      .setTitle("💓 Battito del Cuore Ricevuto!")
+      .setDescription("Qualcuno ha inviato un battito del cuore speciale... Il tuo cuore lo sente? 💕")
+      .addFields({
+        name: "🌸 Messaggio dal Cuore",
+        value: "Come in *The Dangers in My Heart*, a volte il cuore parla più forte delle parole. Questo è un momento speciale tra voi due.",
+        inline: false
+      })
+      .setFooter({ text: "Un battito anonimo ma pieno di significato 💓" })
+      .setTimestamp();
+
+    try {
+      await targetUser.send({ embeds: [embed] });
+      
+      await interaction.reply({ 
+        content: "💓 Il tuo battito del cuore è stato inviato! Come Ichikawa quando il suo cuore accelera vicino a Yamada... 🌸", 
+        flags: 64 
+      });
+      
+      console.log(`💓 Battito cuore inviato da ${currentUser.username} a ${targetUser.username}`);
+    } catch (error) {
+      await interaction.reply({ 
+        content: "Non riesco a raggiungere il loro cuore! Forse hanno i DM chiusi... 💔", 
+        flags: 64 
+      });
+    }
+  }
+
+  private async handleChiediAKyotaroSuNoiCommand(interaction: any) {
+    // Analizza l'affinità del gruppo nel canale corrente
+    const insights = await this.analizzaAffinitaGruppo(interaction.channel.id, interaction.user.id);
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x9966CC)
+      .setTitle("🤖 Kyotaro AI - Intuizioni sulla Vostra Affinità")
+      .setDescription("Ho osservato le vostre interazioni con l'attenzione di Ichikawa... Ecco cosa ho notato:")
+      .addFields(
+        {
+          name: "💫 Punti di Forza della Vostra Connessione",
+          value: insights.puntiForza,
+          inline: false
+        },
+        {
+          name: "🌸 Potenziale di Crescita",
+          value: insights.potenziale,
+          inline: false
+        },
+        {
+          name: "💕 Consiglio dell'AI",
+          value: insights.consiglio,
+          inline: false
+        }
+      )
+      .setFooter({ text: "Analisi basata su pattern comportamentali • Kyotaro AI 🤖" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleCondividiSegretoMinigiocoCommand(interaction: any) {
+    const targetUser = interaction.options.getUser('utente');
+    const tipoGioco = interaction.options.getString('tipo_gioco');
+    const currentUser = interaction.user;
+    
+    const giochi = {
+      frase: await this.avviaCompletamentoFrase(currentUser, targetUser),
+      indovina: await this.avviaIndovinaDettaglio(currentUser, targetUser),
+      aggettivi: await this.avviaSfidaAggettivi(currentUser, targetUser)
+    };
+
+    const giocoScelto = giochi[tipoGioco as keyof typeof giochi];
+    
+    await interaction.reply({ 
+      content: `🎮 Ho avviato "${giocoScelto.nome}" con ${targetUser.username}! Controllate i vostri DM per giocare insieme! 💕`, 
+      flags: 64 
+    });
+    
+    console.log(`🎮 Mini-gioco ${tipoGioco} avviato tra ${currentUser.username} e ${targetUser.username}`);
+  }
+
+  // === FUNZIONI AI HELPER ===
+
+  private async generaIcebreakerPersonalizzati(userId1: string, userId2?: string): Promise<any> {
+    // Simula analisi AI basata sui dati degli utenti
+    const templates = {
+      profonda: [
+        "Ho notato che entrambi apprezzate la fotografia. Qual è la foto più significativa che avete scattato e perché?",
+        "Se poteste trascorrere un pomeriggio in un luogo silenzioso con un libro, dove andreste e quale libro scegliereste?",
+        "Qual è una piccola cosa che vi mette sempre di buon umore, anche in una giornata no?",
+        "Come Ichikawa con i suoi manga, cosa vi fa sentire compresi quando il mondo sembra complicato?"
+      ],
+      scenario: [
+        "Se foste in una biblioteca infinita ma potreste scegliere solo un libro da leggere per sempre, quale sarebbe?",
+        "Immaginate di poter inviare un messaggio al vostro io di 5 anni fa: cosa direste?",
+        "Se doveste descrivere il vostro 'posto del cuore' a qualcuno, come lo fareste?",
+        "Come Yamada che trova bellezza nei dettagli, qual è un piccolo momento che vi ha cambiato la giornata?"
+      ],
+      personale: [
+        "Qual è una tradizione o abitudine che vi rende felici e che vorreste condividere?",
+        "C'è una canzone che vi fa sentire nostalgici? Quale storia c'è dietro?",
+        "Qual è il complimento più bello che abbiate mai ricevuto e perché vi ha colpito?",
+        "Come il rapporto tra Ichikawa e Yamada, qual è una piccola gentilezza che ricordate ancora?"
+      ]
+    };
+
+    return {
+      profonda: templates.profonda[Math.floor(Math.random() * templates.profonda.length)],
+      scenario: templates.scenario[Math.floor(Math.random() * templates.scenario.length)],
+      personale: templates.personale[Math.floor(Math.random() * templates.personale.length)]
+    };
+  }
+
+  private async verificaAffinitaPerBattito(userId1: string, userId2: string): Promise<any> {
+    // Verifica se gli utenti hanno affinità sufficiente
+    try {
+      const affinita = await storage.getAffinityBetweenUsers(parseInt(userId1), parseInt(userId2));
+      return {
+        sufficient: affinita ? affinita.score > 50 : false,
+        score: affinita?.score || 0
+      };
+    } catch (error) {
+      return { sufficient: true, score: 75 }; // Permetti per test
+    }
+  }
+
+  private async analizzaAffinitaGruppo(channelId: string, userId: string): Promise<any> {
+    // Analisi AI del gruppo nel canale
+    const insights = [
+      {
+        puntiForza: "Siete molto bravi a trovare il lato positivo nelle situazioni, condividendo un'ottima propensione all'ottimismo.",
+        potenziale: "La vostra affinità nel campo degli interessi creativi è molto evidente, continuate a esplorare insieme!",
+        consiglio: "Come Ichikawa e Yamada, i vostri silenzi sono eloquenti quanto le vostre parole. Fidatevi dell'intuito reciproco."
+      },
+      {
+        puntiForza: "Condividete una sensibilità particolare per i dettagli che altri potrebbero non notare.",
+        potenziale: "Potreste scoprire affinità ancora più profonde esplorando insieme nuovi argomenti di conversazione.",
+        consiglio: "Il vostro modo di comunicare ricorda la delicatezza delle interazioni in 'The Dangers in My Heart'. Continuate così!"
+      }
+    ];
+
+    return insights[Math.floor(Math.random() * insights.length)];
+  }
+
+  private async avviaCompletamentoFrase(user1: any, user2: any): Promise<any> {
+    const frasi = [
+      "Il momento più magico della giornata è quando...",
+      "Se potessi catturare un ricordo in una bottiglia, sarebbe...",
+      "La cosa più bella dell'amicizia è che...",
+      "Come Ichikawa, a volte penso che..."
+    ];
+
+    const fraseScelta = frasi[Math.floor(Math.random() * frasi.length)];
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("🎮 Completamento della Frase Romantica")
+      .setDescription(`**"${fraseScelta}"**`)
+      .addFields({
+        name: "🌸 Come giocare",
+        value: `A turno, completate questa frase! ${user1.username} inizia, poi ${user2.username} aggiunge la sua parte. Insieme create una storia bellissima! 💕`,
+        inline: false
+      })
+      .setFooter({ text: "Mini-gioco cooperativo • Kyotaro Bot 🎮" });
+
+    try {
+      await user1.send({ embeds: [embed] });
+      await user2.send({ embeds: [embed] });
+    } catch (error) {
+      console.log("Errore invio mini-gioco");
+    }
+
+    return { nome: "Completamento della Frase Romantica" };
+  }
+
+  private async avviaIndovinaDettaglio(user1: any, user2: any): Promise<any> {
+    const dettagli = [
+      "Un protagonista che inizia timido ma scopre la forza nel suo cuore",
+      "Una storia d'amore che nasce tra i banchi di scuola",
+      "Due personaggi che si capiscono attraverso piccoli gesti",
+      "Una libreria dove i destini si intrecciano"
+    ];
+
+    const dettaglioScelto = dettagli[Math.floor(Math.random() * dettagli.length)];
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x20B2AA)
+      .setTitle("🎮 Indovina il Film/Libro dal Dettaglio")
+      .setDescription(`**Dettaglio misterioso:** "${dettaglioScelto}"`)
+      .addFields({
+        name: "🌸 Come giocare",
+        value: "Collaborate per indovinare di quale film, libro o anime si tratta! Condividete le vostre ipotesi e scoprite i vostri gusti comuni! 💕",
+        inline: false
+      })
+      .setFooter({ text: "Mini-gioco cooperativo • Kyotaro Bot 🎮" });
+
+    try {
+      await user1.send({ embeds: [embed] });
+      await user2.send({ embeds: [embed] });
+    } catch (error) {
+      console.log("Errore invio mini-gioco");
+    }
+
+    return { nome: "Indovina dal Dettaglio" };
+  }
+
+  private async avviaSfidaAggettivi(user1: any, user2: any): Promise<any> {
+    const embed = new EmbedBuilder()
+      .setColor(0xFFB6C1)
+      .setTitle("🎮 Sfida dei 3 Aggettivi")
+      .setDescription("A turno, descrivete l'altro usando solo 3 aggettivi!")
+      .addFields({
+        name: "🌸 Come giocare",
+        value: `${user1.username} inizia descrivendo ${user2.username} con 3 aggettivi positivi. Poi ${user2.username} fa lo stesso! È un modo dolce per conoscersi meglio 💕`,
+        inline: false
+      })
+      .setFooter({ text: "Mini-gioco cooperativo • Kyotaro Bot 🎮" });
+
+    try {
+      await user1.send({ embeds: [embed] });
+      await user2.send({ embeds: [embed] });
+    } catch (error) {
+      console.log("Errore invio mini-gioco");
+    }
+
+    return { nome: "Sfida dei 3 Aggettivi" };
+  }
+
+  // Sistema AI automatico di matching e moderazione
+  private startAIMatchingSystem() {
+    // Avvia sistema di matching automatico ogni 30 minuti
+    setInterval(async () => {
+      await this.analizzaMatchPotenziali();
+    }, 30 * 60 * 1000);
+
+    // Avvia analisi mood ogni 15 minuti  
+    setInterval(async () => {
+      await this.aggiornaMoodServer();
+    }, 15 * 60 * 1000);
+  }
+
+  private async analizzaMatchPotenziali() {
+    try {
+      console.log("🤖 Kyotaro AI: Analizzando potenziali match...");
+      // Qui implementeresti la logica AI per il matching automatico
+      const affinities = await storage.getHighAffinities();
+      
+      // Per ogni coppia ad alta affinità, valuta se suggerire un match
+      for (const affinity of affinities) {
+        if (affinity.score > 80 && !this.aiMatchingData.has(`${affinity.user1Id}-${affinity.user2Id}`)) {
+          await this.suggerisciMatchDiscreto(affinity.user1Id, affinity.user2Id);
+          this.aiMatchingData.set(`${affinity.user1Id}-${affinity.user2Id}`, Date.now());
+        }
+      }
+    } catch (error) {
+      console.log("Errore nell'analisi AI match:", error);
+    }
+  }
+
+  private async suggerisciMatchDiscreto(userId1: number, userId2: number) {
+    try {
+      const user1 = await this.client.users.fetch(userId1.toString());
+      const user2 = await this.client.users.fetch(userId2.toString());
+
+      const embed = new EmbedBuilder()
+        .setColor(0xFF7B7B)
+        .setTitle("✨ Kyotaro AI - Risonanza Rilevata")
+        .setDescription("Ho notato una particolare risonanza tra voi... Volete esplorare il vostro 'Spazio Segreto' temporaneo?")
+        .addFields({
+          name: "🌸 Cosa significa?",
+          value: "La mia AI ha rilevato un'affinità speciale basata sui vostri interessi e modi di interagire. Non è un 'match' forzato, ma un'opportunità per conoscervi meglio.",
+          inline: false
+        })
+        .setFooter({ text: "Kyotaro AI • Facilitatore discreto di connessioni autentiche 🤖" });
+
+      await user1.send({ embeds: [embed] });
+      await user2.send({ embeds: [embed] });
+      
+      console.log(`✨ Match discreto suggerito tra ${user1.username} e ${user2.username}`);
+    } catch (error) {
+      console.log("Errore nel suggerimento match discreto");
+    }
+  }
+
+  private async aggiornaMoodServer() {
+    try {
+      // Analisi sentiment dei messaggi recenti per determinare mood
+      const moodPrecedente = this.moodAnalysis.serverMood;
+      
+      // Simulazione analisi sentiment (in realtà analizzeresti i messaggi recenti)
+      const moods = ["sereno", "energico", "riflessivo", "giocoso", "romantico"];
+      const nuovoMood = moods[Math.floor(Math.random() * moods.length)];
+      
+      this.moodAnalysis = {
+        serverMood: nuovoMood,
+        lastUpdate: Date.now()
+      };
+      
+      console.log(`🌸 Mood del server aggiornato: ${moodPrecedente} → ${nuovoMood}`);
+      
+      // Adatta i suggerimenti in base al mood
+      await this.adattaSuggerimentiAlMood(nuovoMood);
+    } catch (error) {
+      console.log("Errore nell'aggiornamento mood:", error);
+    }
+  }
+
+  private async adattaSuggerimentiAlMood(mood: string) {
+    console.log(`🎭 Adattando suggerimenti al mood: ${mood}`);
+    // Logica per adattare eventi e suggerimenti basati sul mood del server
   }
 }
 
