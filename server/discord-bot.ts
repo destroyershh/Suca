@@ -130,6 +130,16 @@ export class KyotaroBot {
             ephemeral: true 
           });
         }
+      } else if (interaction.isStringSelectMenu()) {
+        try {
+          await this.handleSelectMenuInteraction(interaction);
+        } catch (error) {
+          console.error("Errore menu:", error);
+          await interaction.reply({ 
+            content: "Errore nel processare il menu! 😅", 
+            ephemeral: true 
+          });
+        }
       }
     });
   }
@@ -799,48 +809,6 @@ export class KyotaroBot {
           }
         ]
       },
-      // Menu Principale di Navigazione
-      {
-        name: 'kyotaro_menu',
-        description: '🌸 Menu principale con tutti i comandi di Kyotaro organizzati per categoria',
-        options: [
-          {
-            name: 'categoria',
-            description: 'Quale categoria di comandi vuoi vedere?',
-            type: 3, // STRING
-            required: false,
-            choices: [
-              { name: '💕 Interazioni Romantiche', value: 'romantiche' },
-              { name: '🎮 Giochi e Attività', value: 'giochi' },
-              { name: '📅 Eventi e Community', value: 'eventi' },
-              { name: '🏠 Spazi Privati', value: 'privati' },
-              { name: '⚙️ Configurazione [Owner]', value: 'config' },
-              { name: '📋 Tutti i Comandi', value: 'tutti' }
-            ]
-          }
-        ]
-      },
-      // Pannello di Controllo Interattivo
-      {
-        name: 'kyotaro_pannello',
-        description: '🎛️ Pannello di controllo interattivo con pulsanti per gestire tutte le funzioni',
-        options: [
-          {
-            name: 'sezione',
-            description: 'Quale sezione del pannello vuoi aprire?',
-            type: 3, // STRING
-            required: false,
-            choices: [
-              { name: '🤖 AI e Automazione', value: 'ai_auto' },
-              { name: '💕 Sistema Affinità', value: 'affinita' },
-              { name: '🎮 Giochi e Eventi', value: 'giochi_eventi' },
-              { name: '🏠 Canali Privati', value: 'canali' },
-              { name: '📊 Statistiche Live', value: 'stats' },
-              { name: '⚙️ Configurazioni Avanzate', value: 'config_avanzate' }
-            ]
-          }
-        ]
-      },
       // Comandi Owner Ultra-Avanzati (Setup e Gestione)
       {
         name: 'owner_setup',
@@ -1101,14 +1069,7 @@ export class KyotaroBot {
       case 'condividi_segreto_minigioco':
         await this.handleCondividiSegretoMinigiocoCommand(interaction);
         break;
-      // Menu Principale di Navigazione
-      case 'kyotaro_menu':
-        await this.handleKyotaroMenuCommand(interaction);
-        break;
-      // Pannello di Controllo Interattivo
-      case 'kyotaro_pannello':
-        await this.handleKyotaroPannelloCommand(interaction);
-        break;
+
       // Sistema Avanzato Eventi e Calendario
       case 'calendario_eventi':
         await this.handleCalendarioEventiCommand(interaction);
@@ -3541,6 +3502,201 @@ export class KyotaroBot {
     await interaction.followUp({ embeds: [embed], ephemeral: true });
   }
 
+  private async handleSelectMenuInteraction(interaction: any) {
+    const customId = interaction.customId;
+    const selectedValue = interaction.values[0];
+
+    switch (customId) {
+      case 'setup_menu_select':
+        await this.handleSetupMenuSelection(interaction, selectedValue);
+        break;
+      case 'eventi_menu_select':
+        await this.handleEventiMenuSelection(interaction, selectedValue);
+        break;
+      case 'giochi_menu_select':
+        await this.handleGiochiMenuSelection(interaction, selectedValue);
+        break;
+      default:
+        await interaction.reply({
+          content: "🤖 Menu non riconosciuto! Kyotaro sta ancora imparando... 🌸",
+          ephemeral: true
+        });
+    }
+  }
+
+  private async handleSetupMenuSelection(interaction: any, sezione: string) {
+    const embed = new EmbedBuilder()
+      .setColor(0x800080)
+      .setTitle("⚙️ Kyotaro AI - " + this.getSezioneNome(sezione))
+      .setDescription("Configurazione dettagliata per la sezione selezionata!")
+      .setFooter({ text: "Owner Setup • Configurazione attiva 🤖" });
+
+    const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+
+    let actionButtons;
+    
+    switch (sezione) {
+      case 'iniziale':
+        embed.addFields(
+          {
+            name: "🌸 Setup Iniziale Guidato - ATTIVO",
+            value: "• ✅ Configurazione canali principali\n• ✅ Impostazione ruoli base\n• ✅ Calibrazione sensibilità AI\n• ✅ Personalizzazione messaggi",
+            inline: false
+          },
+          {
+            name: "🎯 Azioni Disponibili",
+            value: "Usa i pulsanti qui sotto per configurare rapidamente il sistema!",
+            inline: false
+          }
+        );
+        
+        actionButtons = new ActionRowBuilder()
+          .addComponents(
+            new ButtonBuilder()
+              .setCustomId('setup_canali')
+              .setLabel('🏠 Setup Canali')
+              .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
+              .setCustomId('setup_ruoli')
+              .setLabel('👑 Setup Ruoli')
+              .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
+              .setCustomId('test_sistema')
+              .setLabel('🧪 Test Sistema')
+              .setStyle(ButtonStyle.Success)
+          );
+        break;
+        
+      case 'ai_matching':
+        embed.addFields({
+          name: "🤖 Calibrazione AI Matching - " + (this.configurazioniSistema.aiMatching ? "ATTIVO" : "DISATTIVO"),
+          value: `• Sensibilità: Media (Raccomandato)\n• Soglia affinità: 70/100\n• Frequenza analisi: 30 minuti\n• Match discreti: ${this.configurazioniSistema.aiMatching ? "✅ Abilitati" : "❌ Disabilitati"}`,
+          inline: false
+        });
+        
+        actionButtons = new ActionRowBuilder()
+          .addComponents(
+            new ButtonBuilder()
+              .setCustomId('toggle_ai_matching')
+              .setLabel(this.configurazioniSistema.aiMatching ? '❌ Disattiva AI' : '✅ Attiva AI')
+              .setStyle(this.configurazioniSistema.aiMatching ? ButtonStyle.Danger : ButtonStyle.Success),
+            new ButtonBuilder()
+              .setCustomId('calibra_soglia')
+              .setLabel('⚙️ Calibra Soglia')
+              .setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder()
+              .setCustomId('test_matching')
+              .setLabel('🧪 Test Matching')
+              .setStyle(ButtonStyle.Primary)
+          );
+        break;
+        
+      case 'messaggi':
+        embed.addFields({
+          name: "💌 Personalizzazione Messaggi - " + (this.configurazioniSistema.messaggiPersonalizzati ? "ATTIVO" : "DISATTIVO"),
+          value: `• Tono: Romantico delicato\n• Riferimenti anime: ✅ Abilitati\n• Messaggi personalizzati: ${this.configurazioniSistema.messaggiPersonalizzati ? "✅ Attivi" : "❌ Disattivi"}\n• Lingua: Italiano poetico`,
+          inline: false
+        });
+        
+        actionButtons = new ActionRowBuilder()
+          .addComponents(
+            new ButtonBuilder()
+              .setCustomId('toggle_messaggi_pers')
+              .setLabel(this.configurazioniSistema.messaggiPersonalizzati ? '❌ Disattiva Messaggi' : '✅ Attiva Messaggi')
+              .setStyle(this.configurazioniSistema.messaggiPersonalizzati ? ButtonStyle.Danger : ButtonStyle.Success),
+            new ButtonBuilder()
+              .setCustomId('personalizza_tono')
+              .setLabel('🎭 Personalizza Tono')
+              .setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder()
+              .setCustomId('test_messaggio')
+              .setLabel('✉️ Test Messaggio')
+              .setStyle(ButtonStyle.Primary)
+          );
+        break;
+        
+      case 'temi':
+        embed.addFields({
+          name: "🎨 Configurazione Temi Canali - ATTIVO",
+          value: "• Tema attuale: 'The Dangers in My Heart'\n• Nomi poetici: ✅ Abilitati\n• Riferimenti letterari: ✅ Attivi\n• Stile: Intimistico romantico",
+          inline: false
+        });
+        
+        actionButtons = new ActionRowBuilder()
+          .addComponents(
+            new ButtonBuilder()
+              .setCustomId('cambia_tema')
+              .setLabel('🎨 Cambia Tema')
+              .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
+              .setCustomId('preview_nomi')
+              .setLabel('👁️ Preview Nomi')
+              .setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder()
+              .setCustomId('reset_tema')
+              .setLabel('🔄 Reset Tema')
+              .setStyle(ButtonStyle.Danger)
+          );
+        break;
+        
+      case 'ruoli':
+        embed.addFields({
+          name: "👑 Integrazione Ruoli Esterni - ATTIVO", 
+          value: "• Ruoli server esistenti: ✅ Rilevati\n• Integrazione automatica: ✅ Abilitata\n• Bypass verifica: ✅ Per ruoli verificati\n• Permessi speciali: ✅ Configurati",
+          inline: false
+        });
+        
+        actionButtons = new ActionRowBuilder()
+          .addComponents(
+            new ButtonBuilder()
+              .setCustomId('scansiona_ruoli')
+              .setLabel('🔍 Scansiona Ruoli')
+              .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
+              .setCustomId('configura_permessi')
+              .setLabel('⚙️ Configura Permessi')
+              .setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder()
+              .setCustomId('sincronizza_ruoli')
+              .setLabel('🔄 Sincronizza')
+              .setStyle(ButtonStyle.Success)
+          );
+        break;
+    }
+
+    await interaction.update({ 
+      embeds: [embed], 
+      components: actionButtons ? [actionButtons] : []
+    });
+  }
+
+  private getSezioneNome(sezione: string): string {
+    const nomi: { [key: string]: string } = {
+      'iniziale': 'Setup Iniziale Guidato',
+      'ai_matching': 'Calibrazione AI Matching',
+      'messaggi': 'Personalizzazione Messaggi',
+      'temi': 'Configurazione Temi Canali',
+      'ruoli': 'Integrazione Ruoli Esterni'
+    };
+    return nomi[sezione] || 'Configurazione';
+  }
+
+  private async handleEventiMenuSelection(interaction: any, tipo: string) {
+    // Handler per menu eventi (da implementare)
+    await interaction.reply({
+      content: `🎪 Hai selezionato: ${tipo}! Questa funzione sarà presto disponibile! 💕`,
+      ephemeral: true
+    });
+  }
+
+  private async handleGiochiMenuSelection(interaction: any, gioco: string) {
+    // Handler per menu giochi (da implementare)
+    await interaction.reply({
+      content: `🎮 Hai selezionato: ${gioco}! Questa funzione sarà presto disponibile! 🌸`,
+      ephemeral: true
+    });
+  }
+
   private async handleCalendarioEventiCommand(interaction: any) {
     const embed = new EmbedBuilder()
       .setColor(0xFF7B7B)
@@ -3686,6 +3842,73 @@ export class KyotaroBot {
       .setDescription("Configurazione completa del tuo ecosistema di dating romantico!")
       .setFooter({ text: "Owner Setup • Controllo totale su Kyotaro AI 🤖" });
 
+    // Crea menu interattivo con pulsanti usando require dinamico
+    const { ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    
+    const selectMenu = new ActionRowBuilder()
+      .addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId('setup_menu_select')
+          .setPlaceholder('🌸 Seleziona una sezione da configurare...')
+          .addOptions([
+            {
+              label: 'Setup Iniziale Guidato',
+              description: 'Configurazione base del sistema',
+              value: 'iniziale',
+              emoji: '🌸'
+            },
+            {
+              label: 'Calibrazione AI Matching',
+              description: 'Impostazioni intelligenza artificiale',
+              value: 'ai_matching',
+              emoji: '🤖'
+            },
+            {
+              label: 'Personalizzazione Messaggi',
+              description: 'Tono e stile dei messaggi del bot',
+              value: 'messaggi',
+              emoji: '💌'
+            },
+            {
+              label: 'Configurazione Temi Canali',
+              description: 'Stile e nomi dei canali automatici',
+              value: 'temi',
+              emoji: '🎨'
+            },
+            {
+              label: 'Integrazione Ruoli Esterni',
+              description: 'Collegamento con ruoli esistenti',
+              value: 'ruoli',
+              emoji: '👑'
+            }
+          ])
+      );
+
+    // Pulsanti di controllo rapido
+    const controlButtons = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId('toggle_ai_system')
+          .setLabel(this.configurazioniSistema.aiMatching ? '✅ AI Sistema ON' : '❌ AI Sistema OFF')
+          .setStyle(this.configurazioniSistema.aiMatching ? ButtonStyle.Success : ButtonStyle.Danger)
+          .setEmoji('🤖'),
+        new ButtonBuilder()
+          .setCustomId('quick_calibrate')
+          .setLabel('⚡ Calibrazione Rapida')
+          .setStyle(ButtonStyle.Primary)
+          .setEmoji('⚙️'),
+        new ButtonBuilder()
+          .setCustomId('backup_config')
+          .setLabel('💾 Backup Config')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('💾'),
+        new ButtonBuilder()
+          .setCustomId('reset_all')
+          .setLabel('🔄 Reset Tutto')
+          .setStyle(ButtonStyle.Danger)
+          .setEmoji('🔄')
+      );
+
     switch (sezione) {
       case 'iniziale':
         embed.addFields(
@@ -3731,7 +3954,11 @@ export class KyotaroBot {
         break;
     }
 
-    await interaction.reply({ embeds: [embed], flags: 64 });
+    await interaction.reply({ 
+      embeds: [embed], 
+      components: [selectMenu, controlButtons],
+      flags: 64 
+    });
     
     this.auditLog.push({
       azione: 'owner_setup_accessed',
