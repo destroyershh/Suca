@@ -1069,6 +1069,24 @@ export class KyotaroBot {
   // === IMPLEMENTAZIONI DEI NUOVI COMANDI ===
 
   private async handleInizioPercorsoCommand(interaction: any) {
+    // Controlla se l'utente ha già completato il questionario
+    if (this.completedUsers.has(interaction.user.id)) {
+      await interaction.reply({ 
+        content: "💕 Hai già completato il tuo viaggio del cuore! Il tuo posto nel nostro angolo segreto è assicurato. Usa `/aiuto` per scoprire tutti i comandi disponibili! 🌸", 
+        flags: 64 
+      });
+      return;
+    }
+
+    // Controlla se l'utente ha già un questionario in corso
+    if (this.userQuestionnaireState.has(interaction.user.id)) {
+      await interaction.reply({ 
+        content: "💭 Hai già un questionario in corso! Controlla i tuoi messaggi privati e continua a rispondere alle domande del cuore. 🌱", 
+        flags: 64 
+      });
+      return;
+    }
+
     try {
       // Avvia il questionario interattivo
       await this.startInteractiveQuestionnaire(interaction.user);
@@ -1085,6 +1103,7 @@ export class KyotaroBot {
   }
 
   private userQuestionnaireState = new Map<string, { step: number, answers: string[] }>();
+  private completedUsers = new Set<string>(); // Utenti che hanno già completato il questionario
 
   private async startInteractiveQuestionnaire(user: any) {
     // Inizializza lo stato del questionario per questo utente
@@ -1170,8 +1189,11 @@ export class KyotaroBot {
     const state = this.userQuestionnaireState.get(user.id);
     if (!state) return;
 
-    // Rimuovi lo stato del questionario
+    // Marca l'utente come completato e rimuovi lo stato del questionario
+    this.completedUsers.add(user.id);
     this.userQuestionnaireState.delete(user.id);
+    
+    console.log(`🎉 ${user.username} ha completato il questionario! Totale utenti completati: ${this.completedUsers.size}`);
 
     // Messaggio di completamento
     const completionEmbed = new EmbedBuilder()
