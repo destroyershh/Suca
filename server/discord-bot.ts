@@ -789,6 +789,27 @@ export class KyotaroBot {
           }
         ]
       },
+      // Menu Principale di Navigazione
+      {
+        name: 'kyotaro_menu',
+        description: '🌸 Menu principale con tutti i comandi di Kyotaro organizzati per categoria',
+        options: [
+          {
+            name: 'categoria',
+            description: 'Quale categoria di comandi vuoi vedere?',
+            type: 3, // STRING
+            required: false,
+            choices: [
+              { name: '💕 Interazioni Romantiche', value: 'romantiche' },
+              { name: '🎮 Giochi e Attività', value: 'giochi' },
+              { name: '📅 Eventi e Community', value: 'eventi' },
+              { name: '🏠 Spazi Privati', value: 'privati' },
+              { name: '⚙️ Configurazione [Owner]', value: 'config' },
+              { name: '📋 Tutti i Comandi', value: 'tutti' }
+            ]
+          }
+        ]
+      },
       // Comandi Owner Ultra-Avanzati (Setup e Gestione)
       {
         name: 'owner_setup',
@@ -1048,6 +1069,10 @@ export class KyotaroBot {
         break;
       case 'condividi_segreto_minigioco':
         await this.handleCondividiSegretoMinigiocoCommand(interaction);
+        break;
+      // Menu Principale di Navigazione
+      case 'kyotaro_menu':
+        await this.handleKyotaroMenuCommand(interaction);
         break;
       // Sistema Avanzato Eventi e Calendario
       case 'calendario_eventi':
@@ -2222,42 +2247,59 @@ export class KyotaroBot {
 
   private async handleSuggerisciIcebreakerCommand(interaction: any) {
     const targetUser = interaction.options.getUser('utente');
+    const tipoScelto = interaction.options.getString('tipo');
     const currentUser = interaction.user;
-    
-    // Analisi AI per generare icebreaker personalizzati
-    const icebreakers = await this.generaIcebreakerPersonalizzati(currentUser.id, targetUser?.id);
+
+    // Se non è stato specificato un tipo, mostra il menu di selezione
+    if (!tipoScelto) {
+      const embed = new EmbedBuilder()
+        .setColor(0xFF7B7B)
+        .setTitle("💕 Kyotaro AI - Scegli il Tipo di Icebreaker")
+        .setDescription("Che tipo di conversazione vuoi iniziare? Scegli l'opzione che ti ispira di più!")
+        .addFields(
+          {
+            name: "🌸 Opzioni Disponibili",
+            value: "• **Domanda Profonda** - Per conoscersi davvero\n• **Scenario Ipotetico** - Per immaginare insieme\n• **Would You Rather** - Per scoprire preferenze\n• **Mini-Quiz Personalità** - Per divertirsi imparando\n• **AI Sceglie** - Lascia che scelga io per voi!",
+            inline: false
+          }
+        )
+        .setFooter({ text: "Usa di nuovo il comando specificando il tipo che preferisci! 🌸" });
+
+      await interaction.reply({ embeds: [embed], flags: 64 });
+      return;
+    }
+
+    // Genera icebreaker basato sul tipo scelto
+    const icebreaker = await this.generaIcebreakerSpecifico(currentUser.id, targetUser?.id, tipoScelto);
     
     const embed = new EmbedBuilder()
       .setColor(0xFF7B7B)
-      .setTitle("💕 Kyotaro AI - Suggerimenti Rompighiaccio")
-      .setDescription("Ho analizzato le vostre affinità e generato questi spunti per una conversazione autentica:")
-      .addFields(
-        {
-          name: "🌸 Domanda Profonda",
-          value: icebreakers.profonda,
-          inline: false
-        },
-        {
-          name: "💭 Scenario Ipotetico",
-          value: icebreakers.scenario,
-          inline: false
-        },
-        {
-          name: "📚 Condivisione Personale",
-          value: icebreakers.personale,
-          inline: false
-        }
-      )
+      .setTitle(`💕 Kyotaro AI - ${icebreaker.tipo}`)
+      .setDescription(icebreaker.contenuto)
+      .addFields({
+        name: "🌸 Suggerimento",
+        value: icebreaker.suggerimento,
+        inline: false
+      })
       .setFooter({ text: "Kyotaro AI • Come Ichikawa, osservo e suggerisco con delicatezza 🌸" });
 
     await interaction.reply({ embeds: [embed], flags: 64 });
     
-    console.log(`💕 Icebreaker AI generato per ${currentUser.username} ${targetUser ? `con ${targetUser.username}` : 'in canale privato'}`);
+    console.log(`💕 Icebreaker ${tipoScelto} generato per ${currentUser.username} ${targetUser ? `con ${targetUser.username}` : 'in canale privato'}`);
   }
 
   private async handleInviaBattitoCuoreCommand(interaction: any) {
     const targetUser = interaction.options.getUser('utente');
+    const tipoBattito = interaction.options.getString('tipo_battito');
     const currentUser = interaction.user;
+
+    if (!targetUser) {
+      await interaction.reply({ 
+        content: "💕 Devi specificare a chi vuoi inviare il battito del cuore! Usa il comando di nuovo selezionando un utente. 🌸", 
+        flags: 64 
+      });
+      return;
+    }
     
     // Verifica se esiste affinità sufficiente
     const affinita = await this.verificaAffinitaPerBattito(currentUser.id, targetUser.id);
@@ -2270,34 +2312,90 @@ export class KyotaroBot {
       return;
     }
 
-    // Invia battito animato
+    // Se non è stato specificato il tipo, mostra il menu
+    if (!tipoBattito) {
+      const embed = new EmbedBuilder()
+        .setColor(0xFF1493)
+        .setTitle("💓 Scegli il Tipo di Battito del Cuore")
+        .setDescription(`Quale battito vuoi inviare a ${targetUser.username}? Ogni tipo ha il suo significato speciale!`)
+        .addFields(
+          {
+            name: "💕 Tipi di Battito Disponibili",
+            value: "• **💓 Sottile** - Delicato come una carezza, perfetto per un primo approccio\n• **💕 Allegro** - Giocoso e spensierato, per momenti di felicità condivisa\n• **❤️ Caloroso** - Affettuoso e sincero, per chi ti sta già nel cuore\n• **💖 Intenso** - Passionale e profondo, per connessioni davvero speciali",
+            inline: false
+          }
+        )
+        .setFooter({ text: "Riusa il comando specificando il tipo che preferisci! 💓" });
+
+      await interaction.reply({ embeds: [embed], flags: 64 });
+      return;
+    }
+
+    // Invia battito animato personalizzato
+    const battito = this.getBattitoInfo(tipoBattito);
+    
     const embed = new EmbedBuilder()
-      .setColor(0xFF1493)
-      .setTitle("💓 Battito del Cuore Ricevuto!")
-      .setDescription("Qualcuno ha inviato un battito del cuore speciale... Il tuo cuore lo sente? 💕")
+      .setColor(battito.colore)
+      .setTitle(`${battito.emoji} ${battito.nome} Ricevuto!`)
+      .setDescription(`Qualcuno ha inviato un ${battito.nome.toLowerCase()} speciale... Il tuo cuore lo sente? ${battito.emoji}`)
       .addFields({
         name: "🌸 Messaggio dal Cuore",
-        value: "Come in *The Dangers in My Heart*, a volte il cuore parla più forte delle parole. Questo è un momento speciale tra voi due.",
+        value: battito.messaggio,
         inline: false
       })
-      .setFooter({ text: "Un battito anonimo ma pieno di significato 💓" })
+      .setFooter({ text: `Un ${battito.nome.toLowerCase()} anonimo ma pieno di significato ${battito.emoji}` })
       .setTimestamp();
 
     try {
       await targetUser.send({ embeds: [embed] });
       
       await interaction.reply({ 
-        content: "💓 Il tuo battito del cuore è stato inviato! Come Ichikawa quando il suo cuore accelera vicino a Yamada... 🌸", 
+        content: `${battito.emoji} Il tuo ${battito.nome.toLowerCase()} è stato inviato! ${battito.risposta} 🌸`, 
         flags: 64 
       });
       
-      console.log(`💓 Battito cuore inviato da ${currentUser.username} a ${targetUser.username}`);
+      console.log(`💓 Battito ${tipoBattito} inviato da ${currentUser.username} a ${targetUser.username}`);
     } catch (error) {
       await interaction.reply({ 
         content: "Non riesco a raggiungere il loro cuore! Forse hanno i DM chiusi... 💔", 
         flags: 64 
       });
     }
+  }
+
+  private getBattitoInfo(tipo: string): any {
+    const battiti: { [key: string]: any } = {
+      'sottile': {
+        emoji: '💓',
+        nome: 'Battito Sottile',
+        colore: 0xFFB6C1,
+        messaggio: 'Come il primo sguardo tra Ichikawa e Yamada, questo battito sussurra dolcemente al tuo cuore con tutta la delicatezza del mondo.',
+        risposta: 'Come quando Ichikawa si avvicina timidamente a Yamada, hai inviato un segnale dolce e discreto'
+      },
+      'allegro': {
+        emoji: '💕',
+        nome: 'Battito Allegro',
+        colore: 0xFF69B4,
+        messaggio: 'Come i momenti di risate condivise, questo battito danza nel tuo cuore portando gioia e spensieratezza.',
+        risposta: 'Come i sorrisi spontanei di Yamada, hai condiviso un momento di pura felicità'
+      },
+      'caloroso': {
+        emoji: '❤️',
+        nome: 'Battito Caloroso',
+        colore: 0xFF4500,
+        messaggio: 'Come un abbraccio silenzioso, questo battito scalda il cuore con tutto l\'affetto di chi ti vuole bene davvero.',
+        risposta: 'Come l\'affetto crescente tra i protagonisti, hai mandato tutto il calore del tuo cuore'
+      },
+      'intenso': {
+        emoji: '💖',
+        nome: 'Battito Intenso',
+        colore: 0xFF1493,
+        messaggio: 'Come nei momenti più profondi di connessione, questo battito risuona forte e chiaro, parlando di sentimenti autentici e speciali.',
+        risposta: 'Come l\'amore che sboccia tra Ichikawa e Yamada, hai condiviso qualcosa di davvero profondo'
+      }
+    };
+
+    return battiti[tipo] || battiti['sottile'];
   }
 
   private async handleChiediAKyotaroSuNoiCommand(interaction: any) {
@@ -2334,7 +2432,39 @@ export class KyotaroBot {
     const targetUser = interaction.options.getUser('utente');
     const tipoGioco = interaction.options.getString('tipo_gioco');
     const currentUser = interaction.user;
-    
+
+    if (!targetUser) {
+      await interaction.reply({ 
+        content: "🎮 Devi scegliere un compagno di gioco! Seleziona un utente con cui vuoi giocare. 💕", 
+        flags: 64 
+      });
+      return;
+    }
+
+    // Se non è stato specificato il gioco, mostra il menu
+    if (!tipoGioco) {
+      const embed = new EmbedBuilder()
+        .setColor(0x9370DB)
+        .setTitle("🎮 Scegli il Mini-Gioco Cooperativo")
+        .setDescription(`Quale gioco vuoi fare con ${targetUser.username}? Ogni gioco è pensato per conoscersi meglio! 💕`)
+        .addFields(
+          {
+            name: "🌸 Giochi Romantici Classici",
+            value: "• **Completamento Frase** - Create insieme frasi poetiche\n• **Indovina dal Dettaglio** - Scoprite film/libri insieme\n• **Sfida dei 3 Aggettivi** - Descrivetevi con dolcezza",
+            inline: false
+          },
+          {
+            name: "✨ Giochi Creativi Avanzati",
+            value: "• **Il Libro Iniziato** - Scrivete una storia insieme\n• **Disegno Mutuo** - Create arte con le parole\n• **Playlist dell'Anima** - Condividete la vostra musica del cuore",
+            inline: false
+          }
+        )
+        .setFooter({ text: "Riusa il comando specificando il gioco che preferite! 🎮" });
+
+      await interaction.reply({ embeds: [embed], flags: 64 });
+      return;
+    }
+
     const giochi = {
       frase: await this.avviaCompletamentoFrase(currentUser, targetUser),
       indovina: await this.avviaIndovinaDettaglio(currentUser, targetUser),
@@ -2356,34 +2486,74 @@ export class KyotaroBot {
 
   // === FUNZIONI AI HELPER ===
 
-  private async generaIcebreakerPersonalizzati(userId1: string, userId2?: string): Promise<any> {
-    // Simula analisi AI basata sui dati degli utenti
+  private async generaIcebreakerSpecifico(userId1: string, userId2?: string, tipo: string): Promise<any> {
     const templates = {
-      profonda: [
-        "Ho notato che entrambi apprezzate la fotografia. Qual è la foto più significativa che avete scattato e perché?",
-        "Se poteste trascorrere un pomeriggio in un luogo silenzioso con un libro, dove andreste e quale libro scegliereste?",
-        "Qual è una piccola cosa che vi mette sempre di buon umore, anche in una giornata no?",
-        "Come Ichikawa con i suoi manga, cosa vi fa sentire compresi quando il mondo sembra complicato?"
-      ],
-      scenario: [
-        "Se foste in una biblioteca infinita ma potreste scegliere solo un libro da leggere per sempre, quale sarebbe?",
-        "Immaginate di poter inviare un messaggio al vostro io di 5 anni fa: cosa direste?",
-        "Se doveste descrivere il vostro 'posto del cuore' a qualcuno, come lo fareste?",
-        "Come Yamada che trova bellezza nei dettagli, qual è un piccolo momento che vi ha cambiato la giornata?"
-      ],
-      personale: [
-        "Qual è una tradizione o abitudine che vi rende felici e che vorreste condividere?",
-        "C'è una canzone che vi fa sentire nostalgici? Quale storia c'è dietro?",
-        "Qual è il complimento più bello che abbiate mai ricevuto e perché vi ha colpito?",
-        "Come il rapporto tra Ichikawa e Yamada, qual è una piccola gentilezza che ricordate ancora?"
-      ]
+      profonda: {
+        domande: [
+          "Qual è un momento della tua infanzia che ancora oggi ti fa sorridere?",
+          "Se potessi tornare indietro e dare un consiglio al te stesso di un anno fa, cosa diresti?",
+          "Qual è una paura che hai superato e come ci sei riuscito?",
+          "Come Ichikawa che trova forza nei momenti silenziosi, qual è il tuo rifugio quando hai bisogno di pace?"
+        ],
+        suggerimenti: "Le domande profonde ci permettono di conoscerci oltre la superficie. Prendetevi il tempo di ascoltarvi davvero! 💕"
+      },
+      scenario: {
+        domande: [
+          "Se domani ti svegliassi in un mondo dove tutti comunicano solo attraverso la musica, quale sarebbe la tua prima canzone?",
+          "Immagina di poter vivere per un giorno nella vita del tuo personaggio preferito: chi sceglieresti e cosa faresti?",
+          "Se esistesse una porta magica nel tuo armadio, dove vorresti che ti portasse?",
+          "Come Yamada che vede magia nel quotidiano, se potessi trasformare un momento normale in qualcosa di speciale, quale sceglieresti?"
+        ],
+        suggerimenti: "I scenari ipotetici svelano sogni e desideri nascosti. Lasciate volare la fantasia insieme! ✨"
+      },
+      would_you_rather: {
+        domande: [
+          "Preferiresti poter leggere i pensieri o essere invisibile per un giorno?",
+          "Vivresti per sempre ma da solo, oppure una vita normale circondata dalle persone che ami?",
+          "Preferiresti ricordare tutto perfettamente o poter dimenticare i momenti dolorosi?",
+          "Come i protagonisti dell'anime, preferiresti avere il coraggio di dire sempre quello che pensi o la saggezza di sapere sempre quando tacere?"
+        ],
+        suggerimenti: "Queste scelte rivelano i vostri valori più profondi. Spiegate sempre il perché delle vostre risposte! 🤔"
+      },
+      quiz: {
+        domande: [
+          "Quiz personalità: Sei più tipo 'alba' o 'tramonto'? E qual è la ragione dietro questa scelta?",
+          "Se la tua personalità fosse una stagione, quale saresti e perché?",
+          "Sei più 'libro cartaceo' o 'e-reader'? Cosa dice di te questa preferenza?",
+          "Come Ichikawa e Yamada che rappresentano personalità complementari, ti definiresti più 'silenzio contemplativo' o 'parola che scalda il cuore'?"
+        ],
+        suggerimenti: "I quiz di personalità sono divertenti quando condividete le vostre riflessioni! Non ci sono risposte giuste o sbagliate! 🌸"
+      }
     };
 
+    let categoriaScelta = tipo;
+    if (tipo === 'ai_choice') {
+      const categorie = ['profonda', 'scenario', 'would_you_rather', 'quiz'];
+      categoriaScelta = categorie[Math.floor(Math.random() * categorie.length)];
+    }
+
+    const categoria = templates[categoriaScelta as keyof typeof templates];
+    if (!categoria) {
+      categoriaScelta = 'profonda';
+    }
+
+    const domandaScelta = categoria.domande[Math.floor(Math.random() * categoria.domande.length)];
+    
     return {
-      profonda: templates.profonda[Math.floor(Math.random() * templates.profonda.length)],
-      scenario: templates.scenario[Math.floor(Math.random() * templates.scenario.length)],
-      personale: templates.personale[Math.floor(Math.random() * templates.personale.length)]
+      tipo: this.getTipoIcebreakerNome(categoriaScelta),
+      contenuto: domandaScelta,
+      suggerimento: categoria.suggerimenti
     };
+  }
+
+  private getTipoIcebreakerNome(tipo: string): string {
+    const nomi: { [key: string]: string } = {
+      'profonda': 'Domanda Profonda 🌸',
+      'scenario': 'Scenario Ipotetico 💭',
+      'would_you_rather': 'Would You Rather 🤔',
+      'quiz': 'Mini-Quiz Personalità 🎯'
+    };
+    return nomi[tipo] || 'Icebreaker Speciale 💕';
   }
 
   private async verificaAffinitaPerBattito(userId1: string, userId2: string): Promise<any> {
@@ -2703,6 +2873,106 @@ export class KyotaroBot {
   private eventiCalendario: any[] = [];
   private configurazioneOwner = new Map<string, any>();
   private auditLog: any[] = [];
+
+  private async handleKyotaroMenuCommand(interaction: any) {
+    const categoria = interaction.options.getString('categoria') || 'tutti';
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🌸 Kyotaro AI - Menu Principale")
+      .setDescription("Benvenuto nel tuo angolo segreto romantico! Scegli cosa vuoi fare oggi...")
+      .setFooter({ text: "Kyotaro AI • Il tuo compagno di viaggio nell'amore 💕" });
+
+    switch (categoria) {
+      case 'romantiche':
+        embed.addFields(
+          {
+            name: "💕 Comandi per Interazioni Romantiche",
+            value: "• `/suggerisci_icebreaker` - AI genera domande per rompere il ghiaccio\n• `/invia_battito_cuore` - Invia battiti del cuore personalizzati\n• `/chiedi_a_kyotaro_su_noi` - Analisi AI delle vostre affinità\n• `/confessione_anonima` - Confida un segreto del cuore\n• `/postino_silenzioso` - Messaggio anonimo romantico",
+            inline: false
+          }
+        );
+        break;
+      case 'giochi':
+        embed.addFields(
+          {
+            name: "🎮 Giochi e Attività per Conoscersi",
+            value: "• `/condividi_segreto_minigioco` - 6 mini-giochi cooperativi\n• `/pensiero_incompleto` - Completa pensieri romantici\n• `/sondaggio_animo` - Condividi il tuo stato d'animo\n• `/diario` - Scrivi nel tuo diario del cuore",
+            inline: false
+          }
+        );
+        break;
+      case 'eventi':
+        embed.addFields(
+          {
+            name: "📅 Eventi e Community",
+            value: "• `/calendario_eventi` - Visualizza eventi con RSVP\n• `/proponi_evento_kyotaro` - Proponi nuovi eventi\n• `/suggerisci_evento` - AI suggerisce eventi personalizzati\n• `/vota_evento` - Vota eventi proposti dalla community\n• `/partecipa_evento` - Iscriviti agli eventi",
+            inline: false
+          }
+        );
+        break;
+      case 'privati':
+        embed.addFields(
+          {
+            name: "🏠 Spazi Privati e Personali",
+            value: "• `/mio_spazio_privato` - Gestisci il tuo spazio intimo\n• `/nomina_spazio` - Dai un nome al tuo spazio\n• `/archivia_spazio` - Archivia conversazioni speciali\n• `/evoluzione` - Vedi la tua crescita personale",
+            inline: false
+          }
+        );
+        break;
+      case 'config':
+        if (this.isOwner(interaction.user.id)) {
+          embed.addFields(
+            {
+              name: "⚙️ Comandi di Configurazione [Owner]",
+              value: "• `/owner_setup` - Wizard configurazione completa\n• `/owner_gestisci_stanze` - Gestione canali avanzata\n• `/owner_audit_log` - Log dettagliato delle azioni\n• `/owner_mood_report` - Report sentiment del server\n• `/mod_verifica_affinita` - Verifica affinità utenti\n• `/mod_assegna_ruolo` - Gestione ruoli",
+              inline: false
+            }
+          );
+        } else {
+          embed.addFields(
+            {
+              name: "❌ Accesso Limitato",
+              value: "I comandi di configurazione sono riservati al proprietario del server.",
+              inline: false
+            }
+          );
+        }
+        break;
+      case 'tutti':
+      default:
+        embed.addFields(
+          {
+            name: "💕 Interazioni Romantiche (5 comandi)",
+            value: "`/suggerisci_icebreaker` `/invia_battito_cuore` `/chiedi_a_kyotaro_su_noi` `/confessione_anonima` `/postino_silenzioso`",
+            inline: false
+          },
+          {
+            name: "🎮 Giochi e Attività (4 comandi)",
+            value: "`/condividi_segreto_minigioco` `/pensiero_incompleto` `/sondaggio_animo` `/diario`",
+            inline: false
+          },
+          {
+            name: "📅 Eventi e Community (5 comandi)",
+            value: "`/calendario_eventi` `/proponi_evento_kyotaro` `/suggerisci_evento` `/vota_evento` `/partecipa_evento`",
+            inline: false
+          },
+          {
+            name: "🏠 Spazi Privati (4 comandi)",
+            value: "`/mio_spazio_privato` `/nomina_spazio` `/archivia_spazio` `/evoluzione`",
+            inline: false
+          },
+          {
+            name: "💡 Come Iniziare?",
+            value: "• **Nuovo utente?** Inizia con `/inizio_percorso`\n• **Vuoi conoscere qualcuno?** Prova `/suggerisci_icebreaker`\n• **Cerchi divertimento?** Usa `/condividi_segreto_minigioco`\n• **Vuoi eventi?** Guarda `/calendario_eventi`",
+            inline: false
+          }
+        );
+        break;
+    }
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
 
   private async handleCalendarioEventiCommand(interaction: any) {
     const embed = new EmbedBuilder()
