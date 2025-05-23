@@ -2,6 +2,7 @@ import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBi
 import { storage } from "./storage";
 import { personalizationManager } from "./personalization";
 import { bugDetectionSystem, withBugDetection } from "./bug-detection";
+import { autoFixSystem } from "./auto-fix";
 
 export class KyotaroBot {
   private client: Client;
@@ -1308,6 +1309,10 @@ export class KyotaroBot {
       {
         name: 'bug_report',
         description: '🐛 Sistema automatico rilevamento e report bug'
+      },
+      {
+        name: 'auto_fix',
+        description: '🔧 Auto-diagnosi e risoluzione automatica errori + riavvio'
       }
     ];
 
@@ -1509,6 +1514,9 @@ export class KyotaroBot {
         break;
       case 'bug_report':
         await this.handleBugReportCommand(interaction);
+        break;
+      case 'auto_fix':
+        await this.handleAutoFixCommand(interaction);
         break;
       case 'mio_profilo':
         await this.handleMioProfiloCommand(interaction);
