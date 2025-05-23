@@ -3704,12 +3704,223 @@ export class KyotaroBot {
     });
   }
 
-  private async handleGiochiMenuSelection(interaction: any, gioco: string) {
-    // Handler per menu giochi (da implementare)
-    await interaction.reply({
-      content: `🎮 Hai selezionato: ${gioco}! Questa funzione sarà presto disponibile! 🌸`,
-      ephemeral: true
+  private async handleHelpCategorySelection(interaction: any, categoria: string) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle(`🌸 Kyotaro AI - ${this.getCategoryName(categoria)}`)
+      .setDescription("Ecco tutti i comandi di questa categoria con descrizioni dettagliate!")
+      .setFooter({ text: "💕 Kyotaro AI - Il tuo assistente romantico personale 🌸" });
+
+    switch (categoria) {
+      case 'romantiche':
+        embed.addFields(
+          {
+            name: "💕 **INTERAZIONI ROMANTICHE**",
+            value: `
+\`/suggerisci_icebreaker\` - AI genera domande personalizzate (5 tipi)
+\`/invia_battito_cuore\` - Battiti animati (4 tipologie emotive)
+\`/chiedi_a_kyotaro_su_noi\` - Analisi AI delle vostre affinità
+\`/confessione_anonima\` - Confida segreti del cuore
+\`/postino_silenzioso\` - Messaggi anonimi romantici
+\`/anon_confessione\` - Sistema avanzato confessioni anonime
+\`/anon_sguardo\` - Lancia sguardi discreti e romantici`,
+            inline: false
+          }
+        );
+        break;
+      case 'giochi':
+        embed.addFields(
+          {
+            name: "🎮 **MINI-GIOCHI COOPERATIVI**",
+            value: `
+\`/condividi_segreto_minigioco\` - **6 giochi per conoscersi:**
+  • Completamento Frase, Indovina Dettaglio, 3 Aggettivi
+  • Il Libro Iniziato, Disegno Mutuo, Playlist dell'Anima
+\`/pensiero_incompleto\` - Completa pensieri romantici
+\`/sondaggio_animo\` - Condividi il tuo stato d'animo`,
+            inline: false
+          }
+        );
+        break;
+      case 'eventi':
+        embed.addFields(
+          {
+            name: "📅 **EVENTI E COMMUNITY**",
+            value: `
+\`/calendario_eventi\` - Calendario interattivo con RSVP
+\`/eventi\` - Visualizza eventi programmati con menu
+\`/proponi_evento_kyotaro\` - Proponi eventi con votazione
+\`/suggerisci_evento\` - AI suggerisce eventi personalizzati
+\`/vota_evento\` - Sistema democratico di voto
+\`/partecipa_evento\` - RSVP automatico agli eventi`,
+            inline: false
+          }
+        );
+        break;
+      case 'privati':
+        embed.addFields(
+          {
+            name: "🏠 **SPAZI PRIVATI**",
+            value: `
+\`/mio_spazio_privato\` - Gestisci i tuoi canali privati
+\`/nomina_spazio\` - Dai nomi poetici ai tuoi spazi
+\`/archivia_spazio\` - Archivia conversazioni importanti
+\`/inizia_percorso\` - Questionario interattivo di benvenuto
+\`/diario\` - Scrivi nel tuo diario segreto
+\`/evoluzione\` - Monitora la tua crescita romantica`,
+            inline: false
+          }
+        );
+        break;
+      case 'config':
+        embed.addFields(
+          {
+            name: "⚙️ **CONFIGURAZIONE [Solo Owner]**",
+            value: `
+\`/owner_setup\` - Wizard configurazione avanzata con menu
+\`/owner_gestisci_stanze\` - Gestione canali automatici
+\`/owner_audit_log\` - Log delle attività del sistema
+\`/owner_mood_report\` - Report dettagliato mood del server
+\`/mod_verifica_affinita\` - [MOD] Verifica affinità sospette
+\`/mod_assegna_ruolo\` - [MOD] Gestione ruoli utenti
+\`/segnala\` - Segnala contenuti inappropriati`,
+            inline: false
+          }
+        );
+        break;
+      case 'completa':
+        embed.addFields(
+          {
+            name: "🌸 **GUIDA COMPLETA KYOTARO AI**",
+            value: "**29+ Comandi Totali** organizzati in 5 categorie principali per trasformare la timidezza in connessioni autentiche!",
+            inline: false
+          },
+          {
+            name: "✨ **CARATTERISTICHE AI AUTOMATICHE**",
+            value: "• **Matching Intelligente** - Suggerisce connessioni discrete\n• **Analisi Sentiment** - Monitora mood del server\n• **Messaggi Personalizzati** - Riflessioni comportamentali\n• **Moderazione Predittiva** - Ambiente sicuro\n• **Canali Privati Auto** - Creati per affinità alte",
+            inline: false
+          }
+        );
+        break;
+    }
+
+    await interaction.update({ embeds: [embed] });
+  }
+
+  private getCategoryName(categoria: string): string {
+    const nomi: { [key: string]: string } = {
+      'romantiche': 'Interazioni Romantiche',
+      'giochi': 'Giochi e Attività',
+      'eventi': 'Eventi e Community',
+      'privati': 'Spazi Privati',
+      'config': 'Configurazione Owner',
+      'completa': 'Panoramica Completa'
+    };
+    return nomi[categoria] || 'Categoria';
+  }
+
+  private async handleMinigiocoSelection(interaction: any, gioco: string) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFFB6C1)
+      .setTitle(`🎮 ${this.getGameName(gioco)}`)
+      .setDescription("Preparati per un'esperienza romantica indimenticabile!")
+      .setFooter({ text: "💕 Kyotaro AI - Mini-Giochi per il Cuore 🌸" });
+
+    const gameInfo = this.getGameInfo(gioco);
+    
+    embed.addFields(
+      {
+        name: "🌸 Come Si Gioca",
+        value: gameInfo.descrizione,
+        inline: false
+      },
+      {
+        name: "💕 Perché È Speciale",
+        value: gameInfo.specialita,
+        inline: false
+      },
+      {
+        name: "🎯 Avvia il Gioco",
+        value: `Clicca il pulsante qui sotto per iniziare "${gameInfo.nome}"! Kyotaro ti guiderà attraverso ogni passo! 🌸`,
+        inline: false
+      }
+    );
+
+    const ActionRowBuilder = (await import('discord.js')).ActionRowBuilder;
+    const ButtonBuilder = (await import('discord.js')).ButtonBuilder;
+    const ButtonStyle = (await import('discord.js')).ButtonStyle;
+
+    const gameButtons = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId(`start_game_${gioco}`)
+          .setLabel(`🎮 Inizia ${gameInfo.nome}`)
+          .setStyle(ButtonStyle.Success)
+          .setEmoji('💕'),
+        new ButtonBuilder()
+          .setCustomId('game_rules')
+          .setLabel('📋 Regole Dettagliate')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('📋'),
+        new ButtonBuilder()
+          .setCustomId('back_to_games')
+          .setLabel('🔙 Torna ai Giochi')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('🔙')
+      );
+
+    await interaction.update({ 
+      embeds: [embed], 
+      components: [gameButtons]
     });
+  }
+
+  private getGameName(gioco: string): string {
+    const nomi: { [key: string]: string } = {
+      'completamento': 'Completamento di Frase Romantica',
+      'indovina': 'Indovina il Dettaglio del Cuore',
+      'aggettivi': 'Sfida dei 3 Aggettivi',
+      'libro': 'Il Libro Iniziato Insieme',
+      'disegno': 'Disegno Mutuo con le Parole',
+      'playlist': 'Playlist dell\'Anima Condivisa'
+    };
+    return nomi[gioco] || 'Mini-Gioco Romantico';
+  }
+
+  private getGameInfo(gioco: string): any {
+    const info: { [key: string]: any } = {
+      'completamento': {
+        nome: 'Completamento di Frase',
+        descrizione: 'Tu e un partner completate insieme una frase romantica! Kyotaro inizia con un inizio poetico e voi create magia insieme.',
+        specialita: 'Perfetto per rompere il ghiaccio delicatamente e scoprire come pensate in modo simile!'
+      },
+      'indovina': {
+        nome: 'Indovina il Dettaglio',
+        descrizione: 'Uno condivide un dettaglio personale, l\'altro cerca di indovinare qualcosa di più profondo sulla sua personalità!',
+        specialita: 'Crea intimità attraverso la curiosità e l\'attenzione ai dettagli!'
+      },
+      'aggettivi': {
+        nome: 'Sfida dei 3 Aggettivi',
+        descrizione: 'Descrivete a vicenda usando solo 3 aggettivi! Un modo poetico per vedere come vi percepite.',
+        specialita: 'Rivela come vi vedete reciprocamente in modo dolce e sorprendente!'
+      },
+      'libro': {
+        nome: 'Il Libro Iniziato',
+        descrizione: 'Iniziate insieme la prima pagina di una storia romantica! Lasciate che l\'immaginazione vi unisca.',
+        specialita: 'Crea un mondo condiviso dove i vostri sogni si incontrano!'
+      },
+      'disegno': {
+        nome: 'Disegno Mutuo',
+        descrizione: 'Descrivete a parole un\'immagine nella vostra mente, l\'altro cerca di "disegnarla" con le parole!',
+        specialita: 'Esprime creatività condivisa e comprensione intuitiva!'
+      },
+      'playlist': {
+        nome: 'Playlist dell\'Anima',
+        descrizione: 'Condividete una canzone che rappresenta il vostro stato d\'animo e spiegate perché vi rappresenta!',
+        specialita: 'La musica è il linguaggio universale del cuore!'
+      }
+    };
+    return info[gioco] || { nome: 'Gioco Romantico', descrizione: 'Un\'esperienza magica!', specialita: 'Crea connessioni autentiche!' };
   }
 
   private async handleCalendarioEventiCommand(interaction: any) {
