@@ -7952,6 +7952,12 @@ export class KyotaroBot {
       return;
     }
 
+    // Gestione menu di personalizzazione
+    if (customId.startsWith('customize_')) {
+      await this.handleCustomizationSelection(interaction, selectedValue);
+      return;
+    }
+
     switch (customId) {
       case 'setup_menu_select':
         await this.handleSetupMenuSelection(interaction, selectedValue);
@@ -7981,10 +7987,8 @@ export class KyotaroBot {
         await this.handleAllCommandsSelection(interaction, selectedValue);
         break;
       default:
-        await interaction.reply({
-          content: "🎯 Menu non riconosciuto, ma ora puoi decidere tu cosa fare!",
-          flags: 64
-        });
+        // Ora crea sempre il menu di controllo personalizzato
+        await this.createCustomActionMenu(interaction, customId);
     }
   }
 
@@ -8179,6 +8183,219 @@ export class KyotaroBot {
     await interaction.reply({
       embeds: [embed],
       components: [selectMenu],
+      flags: 64
+    });
+  }
+
+  private async handleCustomizationSelection(interaction: any, selectedValue: string) {
+    const [type, feature] = selectedValue.split('_', 2);
+    const restOfValue = selectedValue.substring(type.length + 1);
+
+    switch (type) {
+      case 'msg':
+        await this.showMessageCustomization(interaction, restOfValue);
+        break;
+      case 'timing':
+        await this.showTimingCustomization(interaction, restOfValue);
+        break;
+      case 'trigger':
+        await this.showTriggerCustomization(interaction, restOfValue);
+        break;
+      case 'visual':
+        await this.showVisualCustomization(interaction, restOfValue);
+        break;
+      default:
+        await interaction.reply({
+          content: `✅ Personalizzazione "${type}" per "${restOfValue}" - Configurazione attiva!`,
+          flags: 64
+        });
+    }
+  }
+
+  private async showMessageCustomization(interaction: any, feature: string) {
+    const embed = {
+      title: `💬 Messaggi Personalizzati: ${feature}`,
+      description: "Personalizza i messaggi che Kyotaro usa per questa funzione:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "📝 Testi Attuali",
+          value: "• Messaggio di benvenuto\n• Conferme azioni\n• Notifiche",
+          inline: true
+        },
+        {
+          name: "🎭 Stili Disponibili",
+          value: "• Formale\n• Amichevole\n• Romantico\n• Giocoso",
+          inline: true
+        },
+        {
+          name: "✏️ Come Modificare",
+          value: "Scrivi in chat il nuovo messaggio che vuoi usare e taggami!",
+          inline: false
+        }
+      ]
+    };
+
+    await interaction.reply({
+      embeds: [embed],
+      content: `💬 Scrivi il nuovo messaggio per **${feature}** in chat e taggami (@Kyotaro)!`,
+      flags: 64
+    });
+  }
+
+  private async showTimingCustomization(interaction: any, feature: string) {
+    const embed = {
+      title: `⏰ Timing e Frequenza: ${feature}`,
+      description: "Configura quando e quanto spesso attivare questa funzione:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🕐 Frequenza Attuale",
+          value: "• Ogni 30 minuti\n• Solo quando necessario\n• Manuale",
+          inline: true
+        },
+        {
+          name: "⚙️ Opzioni Disponibili",
+          value: "• Continuo (ogni 15 min)\n• Normale (ogni 30 min)\n• Raro (ogni ora)\n• Solo manuale",
+          inline: true
+        },
+        {
+          name: "🎯 Condizioni",
+          value: "• Orari specifici\n• Eventi particolari\n• Su richiesta utenti",
+          inline: false
+        }
+      ]
+    };
+
+    const timingButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "🔄 Continuo",
+            custom_id: `set_timing_continuous_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "⏰ Normale",
+            custom_id: `set_timing_normal_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🐌 Raro",
+            custom_id: `set_timing_rare_${feature}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "✋ Solo Manuale",
+            custom_id: `set_timing_manual_${feature}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: timingButtons,
+      flags: 64
+    });
+  }
+
+  private async showTriggerCustomization(interaction: any, feature: string) {
+    const embed = {
+      title: `⚡ Condizioni Trigger: ${feature}`,
+      description: "Imposta quando attivare automaticamente questa funzione:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎯 Trigger Attuali",
+          value: "• Nuovi membri\n• Messaggi specifici\n• Orari programmati",
+          inline: true
+        },
+        {
+          name: "⚙️ Nuovi Trigger",
+          value: "• Parole chiave\n• Reazioni emoji\n• Attività utenti",
+          inline: true
+        },
+        {
+          name: "🔧 Configurazione",
+          value: "Scegli le condizioni che preferisci per attivare questa funzione",
+          inline: false
+        }
+      ]
+    };
+
+    await interaction.reply({
+      embeds: [embed],
+      content: `⚡ Trigger per **${feature}** configurabili! Dimmi quali condizioni vuoi impostare.`,
+      flags: 64
+    });
+  }
+
+  private async showVisualCustomization(interaction: any, feature: string) {
+    const embed = {
+      title: `🌈 Aspetto Visivo: ${feature}`,
+      description: "Personalizza colori, emoji e stile per questa funzione:",
+      color: 0xFF69B4,
+      fields: [
+        {
+          name: "🎨 Tema Colori",
+          value: "• 🌸 Sakura (Rosa)\n• 🌅 Sunset (Arancio)\n• ⭐ Starlight (Blu)\n• 🌊 Ocean (Azzurro)",
+          inline: true
+        },
+        {
+          name: "😊 Emoji Style",
+          value: "• Molte emoji 🎉✨💕\n• Poche emoji 🌸\n• Solo necessarie ✅",
+          inline: true
+        },
+        {
+          name: "🎭 Stile Messaggi",
+          value: "• Dettagliati e ricchi\n• Semplici e diretti\n• Minimalisti",
+          inline: false
+        }
+      ]
+    };
+
+    const visualButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "🌸 Sakura",
+            custom_id: `set_theme_sakura_${feature}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🌅 Sunset",
+            custom_id: `set_theme_sunset_${feature}`
+          },
+          {
+            type: 2,
+            style: 1,
+            label: "⭐ Starlight",
+            custom_id: `set_theme_starlight_${feature}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🌊 Ocean",
+            custom_id: `set_theme_ocean_${feature}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: visualButtons,
       flags: 64
     });
   }
