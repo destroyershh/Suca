@@ -1,5 +1,6 @@
 import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBits, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { storage } from "./storage";
+import { personalizationManager } from "./personalization";
 
 export class KyotaroBot {
   private client: Client;
@@ -3928,6 +3929,31 @@ export class KyotaroBot {
         break;
       case customId.startsWith('mod_config_') && customId:
         await this.handleModConfig(interaction, customId);
+        break;
+
+      // === GESTORI PERSONALIZZAZIONE UNIVERSALE ===
+      case customId.startsWith('personalize_') && customId:
+        await this.handleUniversalPersonalization(interaction, customId.replace('personalize_', ''));
+        break;
+      case customId.startsWith('theme_') && customId:
+        await this.handleThemeChange(interaction, customId);
+        break;
+      case customId.startsWith('tone_') && customId:
+        await this.handleToneChange(interaction, customId.replace('tone_', ''));
+        break;
+      case customId.startsWith('reset_') && customId:
+        await this.handleResetPersonalization(interaction, customId.replace('reset_', ''));
+        break;
+
+      // === GESTORI APPLICAZIONE PERSONALIZZAZIONI ===
+      case customId.startsWith('apply_tone_') && customId:
+        await this.handleApplyTone(interaction, customId);
+        break;
+      case customId.startsWith('apply_color_') && customId:
+        await this.handleApplyColor(interaction, customId);
+        break;
+      case customId.startsWith('behavior_') && customId:
+        await this.handleBehaviorChange(interaction, customId);
         break;
 
       default:
@@ -9670,6 +9696,274 @@ export class KyotaroBot {
 
     await interaction.reply({
       content: `🛡️ **${config.title}**\n\n${config.description}\n\n${config.options.join('\n')}\n\n✅ **Configurazione attivata!** Tutti gli strumenti sono pronti per l'uso.`,
+      flags: 64
+    });
+  }
+
+  // === SISTEMA PERSONALIZZAZIONE UNIVERSALE ===
+  
+  private getPersonalizedMessage(userId: string, defaultMessage: string, type: 'benvenuto' | 'conferma' | 'notifiche' | 'errore' = 'conferma'): string {
+    return personalizationManager.getPersonalizedMessage(userId, type, defaultMessage);
+  }
+
+  private getPersonalizedEmbed(userId: string, title: string, description: string): any {
+    return {
+      title,
+      description,
+      color: personalizationManager.getEmbedColor(userId),
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  private addPersonalizationButtons(commandName: string): any[] {
+    return [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "⚙️ Personalizza",
+            custom_id: `personalize_${commandName}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🎨 Cambia Tema",
+            custom_id: `theme_${commandName}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "💬 Cambia Tono",
+            custom_id: `tone_${commandName}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🔄 Reset",
+            custom_id: `reset_${commandName}`
+          }
+        ]
+      }
+    ];
+  }
+
+  // === GESTORI PERSONALIZZAZIONE UNIVERSALE IMPLEMENTATI ===
+
+  private async handleUniversalPersonalization(interaction: any, commandName: string) {
+    const embed = this.getPersonalizedEmbed(
+      interaction.user.id,
+      `⚙️ Personalizza ${commandName}`,
+      "Scegli cosa vuoi modificare per questo comando:"
+    );
+
+    embed.fields = [
+      {
+        name: "💬 Messaggi",
+        value: "Personalizza testi e risposte",
+        inline: true
+      },
+      {
+        name: "🎨 Aspetto",
+        value: "Colori, temi e stile visivo",
+        inline: true
+      },
+      {
+        name: "⚡ Comportamento",
+        value: "Frequenza e modalità",
+        inline: true
+      }
+    ];
+
+    const buttons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "📝 Modifica Testi",
+            custom_id: `edit_messages_${commandName}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🎨 Cambia Aspetto",
+            custom_id: `edit_visual_${commandName}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "⚡ Comportamento",
+            custom_id: `edit_behavior_${commandName}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🔄 Reset Tutto",
+            custom_id: `reset_all_${commandName}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: buttons,
+      flags: 64
+    });
+  }
+
+  private async handleToneChange(interaction: any, commandName: string) {
+    const embed = this.getPersonalizedEmbed(
+      interaction.user.id,
+      `💬 Cambia Tono per ${commandName}`,
+      "Scegli il tono di voce che preferisci:"
+    );
+
+    const toneButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "📚 Formale",
+            custom_id: `apply_tone_formale_${commandName}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "😊 Amichevole",
+            custom_id: `apply_tone_amichevole_${commandName}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "💕 Romantico",
+            custom_id: `apply_tone_romantico_${commandName}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "🎮 Giocoso",
+            custom_id: `apply_tone_giocoso_${commandName}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      embeds: [embed],
+      components: toneButtons,
+      flags: 64
+    });
+  }
+
+  private async handleResetPersonalization(interaction: any, commandName: string) {
+    personalizationManager.resetSettings(interaction.user.id);
+    
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `🔄 Personalizzazione di ${commandName} ripristinata ai valori predefiniti!`,
+      'conferma'
+    );
+
+    await interaction.reply({
+      content: message + "\n\n✅ Tutte le impostazioni sono state resettate con successo!",
+      flags: 64
+    });
+  }
+
+  private async handleApplyTone(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const tone = parts[2]; // formale, amichevole, romantico, giocoso
+    const commandName = parts.slice(3).join('_');
+
+    personalizationManager.updateTono(interaction.user.id, tone as any);
+
+    const toneNames = {
+      formale: "Formale 📚",
+      amichevole: "Amichevole 😊", 
+      romantico: "Romantico 💕",
+      giocoso: "Giocoso 🎮"
+    };
+
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `Tono ${toneNames[tone]} applicato a ${commandName}!`,
+      'conferma'
+    );
+
+    await interaction.reply({
+      content: message + "\n\n✨ Tutti i messaggi ora useranno questo tono!",
+      flags: 64
+    });
+  }
+
+  private async handleApplyColor(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const color = parts[2]; // pink, orange, blue, cyan
+    const commandName = parts.slice(3).join('_');
+
+    const colorMap = {
+      pink: 'sakura',
+      orange: 'sunset',
+      blue: 'starlight',
+      cyan: 'ocean'
+    };
+
+    personalizationManager.updateColori(interaction.user.id, colorMap[color] as any);
+
+    const colorNames = {
+      pink: "Rosa Sakura 🌸",
+      orange: "Arancio Sunset 🌅",
+      blue: "Blu Starlight ⭐",
+      cyan: "Azzurro Ocean 🌊"
+    };
+
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `Tema ${colorNames[color]} applicato a ${commandName}!`,
+      'conferma'
+    );
+
+    await interaction.reply({
+      content: message + "\n\n🎨 Tutti i colori sono stati aggiornati!",
+      flags: 64
+    });
+  }
+
+  private async handleBehaviorChange(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const behavior = parts[1]; // active, balanced, subtle, advanced
+    const commandName = parts.slice(2).join('_');
+
+    const behaviorMap = {
+      active: 'continuo',
+      balanced: 'normale', 
+      subtle: 'raro',
+      advanced: 'manuale'
+    };
+
+    personalizationManager.updateFrequenza(interaction.user.id, behaviorMap[behavior] as any);
+
+    const behaviorNames = {
+      active: "Molto Attivo 🚀",
+      balanced: "Bilanciato ⚖️",
+      subtle: "Discreto 😌",
+      advanced: "Manuale 🔧"
+    };
+
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `Comportamento ${behaviorNames[behavior]} impostato per ${commandName}!`,
+      'conferma'
+    );
+
+    await interaction.reply({
+      content: message + "\n\n⚡ Il comportamento è stato aggiornato!",
       flags: 64
     });
   }
