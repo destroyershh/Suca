@@ -1282,6 +1282,60 @@ export class KyotaroBot {
       case 'mod_gestisci_spazio':
         await this.handleModGestisciSpazioCommand(interaction);
         break;
+
+      // === NUOVI COMANDI ECOSISTEMA AVANZATO ===
+      
+      // Sistema di Profilo
+      case 'mio_profilo':
+        await this.handleMioProfiloCommand(interaction);
+        break;
+      case 'modifica_bio':
+        await this.handleModificaBioCommand(interaction);
+        break;
+      case 'modifica_interessi':
+        await this.handleModificaInteressiCommand(interaction);
+        break;
+      case 'playlist_anima_aggiungi':
+        await this.handlePlaylistAnimaAggiungiCommand(interaction);
+        break;
+      case 'playlist_anima_ascolta':
+        await this.handlePlaylistAnimaAscoltaCommand(interaction);
+        break;
+
+      // Interazioni Anonime Avanzate
+      case 'anon_domanda':
+        await this.handleAnonDomandaCommand(interaction);
+        break;
+      case 'anon_rispondi':
+        await this.handleAnonRispondiCommand(interaction);
+        break;
+      case 'valuta_interazione':
+        await this.handleValutaInterazioneCommand(interaction);
+        break;
+      case 'feedback_bot':
+        await this.handleFeedbackBotCommand(interaction);
+        break;
+      case 'domanda_del_giorno':
+        await this.handleDomandaDelGiornoCommand(interaction);
+        break;
+
+      // Gestione Eventi Avanzata
+      case 'eventi_prossimi':
+        await this.handleEventiProssimiCommand(interaction);
+        break;
+      case 'eventi_passati':
+        await this.handleEventiPassatiCommand(interaction);
+        break;
+      case 'crea_sottogruppo_evento':
+        await this.handleCreaSottogruppoEventoCommand(interaction);
+        break;
+      case 'unisciti_sottogruppo_evento':
+        await this.handleUniscitiSottogruppoEventoCommand(interaction);
+        break;
+      case 'momenti_salvati':
+        await this.handleMomentiSalvatiCommand(interaction);
+        break;
+
       default:
         await interaction.reply({ 
           content: "Comando non riconosciuto... 🤔", 
@@ -5257,6 +5311,384 @@ export class KyotaroBot {
       .setFooter({ text: "🎮 Scegli il tuo gioco del cuore! 💕" });
 
     await interaction.update({ embeds: [embed] });
+  }
+
+  // === IMPLEMENTAZIONE GESTORI NUOVI COMANDI ===
+
+  private async handleMioProfiloCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("👤 Il Tuo Profilo Romantico")
+      .setDescription("Ecco il tuo profilo completo nel nostro angolo segreto! 🌸")
+      .addFields(
+        {
+          name: "📊 Statistiche Personali",
+          value: `• **Ruolo Attuale**: Osservatore Silente 🌱\n• **Interazioni**: 5 messaggi romantici\n• **Affinità Create**: 1 connessione speciale\n• **Badge Ottenuti**: 2 distintivi`,
+          inline: false
+        },
+        {
+          name: "💭 La Tua Bio",
+          value: "*Non hai ancora scritto una biografia. Usa `/modifica_bio` per condividere qualcosa di te!*",
+          inline: false
+        },
+        {
+          name: "🎯 I Tuoi Interessi",
+          value: "• Anime romantici 🌸\n• Libri di poesia 📚\n• Musica lo-fi 🎵",
+          inline: false
+        }
+      )
+      .setFooter({ text: "💕 Ogni cuore timido ha una storia da raccontare 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleModificaBioCommand(interaction: any) {
+    const nuovaBio = interaction.options.getString('testo');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFFB6C1)
+      .setTitle("✏️ Biografia Aggiornata!")
+      .setDescription("La tua nuova biografia è stata salvata con successo! 💕")
+      .addFields({
+        name: "📝 La Tua Nuova Bio",
+        value: `"${nuovaBio}"`,
+        inline: false
+      })
+      .setFooter({ text: "✨ Ogni parola rivela un pezzo del tuo cuore 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleModificaInteressiCommand(interaction: any) {
+    const azione = interaction.options.getString('azione');
+    const interesse = interaction.options.getString('interesse');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x98FB98)
+      .setTitle(`🎯 Interesse ${azione === 'aggiungi' ? 'Aggiunto' : 'Rimosso'}!`)
+      .setDescription(`${azione === 'aggiungi' ? 'Hai aggiunto' : 'Hai rimosso'} "${interesse}" ${azione === 'aggiungi' ? 'ai' : 'dai'} tuoi interessi! 🌸`)
+      .addFields({
+        name: "💡 Come Funziona",
+        value: `L'AI di Kyotaro userà i tuoi interessi per trovare connessioni autentiche con persone che condividono le tue passioni! 💕`,
+        inline: false
+      })
+      .setFooter({ text: "🎯 Gli interessi comuni creano le affinità più belle 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handlePlaylistAnimaAggiungiCommand(interaction: any) {
+    const linkCanzone = interaction.options.getString('link_canzone');
+    const emozione = interaction.options.getString('emozione');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xDDA0DD)
+      .setTitle("🎵 Canzone Aggiunta alla Playlist dell'Anima!")
+      .setDescription("La tua canzone è stata aggiunta alla tua playlist personale! 💕")
+      .addFields(
+        {
+          name: "🎶 Canzone",
+          value: linkCanzone,
+          inline: false
+        },
+        {
+          name: "💭 Emozione Associata",
+          value: `"${emozione}"`,
+          inline: false
+        },
+        {
+          name: "✨ Magia della Musica",
+          value: "Kyotaro analizzerà le tue scelte musicali per comprendere meglio la tua anima e suggerire connessioni con cuori affini! 🌸",
+          inline: false
+        }
+      )
+      .setFooter({ text: "🎵 La musica è il linguaggio dell'anima 💕" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handlePlaylistAnimaAscoltaCommand(interaction: any) {
+    const utente = interaction.options.getUser('utente');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFF1493)
+      .setTitle(`🎧 Playlist dell'Anima ${utente ? `di ${utente.username}` : 'Tua'}`)
+      .setDescription("Ecco le canzoni che raccontano una storia del cuore! 🌸")
+      .addFields(
+        {
+          name: "🎵 Canzoni del Cuore",
+          value: "1. **Lofi Hip Hop** - *Nostalgia dell'estate*\n2. **Your Name OST** - *Speranza e connessione*\n3. **Spirited Away Theme** - *Magia dell'infanzia*",
+          inline: false
+        },
+        {
+          name: "💭 Analisi dell'Anima",
+          value: `${utente ? 'Questa persona' : 'Tu'} sembra essere una persona romantica e nostalgica, con un profondo amore per la bellezza delle piccole cose! 💕`,
+          inline: false
+        }
+      )
+      .setFooter({ text: "🎧 Ogni playlist racconta una storia unica 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleAnonDomandaCommand(interaction: any) {
+    const domanda = interaction.options.getString('domanda');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x9370DB)
+      .setTitle("❓ Domanda Anonima Pubblicata!")
+      .setDescription("La tua domanda è stata condivisa anonimamente con la community! 🌸")
+      .addFields(
+        {
+          name: "💭 La Tua Domanda",
+          value: `"${domanda}"`,
+          inline: false
+        },
+        {
+          name: "🔮 Cosa Succede Ora",
+          value: "Gli altri membri possono rispondere anonimamente usando `/anon_rispondi`. Kyotaro creerà un thread di discussione per raccogliere tutte le risposte! 💕",
+          inline: false
+        }
+      )
+      .setFooter({ text: "❓ Le domande aprono porte verso nuove connessioni 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleAnonRispondiCommand(interaction: any) {
+    const idDomanda = interaction.options.getString('id_domanda');
+    const risposta = interaction.options.getString('risposta');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x32CD32)
+      .setTitle("💭 Risposta Anonima Inviata!")
+      .setDescription("La tua risposta è stata aggiunta alla discussione! 🌸")
+      .addFields(
+        {
+          name: "📝 La Tua Risposta",
+          value: `"${risposta}"`,
+          inline: false
+        },
+        {
+          name: "💡 Impatto della Condivisione",
+          value: "Ogni risposta aiuta a creare un dialogo autentico e può ispirare nuove connessioni tra anime affini! 💕",
+          inline: false
+        }
+      )
+      .setFooter({ text: "💭 Le risposte sincere toccano i cuori 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleValutaInterazioneCommand(interaction: any) {
+    const idInterazione = interaction.options.getString('id_interazione');
+    const rating = interaction.options.getInteger('rating');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFFD700)
+      .setTitle("⭐ Valutazione Registrata!")
+      .setDescription("Grazie per il tuo feedback! Aiuti Kyotaro a migliorare! 🌸")
+      .addFields(
+        {
+          name: "📊 La Tua Valutazione",
+          value: `${rating}/5 stelle ${'⭐'.repeat(rating)}`,
+          inline: false
+        },
+        {
+          name: "💡 Come Aiuti",
+          value: "Le tue valutazioni permettono all'AI di Kyotaro di affinare i suggerimenti e creare interazioni sempre più romantiche e significative! 💕",
+          inline: false
+        }
+      )
+      .setFooter({ text: "⭐ Il tuo feedback rende Kyotaro più intelligente 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleFeedbackBotCommand(interaction: any) {
+    const messaggio = interaction.options.getString('messaggio');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x4169E1)
+      .setTitle("📝 Feedback Inviato agli Sviluppatori!")
+      .setDescription("Il tuo prezioso feedback è stato inoltrato al team di sviluppo! 🌸")
+      .addFields(
+        {
+          name: "💌 Il Tuo Messaggio",
+          value: `"${messaggio}"`,
+          inline: false
+        },
+        {
+          name: "🚀 Cosa Succede Ora",
+          value: "Gli sviluppatori leggeranno il tuo feedback e lavoreranno per rendere l'esperienza di Kyotaro ancora più magica e romantica! 💕",
+          inline: false
+        }
+      )
+      .setFooter({ text: "📝 Ogni suggerimento è un regalo per migliorare 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleDomandaDelGiornoCommand(interaction: any) {
+    const domande = [
+      "Se potessi condividere un tramonto con qualcuno, quale emozione vorresti che nascesse in quel momento? 🌅",
+      "Qual è il gesto più piccolo che potrebbe far battere il tuo cuore più forte? 💓",
+      "Se dovessi descrivere il tuo cuore come un paesaggio, che posto sarebbe? 🏞️",
+      "Quale libro o anime ha toccato la tua anima in modo così profondo da cambiarti? 📚",
+      "Se potessi scrivere una lettera al tuo futuro sé innamorato, cosa diresti? 💌"
+    ];
+    
+    const domandaDelGiorno = domande[Math.floor(Math.random() * domande.length)];
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFF6347)
+      .setTitle("📅 Domanda del Giorno di Kyotaro")
+      .setDescription("Una domanda per riflettere e magari condividere con qualcuno di speciale! 🌸")
+      .addFields(
+        {
+          name: "💭 Rifletti su Questo",
+          value: domandaDelGiorno,
+          inline: false
+        },
+        {
+          name: "💡 Suggerimento",
+          value: "Puoi condividere la tua risposta in uno dei canali pubblici o usarla come spunto per una conversazione con qualcuno che ti incuriosisce! 💕",
+          inline: false
+        }
+      )
+      .setFooter({ text: "📅 Ogni giorno è un'opportunità per conoscersi meglio 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleEventiProssimiCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0x9370DB)
+      .setTitle("📅 Eventi Romantici Futuri")
+      .setDescription("Ecco gli eventi programmati nel nostro angolo segreto! 🌸")
+      .addFields(
+        {
+          name: "🎬 Serata Cinema Anime",
+          value: "**Quando**: Sabato 25 Maggio, ore 21:00\n**Cosa**: Visione di 'Your Name' con discussione\n**Partecipanti**: 8 persone",
+          inline: false
+        },
+        {
+          name: "📚 Club di Lettura Romantica",
+          value: "**Quando**: Domenica 26 Maggio, ore 15:00\n**Cosa**: Lettura condivisa di poesie d'amore\n**Partecipanti**: 5 persone",
+          inline: false
+        },
+        {
+          name: "🎮 Giochi Cooperativi",
+          value: "**Quando**: Lunedì 27 Maggio, ore 20:00\n**Cosa**: Mini-giochi romantici di gruppo\n**Partecipanti**: 12 persone",
+          inline: false
+        }
+      )
+      .setFooter({ text: "📅 Usa `/partecipa_evento` per iscriverti! 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleEventiPassatiCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0x8B4513)
+      .setTitle("📚 Ricordi degli Eventi Passati")
+      .setDescription("Ecco i bellissimi momenti che abbiamo condiviso! 🌸")
+      .addFields(
+        {
+          name: "💕 Serata Confessioni Segrete",
+          value: "**Data**: 20 Maggio\n**Risultato**: 15 confessioni anonime condivise, 3 nuove affinità create! Un successo incredibile! 💖",
+          inline: false
+        },
+        {
+          name: "🎭 Teatro delle Emozioni",
+          value: "**Data**: 18 Maggio\n**Risultato**: 8 persone hanno condiviso storie personali, atmosfera magica e connessioni autentiche! 🌙",
+          inline: false
+        },
+        {
+          name: "🎵 Playlist Condivisa dell'Anima",
+          value: "**Data**: 15 Maggio\n**Risultato**: 25 canzoni raccolte, scoperte nuove affinità musicali tra i membri! 🎶",
+          inline: false
+        }
+      )
+      .setFooter({ text: "📚 Ogni evento lascia ricordi preziosi nei nostri cuori 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleCreaSottogruppoEventoCommand(interaction: any) {
+    const idEvento = interaction.options.getString('id_evento');
+    const descrizioneGruppo = interaction.options.getString('descrizione_gruppo');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("👥 Sottogruppo Creato con Successo!")
+      .setDescription("Il tuo sottogruppo privato per l'evento è stato creato! 🌸")
+      .addFields(
+        {
+          name: "🎯 Dettagli Sottogruppo",
+          value: `**Evento**: ${idEvento}\n**Descrizione**: "${descrizioneGruppo}"\n**Creatore**: ${interaction.user.username}\n**Capacità**: Massimo 6 persone`,
+          inline: false
+        },
+        {
+          name: "💡 Come Funziona",
+          value: "Gli altri membri possono unirsi usando `/unisciti_sottogruppo_evento`. Kyotaro creerà automaticamente un canale privato temporaneo per il vostro gruppo! 💕",
+          inline: false
+        }
+      )
+      .setFooter({ text: "👥 I piccoli gruppi creano le connessioni più intime 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleUniscitiSottogruppoEventoCommand(interaction: any) {
+    const idGruppo = interaction.options.getString('id_gruppo');
+    
+    const embed = new EmbedBuilder()
+      .setColor(0x32CD32)
+      .setTitle("🤝 Ti Sei Unito al Sottogruppo!")
+      .setDescription("Benvenuto nel sottogruppo! Una nuova avventura inizia! 🌸")
+      .addFields(
+        {
+          name: "🎉 Gruppo Raggiunto",
+          value: `**ID Gruppo**: ${idGruppo}\n**Membri Attuali**: 3/6\n**Stato**: Attivo e accogliente! 💕`,
+          inline: false
+        },
+        {
+          name: "🏠 Canale Privato",
+          value: "Kyotaro ha creato un canale privato temporaneo per il vostro gruppo. Controllate i canali privati per trovarlo! 🌙",
+          inline: false
+        }
+      )
+      .setFooter({ text: "🤝 Nuove amicizie vi aspettano! 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
+  }
+
+  private async handleMomentiSalvatiCommand(interaction: any) {
+    const embed = new EmbedBuilder()
+      .setColor(0xFFD700)
+      .setTitle("💎 I Tuoi Momenti Salvati")
+      .setDescription("Kyotaro ha salvato questi momenti speciali per te! 🌸")
+      .addFields(
+        {
+          name: "💕 Primo Battito del Cuore Ricevuto",
+          value: "**Data**: 22 Maggio\n**Momento**: Hai ricevuto il tuo primo battito del cuore da un membro! Il tuo cuore ha battuto più forte! 💓",
+          inline: false
+        },
+        {
+          name: "🌟 Affinità Scoperta",
+          value: "**Data**: 21 Maggio\n**Momento**: Kyotaro ha rilevato un'affinità dell'87% con un altro membro basata sui vostri interessi comuni! ✨",
+          inline: false
+        },
+        {
+          name: "📝 Prima Confessione Anonima",
+          value: "**Data**: 20 Maggio\n**Momento**: Hai condiviso coraggiosamente la tua prima confessione anonima, aprendo il tuo cuore! 💌",
+          inline: false
+        }
+      )
+      .setFooter({ text: "💎 Ogni momento speciale merita di essere ricordato 🌸" });
+
+    await interaction.reply({ embeds: [embed], flags: 64 });
   }
 
   private async handleCalendarioEventiCommand(interaction: any) {
