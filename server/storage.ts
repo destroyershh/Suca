@@ -609,7 +609,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async closePrivateChannel(channelId: number): Promise<void> {
+  async closeDashboardChannel(channelId: number): Promise<void> {
     try {
       // Disattiva il canale nel database
       await db

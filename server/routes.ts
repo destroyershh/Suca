@@ -250,7 +250,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/channels/private/:id", async (req, res) => {
     try {
       const channelId = parseInt(req.params.id);
-      await storage.closePrivateChannel(channelId);
+      await storage.closeDashboardChannel(channelId);
       res.json({ success: true, message: "Canale chiuso con successo" });
     } catch (error) {
       console.error("Error closing channel:", error);
