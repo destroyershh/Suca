@@ -123,6 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         expiresAt: type === "permanent" ? null : new Date(Date.now() + 3 * 60 * 60 * 1000) // 3 ore
       };
       
+      console.log("🔧 Debug - Dati canale creati:", JSON.stringify(channelData, null, 2));
       const channel = await storage.createPrivateChannel(channelData);
       
       // Tenta di creare anche il canale Discord reale
