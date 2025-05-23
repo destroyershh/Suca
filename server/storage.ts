@@ -597,8 +597,7 @@ export class DatabaseStorage implements IStorage {
       await db
         .update(privateChannels)
         .set({ 
-          description: "Canale configurato tramite dashboard",
-          // Estende la durata del canale di 2 ore
+          // Estende la durata del canale di 5 ore
           expiresAt: new Date(Date.now() + 5 * 60 * 60 * 1000)
         })
         .where(eq(privateChannels.id, channelId));
@@ -616,8 +615,7 @@ export class DatabaseStorage implements IStorage {
       await db
         .update(privateChannels)
         .set({ 
-          isActive: false,
-          description: "Canale chiuso tramite dashboard"
+          isActive: false
         })
         .where(eq(privateChannels.id, channelId));
       
@@ -644,6 +642,14 @@ export class DatabaseStorage implements IStorage {
       }
       
       console.log(`🚪 Canale ${channelId} chiuso tramite dashboard`);
+      
+      // Verifica che il canale sia stato effettivamente disattivato
+      const [closedChannel] = await db
+        .select()
+        .from(privateChannels)
+        .where(eq(privateChannels.id, channelId));
+      
+      console.log(`✅ Verifica chiusura: canale ${channelId} isActive: ${closedChannel?.isActive}`);
     } catch (error) {
       console.error("Errore nella chiusura del canale:", error);
       throw error;
