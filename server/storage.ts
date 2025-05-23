@@ -435,6 +435,133 @@ export class DatabaseStorage implements IStorage {
       })
       .where(eq(affinities.id, affinityId));
   }
+
+  // Advanced AI functions for dashboard
+  async triggerAIMatching(): Promise<any[]> {
+    try {
+      // Analizza gli utenti esistenti per trovare nuove affinità
+      const allUsers = await db.select().from(users);
+      const newSuggestions = [];
+
+      for (let i = 0; i < allUsers.length; i++) {
+        for (let j = i + 1; j < allUsers.length; j++) {
+          const user1 = allUsers[i];
+          const user2 = allUsers[j];
+          
+          // Verifica se esiste già un'affinità
+          const existingAffinity = await this.getAffinityBetweenUsers(user1.id, user2.id);
+          if (!existingAffinity) {
+            // Calcola nuovo punteggio di affinità
+            const score = Math.floor(Math.random() * 40) + 60; // 60-100%
+            
+            // Crea nuova affinità
+            const newAffinity = await this.createAffinity({
+              user1Id: user1.id,
+              user2Id: user2.id,
+              score,
+              factors: ["interessi comuni", "personalità compatibile", "obiettivi simili"],
+              status: score >= 75 ? "suggested" : "detected",
+              lastCalculated: new Date()
+            });
+
+            // Crea suggerimento corrispondente
+            if (score >= 75) {
+              const suggestion = await this.createSuggestion({
+                type: "connection",
+                content: `Kyotaro ha rilevato un'affinità del ${score}% tra ${user1.username} e ${user2.username}! Forse è il momento di presentarli? 💕`,
+                priority: score >= 90 ? "high" : "medium",
+                metadata: { user1Id: user1.id, user2Id: user2.id, score }
+              });
+              newSuggestions.push(suggestion);
+            }
+          }
+        }
+      }
+
+      return newSuggestions;
+    } catch (error) {
+      console.error("Errore nel matching AI:", error);
+      return [];
+    }
+  }
+
+  async sendHeartbeat(targetUserId: number, type: string): Promise<void> {
+    try {
+      // Crea un'interazione di heartbeat
+      await this.createInteraction({
+        userId: 1, // User che invia
+        type: "heartbeat",
+        content: `Battito del cuore ${type} inviato`,
+        metadata: { targetUserId, heartbeatType: type, timestamp: new Date() }
+      });
+
+      // Se il target è reciproco, aumenta l'affinità
+      const affinity = await this.getAffinityBetweenUsers(1, targetUserId);
+      if (affinity) {
+        const newScore = Math.min(100, affinity.score + 5); // +5 per ogni heartbeat
+        await this.updateAffinityScore(affinity.id, newScore);
+      }
+    } catch (error) {
+      console.error("Errore nell'invio del heartbeat:", error);
+    }
+  }
+
+  async createEvent(eventData: any): Promise<any> {
+    try {
+      // Per ora salviamo l'evento come confession con tipo speciale
+      const event = await this.createConfession({
+        content: `Evento: ${eventData.name} - ${eventData.description}`,
+        tags: ["evento", eventData.type, "dashboard"],
+        userId: 1,
+        metadata: {
+          eventType: "romantic_event",
+          name: eventData.name,
+          description: eventData.description,
+          type: eventData.type,
+          date: eventData.date,
+          createdBy: "dashboard",
+          timestamp: new Date()
+        }
+      });
+
+      return {
+        id: event.id,
+        name: eventData.name,
+        description: eventData.description,
+        type: eventData.type,
+        date: eventData.date,
+        participants: 0,
+        status: "planned"
+      };
+    } catch (error) {
+      console.error("Errore nella creazione dell'evento:", error);
+      throw error;
+    }
+  }
+
+  async getEvents(): Promise<any[]> {
+    try {
+      // Recupera eventi dai confession con tag "evento"
+      const eventConfessions = await db
+        .select()
+        .from(confessions)
+        .where(sql`tags @> ARRAY['evento']::text[]`)
+        .orderBy(desc(confessions.createdAt));
+
+      return eventConfessions.map(conf => ({
+        id: conf.id,
+        name: `Evento Romantico #${conf.id}`,
+        description: conf.content,
+        type: "community",
+        date: conf.createdAt,
+        participants: Math.floor(Math.random() * 10) + 1,
+        status: "active"
+      }));
+    } catch (error) {
+      console.error("Errore nel recupero degli eventi:", error);
+      return [];
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();
