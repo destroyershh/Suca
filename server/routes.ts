@@ -99,6 +99,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create private channel
   app.post("/api/channels/private", async (req, res) => {
     try {
+      console.log("🔧 Debug - Richiesta ricevuta:", JSON.stringify(req.body, null, 2));
       const { user1Id, user2Id, type } = req.body;
       
       // Genera un nome romantico per la stanza
