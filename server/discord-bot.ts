@@ -7890,34 +7890,29 @@ export class KyotaroBot {
 
     const actionOptions = [
       {
-        label: "📝 Configura Questo",
+        label: "Configura Questo",
         description: "Personalizza le impostazioni",
-        value: `config_${customId}`,
-        emoji: "⚙️"
+        value: `config_${customId}`
       },
       {
-        label: "🎮 Avvia Azione",
+        label: "Avvia Azione",
         description: "Esegui l'azione principale",
-        value: `action_${customId}`,
-        emoji: "▶️"
+        value: `action_${customId}`
       },
       {
-        label: "📊 Visualizza Info",
+        label: "Visualizza Info",
         description: "Mostra dettagli e statistiche",
-        value: `info_${customId}`,
-        emoji: "📈"
+        value: `info_${customId}`
       },
       {
-        label: "🛠️ Personalizza",
+        label: "Personalizza",
         description: "Modifica comportamento",
-        value: `custom_${customId}`,
-        emoji: "🎨"
+        value: `custom_${customId}`
       },
       {
-        label: "❌ Annulla",
+        label: "Annulla",
         description: "Non fare nulla",
-        value: "cancel_action",
-        emoji: "🚫"
+        value: "cancel_action"
       }
     ];
 
@@ -8143,28 +8138,24 @@ export class KyotaroBot {
 
     const customOptions = [
       {
-        label: "💬 Messaggi Personalizzati",
+        label: "Messaggi Personalizzati",
         description: "Cambia i testi che usa Kyotaro",
-        value: `msg_${feature}`,
-        emoji: "📝"
+        value: `msg_${feature}`
       },
       {
-        label: "⏰ Timing e Frequenza",
+        label: "Timing e Frequenza",
         description: "Quando e quanto spesso agire",
-        value: `timing_${feature}`,
-        emoji: "🕐"
+        value: `timing_${feature}`
       },
       {
-        label: "🎯 Condizioni Trigger",
+        label: "Condizioni Trigger",
         description: "Quando attivare questa funzione",
-        value: `trigger_${feature}`,
-        emoji: "⚡"
+        value: `trigger_${feature}`
       },
       {
-        label: "🎨 Aspetto Visivo",
+        label: "Aspetto Visivo",
         description: "Colori, emoji e stile",
-        value: `visual_${feature}`,
-        emoji: "🌈"
+        value: `visual_${feature}`
       }
     ];
 
