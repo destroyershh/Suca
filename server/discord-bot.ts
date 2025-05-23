@@ -45,9 +45,17 @@ export class KyotaroBot {
     this.client.on("messageCreate", async (message) => {
       if (message.author.bot) return;
       
-      // Se è un DM e l'utente ha un questionario attivo
-      if (message.guild === null) { // DM channel (più affidabile)
-        console.log(`📩 Messaggio DM ricevuto da ${message.author.username}: "${message.content}"`);
+      // Debug dettagliato per ogni messaggio
+      console.log(`🔍 Messaggio ricevuto:
+        - Utente: ${message.author.username}
+        - Contenuto: "${message.content}"
+        - Canale tipo: ${message.channel.type}
+        - Guild: ${message.guild ? message.guild.name : 'null (DM)'}
+        - Questionario attivo: ${this.userQuestionnaireState.has(message.author.id)}`);
+      
+      // Se è un DM (qualsiasi tipo di messaggio privato)
+      if (!message.guild) {
+        console.log(`📩 CONFERMATO: Messaggio DM da ${message.author.username}`);
         await this.handleQuestionnaireResponse(message);
         return;
       }
