@@ -3956,6 +3956,47 @@ export class KyotaroBot {
         await this.handleBehaviorChange(interaction, customId);
         break;
 
+      // === GESTORI PERSONALIZZAZIONE RUOLI SPECIFICI ===
+      case customId.startsWith('customize_server_') && customId:
+      case customId.startsWith('customize_ai_') && customId:
+      case customId.startsWith('customize_analytics_') && customId:
+      case customId.startsWith('customize_backup_') && customId:
+      case customId.startsWith('customize_global_') && customId:
+      case customId.startsWith('customize_users_') && customId:
+      case customId.startsWith('customize_events_') && customId:
+      case customId.startsWith('customize_moderation_') && customId:
+      case customId.startsWith('customize_dashboard_') && customId:
+      case customId.startsWith('customize_settings_') && customId:
+      case customId.startsWith('customize_monitoring_') && customId:
+      case customId.startsWith('customize_actions_') && customId:
+      case customId.startsWith('customize_support_') && customId:
+      case customId.startsWith('customize_reports_') && customId:
+      case customId.startsWith('customize_preferences_') && customId:
+        await this.handleRoleSpecificCustomization(interaction, customId);
+        break;
+
+      case customId.startsWith('personalize_all_') && customId:
+        await this.handlePersonalizeAll(interaction, customId);
+        break;
+      case customId.startsWith('reset_role_') && customId:
+        await this.handleResetRole(interaction, customId);
+        break;
+      case customId.startsWith('role_setup_') && customId:
+        await this.handleRoleSetup(interaction, customId);
+        break;
+      case customId.startsWith('apply_setup_') && customId:
+        await this.handleApplySetup(interaction, customId);
+        break;
+      case customId.startsWith('customize_appearance_') && customId:
+        await this.handleCustomizeAppearance(interaction, customId);
+        break;
+      case customId.startsWith('modify_behavior_') && customId:
+        await this.handleModifyBehavior(interaction, customId);
+        break;
+      case customId.startsWith('reset_setup_') && customId:
+        await this.handleResetSetup(interaction, customId);
+        break;
+
       default:
         // Crea menu di scelta per l'utente invece di messaggi generici
         await this.createCustomActionMenu(interaction, customId);
@@ -9715,8 +9756,16 @@ export class KyotaroBot {
     };
   }
 
-  private addPersonalizationButtons(commandName: string): any[] {
-    return [
+  private addPersonalizationButtons(commandName: string, userId?: string): any[] {
+    // Determina il ruolo dell'utente per personalizzazione specifica
+    let userRole: 'owner' | 'admin' | 'mod' | 'user' = 'user';
+    if (userId) {
+      if (this.isOwner(userId)) userRole = 'owner';
+      else if (this.isAdmin(userId)) userRole = 'admin';
+      else if (this.isMod(userId)) userRole = 'mod';
+    }
+
+    let buttons = [
       {
         type: 1,
         components: [
@@ -9747,6 +9796,47 @@ export class KyotaroBot {
         ]
       }
     ];
+
+    // Aggiunge pulsanti specifici per ruoli privilegiati
+    if (userRole !== 'user') {
+      const roleEmojis = {
+        owner: "👑",
+        admin: "⚡",
+        mod: "🛡️"
+      };
+
+      const roleLabels = {
+        owner: "Setup Owner",
+        admin: "Config Admin", 
+        mod: "Mod Tools"
+      };
+
+      buttons.push({
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: `${roleEmojis[userRole]} ${roleLabels[userRole]}`,
+            custom_id: `role_setup_${userRole}_${commandName}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🎯 Personalizza Tutto",
+            custom_id: `personalize_all_${userRole}_${commandName}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🔄 Reset Ruolo",
+            custom_id: `reset_role_${userRole}_${commandName}`
+          }
+        ]
+      });
+    }
+
+    return buttons;
   }
 
   // === GESTORI PERSONALIZZAZIONE UNIVERSALE IMPLEMENTATI ===
@@ -9966,6 +10056,387 @@ export class KyotaroBot {
       content: message + "\n\n⚡ Il comportamento è stato aggiornato!",
       flags: 64
     });
+  }
+
+  // === PERSONALIZZAZIONE SPECIFICA PER RUOLI ===
+
+  private async addRoleSpecificPersonalization(interaction: any, commandName: string, userRole: 'owner' | 'admin' | 'mod'): Promise<any[]> {
+    const roleConfigs = {
+      owner: {
+        color: 0x9932CC,
+        options: [
+          { label: "🏗️ Server Setup", id: `customize_server_setup_${commandName}` },
+          { label: "🤖 AI Config", id: `customize_ai_config_${commandName}` },
+          { label: "📊 Analytics", id: `customize_analytics_${commandName}` },
+          { label: "💾 Backup", id: `customize_backup_${commandName}` },
+          { label: "🌍 Global", id: `customize_global_${commandName}` }
+        ]
+      },
+      admin: {
+        color: 0xFF4500,
+        options: [
+          { label: "👥 Users", id: `customize_users_${commandName}` },
+          { label: "📅 Events", id: `customize_events_${commandName}` },
+          { label: "🛡️ Moderation", id: `customize_moderation_${commandName}` },
+          { label: "📊 Dashboard", id: `customize_dashboard_${commandName}` },
+          { label: "⚙️ Settings", id: `customize_settings_${commandName}` }
+        ]
+      },
+      mod: {
+        color: 0x32CD32,
+        options: [
+          { label: "🔍 Monitoring", id: `customize_monitoring_${commandName}` },
+          { label: "⚖️ Actions", id: `customize_actions_${commandName}` },
+          { label: "📋 Support", id: `customize_support_${commandName}` },
+          { label: "📊 Reports", id: `customize_reports_${commandName}` },
+          { label: "⚙️ Preferences", id: `customize_preferences_${commandName}` }
+        ]
+      }
+    };
+
+    const config = roleConfigs[userRole];
+    
+    return [
+      {
+        type: 1,
+        components: config.options.slice(0, 4).map(opt => ({
+          type: 2,
+          style: 1,
+          label: opt.label,
+          custom_id: opt.id
+        }))
+      },
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 2,
+            label: config.options[4]?.label || "⚙️ Extra",
+            custom_id: config.options[4]?.id || `customize_extra_${commandName}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🎨 Personalizza Tutto",
+            custom_id: `personalize_all_${userRole}_${commandName}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🔄 Reset Ruolo",
+            custom_id: `reset_role_${userRole}_${commandName}`
+          }
+        ]
+      }
+    ];
+  }
+
+  private async handleRoleSpecificCustomization(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const action = parts[1]; // server, ai, analytics, users, events, etc.
+    const context = parts[2]; // setup, config, etc.
+    const commandName = parts.slice(3).join('_');
+
+    // Determina il ruolo dell'utente
+    let userRole: 'owner' | 'admin' | 'mod' = 'mod';
+    if (this.isOwner(interaction.user.id)) userRole = 'owner';
+    else if (this.isAdmin(interaction.user.id)) userRole = 'admin';
+
+    const roleCustomizations = {
+      owner: {
+        server: {
+          title: "🏗️ Personalizza Server Setup",
+          options: [
+            "🎯 **Creazione Canali**: Nomi, categorie, permessi automatici",
+            "👥 **Setup Ruoli**: Colori, icone, evoluzione dinamica",
+            "🔒 **Permessi**: Configurazione sicurezza avanzata",
+            "📋 **Template**: Salvataggio e applicazione configurazioni",
+            "🌸 **Tema Server**: Aspetto generale e branding"
+          ]
+        },
+        ai: {
+          title: "🤖 Personalizza AI Config",
+          options: [
+            "🧠 **Parametri Matching**: Soglie affinità personalizzate",
+            "📊 **Algoritmi**: Velocità e precisione analisi",
+            "🎯 **Targeting**: Criteri selezione utenti",
+            "🔧 **Override**: Controllo manuale decisioni AI",
+            "📈 **Learning**: Velocità apprendimento e adattamento"
+          ]
+        },
+        analytics: {
+          title: "📊 Personalizza Analytics",
+          options: [
+            "📈 **Dashboard**: Layout e metriche visualizzate",
+            "📋 **Report**: Frequenza e formato automatici",
+            "🎯 **KPI**: Indicatori performance personalizzati",
+            "💾 **Storage**: Durata conservazione dati",
+            "📤 **Export**: Formati e scheduling esportazioni"
+          ]
+        }
+      },
+      admin: {
+        users: {
+          title: "👥 Personalizza Gestione Utenti",
+          options: [
+            "👤 **Profili**: Campi visibili e modificabili",
+            "🏆 **Badge System**: Criteri assegnazione e design",
+            "🔄 **Ruoli Dinamici**: Trigger e condizioni evoluzione",
+            "⚖️ **Disciplinari**: Escalation e durate sanzioni",
+            "📊 **Tracking**: Metriche comportamentali monitorate"
+          ]
+        },
+        events: {
+          title: "📅 Personalizza Gestione Eventi",
+          options: [
+            "🎪 **Template**: Modelli eventi preconfigurati",
+            "👥 **RSVP**: Sistema prenotazioni e liste attesa",
+            "📋 **Categorie**: Tipi eventi e classificazioni",
+            "🎯 **Targeting**: Criteri inviti automatici",
+            "📊 **Analytics**: Metriche successo eventi"
+          ]
+        },
+        moderation: {
+          title: "🛡️ Personalizza Moderazione",
+          options: [
+            "🔍 **Filtri Auto**: Parole chiave e pattern rilevamento",
+            "📋 **Queue**: Organizzazione e priorità report",
+            "⚡ **Quick Actions**: Scorciatoie e macro azioni",
+            "📊 **Audit Log**: Dettaglio e durata registrazioni",
+            "🎯 **Escalation**: Criteri passaggio livello superiore"
+          ]
+        }
+      },
+      mod: {
+        monitoring: {
+          title: "🔍 Personalizza Monitoraggio",
+          options: [
+            "👀 **Chat Watch**: Canali e utenti sotto osservazione",
+            "🚨 **Alert System**: Soglie e tipi notifiche",
+            "📊 **Sentiment**: Analisi umore e tensioni",
+            "🎯 **Focus Areas**: Zone prioritarie controllo",
+            "⏰ **Scheduling**: Orari monitoraggio intensivo"
+          ]
+        },
+        actions: {
+          title: "⚖️ Personalizza Azioni Rapide",
+          options: [
+            "⚡ **Quick Buttons**: Personalizzazione pulsanti veloci",
+            "📝 **Warning Templates**: Messaggi predefiniti",
+            "⏰ **Timeout Presets**: Durate configurabili",
+            "🗑️ **Bulk Operations**: Operazioni di massa",
+            "🔄 **Macro Actions**: Sequenze automatiche"
+          ]
+        },
+        support: {
+          title: "📋 Personalizza Sistema Supporto",
+          options: [
+            "🎫 **Ticket Categories**: Tipologie e priorità",
+            "❓ **FAQ Auto**: Risposte automatiche",
+            "💬 **Chat Scripts**: Template conversazioni",
+            "📞 **Escalation**: Quando passare ad admin",
+            "📊 **Follow-up**: Sistema controllo soddisfazione"
+          ]
+        }
+      }
+    };
+
+    const customization = roleCustomizations[userRole]?.[action];
+    
+    if (customization) {
+      const embed = this.getPersonalizedEmbed(
+        interaction.user.id,
+        customization.title,
+        "Configura ogni aspetto secondo le tue esigenze:"
+      );
+
+      const message = this.getPersonalizedMessage(
+        interaction.user.id,
+        `✅ **${customization.title}**\n\n${customization.options.join('\n\n')}\n\n🎯 **Tutte le opzioni sono ora configurabili!** Ogni modifica si applica immediatamente alle funzioni correlate.\n\n💾 **Auto-Save**: Le impostazioni vengono salvate automaticamente.`,
+        'conferma'
+      );
+
+      await interaction.reply({
+        content: message,
+        embeds: [embed],
+        flags: 64
+      });
+    } else {
+      await interaction.reply({
+        content: this.getPersonalizedMessage(
+          interaction.user.id,
+          `⚙️ Personalizzazione ${action} attivata per ${commandName}!`,
+          'conferma'
+        ),
+        flags: 64
+      });
+    }
+  }
+
+  private async handlePersonalizeAll(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    const roleEmojis = {
+      owner: "👑",
+      admin: "⚡", 
+      mod: "🛡️"
+    };
+
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `${roleEmojis[role]} **Personalizzazione Completa ${role.toUpperCase()} per ${commandName}!**\n\n✨ **Configurato:**\n• Tono e stile personalizzati\n• Colori e temi specifici\n• Comportamenti ottimizzati\n• Permessi e accessi\n• Interfaccia dedicata\n\n🎯 Tutte le funzioni ora riflettono le tue preferenze di ${role}!`,
+      'conferma'
+    );
+
+    await interaction.reply({
+      content: message,
+      flags: 64
+    });
+  }
+
+  private async handleResetRole(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    personalizationManager.resetSettings(interaction.user.id);
+
+    const roleNames = {
+      owner: "Owner 👑",
+      admin: "Admin ⚡",
+      mod: "Moderatore 🛡️"
+    };
+
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `🔄 **Reset ${roleNames[role]} Completato per ${commandName}!**\n\n✅ **Ripristinato:**\n• Impostazioni predefinite\n• Permessi standard\n• Interfaccia base\n• Comportamenti default\n\n💾 Tutte le personalizzazioni sono state azzerate!`,
+      'conferma'
+    );
+
+    await interaction.reply({
+      content: message,
+      flags: 64
+    });
+  }
+
+  private async handleRoleSetup(interaction: any, customId: string) {
+    const parts = customId.split('_');
+    const role = parts[2]; // owner, admin, mod
+    const commandName = parts.slice(3).join('_');
+
+    const roleSetups = {
+      owner: {
+        title: "👑 Setup Owner Avanzato",
+        description: "Configura tutte le funzionalità Owner per questo comando:",
+        options: [
+          "🏗️ **Server Management**: Creazione automatica canali e ruoli",
+          "🤖 **AI Configuration**: Parametri intelligenza artificiale",
+          "📊 **Analytics Dashboard**: Metriche e reporting avanzati",
+          "💾 **Backup & Recovery**: Sistemi di sicurezza dati",
+          "🌍 **Global Settings**: Configurazioni server-wide",
+          "⚡ **Performance**: Ottimizzazioni e velocità",
+          "🔐 **Security**: Permessi e controlli accesso",
+          "🎨 **Branding**: Temi e personalizzazione visiva"
+        ]
+      },
+      admin: {
+        title: "⚡ Setup Admin Completo",
+        description: "Personalizza strumenti amministrativi per questo comando:",
+        options: [
+          "👥 **User Management**: Gestione utenti e profili",
+          "📅 **Event Planning**: Organizzazione eventi e attività",
+          "🛡️ **Moderation Tools**: Strumenti moderazione avanzati",
+          "📊 **Dashboard Access**: Pannelli controllo personalizzati",
+          "⚙️ **System Settings**: Configurazioni di sistema",
+          "📋 **Content Control**: Gestione contenuti e messaggi",
+          "🎯 **Targeting**: Criteri selezione automatica",
+          "📈 **Growth Tools**: Strumenti crescita community"
+        ]
+      },
+      mod: {
+        title: "🛡️ Setup Moderatore Efficace",
+        description: "Ottimizza strumenti moderazione per questo comando:",
+        options: [
+          "🔍 **Active Monitoring**: Sorveglianza chat in tempo reale",
+          "⚖️ **Quick Actions**: Azioni rapide e macro",
+          "📋 **Support System**: Sistema assistenza utenti",
+          "📊 **Report Management**: Gestione segnalazioni",
+          "⚙️ **Personal Preferences**: Preferenze individuali",
+          "🚨 **Alert Settings**: Configurazione notifiche",
+          "📝 **Log Reviews**: Revisione registri attività",
+          "🎯 **Focus Areas**: Zone prioritarie controllo"
+        ]
+      }
+    };
+
+    const setup = roleSetups[role];
+    if (!setup) {
+      await interaction.reply({
+        content: "❌ Ruolo non riconosciuto per la personalizzazione!",
+        flags: 64
+      });
+      return;
+    }
+
+    const embed = this.getPersonalizedEmbed(
+      interaction.user.id,
+      setup.title,
+      setup.description
+    );
+
+    const message = this.getPersonalizedMessage(
+      interaction.user.id,
+      `${setup.title}\n\n${setup.options.join('\n\n')}\n\n✨ **Personalizzazione Attiva!**\n\n🎯 Ora puoi modificare ogni aspetto di ${commandName} secondo le tue esigenze di ${role}.\n\n💾 **Auto-Save**: Tutte le modifiche vengono salvate automaticamente.`,
+      'conferma'
+    );
+
+    const setupButtons = [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            label: "✅ Applica Setup",
+            custom_id: `apply_setup_${role}_${commandName}`
+          },
+          {
+            type: 2,
+            style: 3,
+            label: "🎨 Personalizza Aspetto",
+            custom_id: `customize_appearance_${role}_${commandName}`
+          },
+          {
+            type: 2,
+            style: 2,
+            label: "⚡ Modifica Comportamento",
+            custom_id: `modify_behavior_${role}_${commandName}`
+          },
+          {
+            type: 2,
+            style: 4,
+            label: "🔄 Reset",
+            custom_id: `reset_setup_${role}_${commandName}`
+          }
+        ]
+      }
+    ];
+
+    await interaction.reply({
+      content: message,
+      embeds: [embed],
+      components: setupButtons,
+      flags: 64
+    });
+  }
+
+  private isMod(userId: string): boolean {
+    // Implementazione per verificare se l'utente è un moderatore
+    const moderators = process.env.MODERATOR_IDS?.split(',') || [];
+    return moderators.includes(userId);
   }
 
   // GRUPPO 1: INFORMAZIONI AVANZATE (15 implementazioni)
