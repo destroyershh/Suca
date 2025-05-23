@@ -63,6 +63,7 @@ export interface IStorage {
   sendHeartbeat(targetUserId: number, type: string): Promise<void>;
   createEvent(eventData: any): Promise<any>;
   getEvents(): Promise<any[]>;
+  createDiscordPrivateChannel(channelId: number, name: string, userIds: number[]): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -560,6 +561,31 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Errore nel recupero degli eventi:", error);
       return [];
+    }
+  }
+
+  async createDiscordPrivateChannel(channelId: number, name: string, userIds: number[]): Promise<any> {
+    try {
+      // Importa il bot Discord
+      const { kyotaroBot } = await import('./discord-bot.js');
+      
+      // Crea il canale Discord usando il metodo del bot
+      const discordChannel = await kyotaroBot.createPrivateChannel(userIds[0], userIds[1], "temporary");
+      
+      return {
+        id: discordChannel?.id || `fake-${channelId}`,
+        name: name,
+        created: true
+      };
+    } catch (error) {
+      console.error("Errore nella creazione del canale Discord:", error);
+      // Restituisce un canale virtuale se Discord non è disponibile
+      return {
+        id: `virtual-${channelId}`,
+        name: name,
+        created: false,
+        error: "Bot Discord non disponibile"
+      };
     }
   }
 }

@@ -99,8 +99,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create private channel
   app.post("/api/channels/private", async (req, res) => {
     try {
-      const channelData = req.body;
+      const { user1Id, user2Id, type } = req.body;
+      
+      // Genera un nome romantico per la stanza
+      const roomNames = [
+        "🌸 Giardino Segreto",
+        "💕 Angolo Romantico", 
+        "✨ Rifugio Intimo",
+        "🌙 Sussurri Notturni",
+        "💖 Cuori Connessi",
+        "🌺 Petali di Rosa"
+      ];
+      
+      const channelName = roomNames[Math.floor(Math.random() * roomNames.length)];
+      
+      // Crea il canale con dati completi
+      const channelData = {
+        name: channelName,
+        description: `Spazio privato creato da Kyotaro per connessioni autentiche 💕`,
+        type: type || "temporary",
+        isActive: true,
+        createdBy: user1Id || 1,
+        expiresAt: type === "permanent" ? null : new Date(Date.now() + 3 * 60 * 60 * 1000) // 3 ore
+      };
+      
       const channel = await storage.createPrivateChannel(channelData);
+      
+      // Tenta di creare anche il canale Discord reale
+      try {
+        const discordChannel = await storage.createDiscordPrivateChannel(channel.id, channelName, [user1Id, user2Id]);
+        channel.discordChannelId = discordChannel?.id;
+      } catch (discordError: any) {
+        console.log("Canale Discord non creato (normale se bot non è online):", discordError?.message || discordError);
+      }
+      
       res.json(channel);
     } catch (error) {
       console.error("Error creating private channel:", error);
