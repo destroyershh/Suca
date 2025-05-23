@@ -616,6 +616,11 @@ export class KyotaroBot {
         name: 'archivia_spazio',
         description: '📦 Richiedi l\'archiviazione del tuo canale temporaneo',
       },
+      // Menu Principale Unificato per Tutti i Comandi
+      {
+        name: 'kyotaro',
+        description: '🌸 Menu principale unificato con TUTTI i comandi di Kyotaro AI organizzati per categoria'
+      },
       // Comandi di Utilità e Supporto
       {
         name: 'aiuto',
