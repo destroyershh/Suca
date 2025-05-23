@@ -45,7 +45,13 @@ export class KyotaroBot {
     this.client.on("messageCreate", async (message) => {
       if (message.author.bot) return;
       
-      // Analisi comportamentale avanzata
+      // Se è un DM e l'utente ha un questionario attivo
+      if (message.channel.type === 1) { // DM channel
+        await this.handleQuestionnaireResponse(message);
+        return;
+      }
+      
+      // Analisi comportamentale avanzata nel server
       await this.trackAdvancedInteraction(message.author.id, "message", {
         channelId: message.channel.id,
         content: message.content,
@@ -1053,46 +1059,205 @@ export class KyotaroBot {
   // === IMPLEMENTAZIONI DEI NUOVI COMANDI ===
 
   private async handleInizioPercorsoCommand(interaction: any) {
-    const embed = new EmbedBuilder()
-      .setColor(0xFF7B7B)
-      .setTitle("🌱 Benvenuto nel tuo Viaggio del Cuore!")
-      .setDescription("Ciao! Sono Kyotaro, il tuo compagno discreto in questo angolo segreto.\n\nCome Ichikawa in *The Dangers in My Heart*, so quanto può essere difficile aprirsi agli altri. Sono qui per aiutarti a costruire connessioni autentiche, un piccolo passo alla volta.")
-      .addFields(
-        { 
-          name: "🤔 Dimmi un po' di te...", 
-          value: "Per iniziare il nostro viaggio insieme, rispondi a queste domande nei messaggi privati:", 
-          inline: false 
-        },
-        { 
-          name: "📚 Qual è il tuo genere letterario preferito?", 
-          value: "Manga, romanzi, poesia...?", 
-          inline: true 
-        },
-        { 
-          name: "😊 Cosa ti fa sorridere di più?", 
-          value: "Un hobby, un ricordo, una persona...?", 
-          inline: true 
-        },
-        { 
-          name: "😅 Qual è la cosa che ti imbarazza di più?", 
-          value: "Non giudico, anzi... l'imbarazzo ci rende umani!", 
-          inline: false 
-        }
-      )
-      .setFooter({ text: "Rispondi in DM per iniziare la tua evoluzione! 💕" });
-
     try {
-      await interaction.user.send({ embeds: [embed] });
+      // Avvia il questionario interattivo
+      await this.startInteractiveQuestionnaire(interaction.user);
       await interaction.reply({ 
-        content: "🌸 Ti ho inviato il questionario del cuore nei messaggi privati! È l'inizio del tuo percorso nel nostro angolo segreto. ✨", 
+        content: "🌸 Ti ho inviato il questionario del cuore nei messaggi privati! Rispondi con calma, hai tutto il tempo che vuoi. È l'inizio del tuo percorso nel nostro angolo segreto. ✨", 
         flags: 64 
       });
     } catch (error) {
       await interaction.reply({ 
-        content: "Non riesco a inviarti un messaggio privato! Assicurati che i DM siano abilitati per iniziare il tuo viaggio. 🌱", 
+        content: "Non riesco a inviarti un messaggio privato! Assicurati che i DM siano abilitati per iniziare il tuo viaggio romantico. 🌱", 
         flags: 64 
       });
     }
+  }
+
+  private userQuestionnaireState = new Map<string, { step: number, answers: string[] }>();
+
+  private async startInteractiveQuestionnaire(user: any) {
+    // Inizializza lo stato del questionario per questo utente
+    this.userQuestionnaireState.set(user.id, { step: 0, answers: [] });
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🌱 Benvenuto nel tuo Viaggio del Cuore!")
+      .setDescription("Ciao! Sono Kyotaro, il tuo compagno discreto in questo angolo segreto.\n\nCome Ichikawa in *The Dangers in My Heart*, so quanto può essere difficile aprirsi agli altri. Sono qui per aiutarti a costruire connessioni autentiche, un piccolo passo alla volta.")
+      .addFields({
+        name: "💕 Come funziona?",
+        value: "Ti farò alcune domande per conoscerti meglio. Rispondi con naturalezza, non c'è fretta! Ogni tua risposta mi aiuterà a creare connessioni più autentiche nel server.",
+        inline: false
+      })
+      .setFooter({ text: "Iniziamo? Risposta dopo risposta scopriremo il tuo cuore! 🌸" });
+
+    await user.send({ embeds: [embed] });
+    
+    // Invia la prima domanda dopo un breve delay
+    setTimeout(() => {
+      this.askNextQuestion(user);
+    }, 2000);
+  }
+
+  private async askNextQuestion(user: any) {
+    const state = this.userQuestionnaireState.get(user.id);
+    if (!state) return;
+
+    const questions = [
+      {
+        title: "📚 Prima domanda del cuore",
+        question: "Qual è il tuo genere letterario preferito?",
+        description: "Manga romantici, light novel, poesia, romanzi classici... oppure preferisci altri tipi di storie? Dimmi cosa ti fa battere il cuore quando leggi! 💕",
+        color: 0xFF7B7B
+      },
+      {
+        title: "😊 Seconda domanda del cuore", 
+        question: "Cosa ti fa sorridere di più nella vita?",
+        description: "Un hobby particolare, un ricordo speciale, una persona cara, un momento della giornata... Racconta a Kyotaro cosa illumina le tue giornate! ✨",
+        color: 0xFFA500
+      },
+      {
+        title: "😅 Terza domanda del cuore",
+        question: "Qual è la cosa che ti imbarazza di più?",
+        description: "Non giudicare mai! L'imbarazzo ci rende umani e crea le connessioni più dolci. Cosa ti fa arrossire o sentire timido? Come Ichikawa, tutti abbiamo le nostre insicurezze! 🌸",
+        color: 0xFF69B4
+      },
+      {
+        title: "💭 Quarta domanda del cuore",
+        question: "Come preferisci comunicare con gli altri?",
+        description: "Ti piace parlare apertamente, preferisci messaggi scritti, ami le conversazioni profonde o ti senti più a tuo agio in gruppo? Ogni modo di comunicare è perfetto! 💌",
+        color: 0x5865F2
+      },
+      {
+        title: "🎯 Ultima domanda del cuore",
+        question: "Cosa speri di trovare in questo server?",
+        description: "Nuove amicizie, qualcuno con cui condividere i tuoi interessi, una connessione speciale, o semplicemente un posto sicuro dove essere te stesso? Dimmi i tuoi sogni per questo angolo segreto! 💕",
+        color: 0x00FF7F
+      }
+    ];
+
+    if (state.step >= questions.length) {
+      await this.completeQuestionnaire(user);
+      return;
+    }
+
+    const currentQ = questions[state.step];
+    const embed = new EmbedBuilder()
+      .setColor(currentQ.color)
+      .setTitle(currentQ.title)
+      .setDescription(`**${currentQ.question}**\n\n${currentQ.description}`)
+      .addFields({
+        name: "⏰ Tempo per rispondere",
+        value: "Prenditi tutto il tempo che vuoi! Non c'è fretta. Scrivi semplicemente la tua risposta qui nei DM.",
+        inline: false
+      })
+      .setFooter({ text: `Domanda ${state.step + 1} di ${questions.length} • Il tuo cuore è al sicuro con me 💕` });
+
+    await user.send({ embeds: [embed] });
+  }
+
+  private async completeQuestionnaire(user: any) {
+    const state = this.userQuestionnaireState.get(user.id);
+    if (!state) return;
+
+    // Rimuovi lo stato del questionario
+    this.userQuestionnaireState.delete(user.id);
+
+    // Messaggio di completamento
+    const completionEmbed = new EmbedBuilder()
+      .setColor(0xFF7B7B)
+      .setTitle("🌸 Questionario Completato - Benvenuto nell'Angolo Segreto!")
+      .setDescription("Grazie per aver condiviso il tuo cuore con me! Ora conosco un po' di più la tua essenza, e questo mi aiuterà a creare connessioni davvero speciali per te nel server.")
+      .addFields(
+        {
+          name: "💕 Il tuo viaggio inizia ora!",
+          value: "Sei ufficialmente parte del nostro angolo segreto. Come Ichikawa e Yamada, potrai crescere e scoprire connessioni inaspettate!",
+          inline: false
+        },
+        {
+          name: "🎁 Hai sbloccato:",
+          value: "• Badge: **🌱 Cuore Aperto** - Hai completato il questionario!\n• Accesso a tutti i canali romantici del server\n• Il tuo profilo personale di affinità è attivo",
+          inline: false
+        }
+      )
+      .setFooter({ text: "Benvenuto nella famiglia! Il tuo viaggio romantico inizia qui 💕" });
+
+    await user.send({ embeds: [completionEmbed] });
+
+    // Pausa drammatica
+    setTimeout(async () => {
+      const guideEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle("📋 La Tua Guida Completa ai Comandi")
+        .setDescription("Ecco tutto quello che puoi fare nel nostro angolo segreto! Ogni comando è pensato per aiutarti a costruire connessioni autentiche.")
+        .addFields(
+          { 
+            name: "🌱 Comandi per Iniziare (che hai già scoperto!)", 
+            value: "`/diario` - Scrivi pensieri privati\n`/anon_confessione` - Confessione anonima\n`/anon_sguardo` - Condividi osservazioni discrete", 
+            inline: false 
+          },
+          { 
+            name: "💕 Comandi Sociali", 
+            value: "`/eventi` - Vedi eventi romantici (film, lettura, manga)\n`/partecipa_evento` - Iscriviti agli eventi\n`/invia_pensiero_anonimo` - Messaggio anonimo\n`/i_miei_badge` - Vedi i tuoi progressi", 
+            inline: false 
+          },
+          { 
+            name: "🌸 Spazi Privati (si sbloccano automaticamente!)", 
+            value: "`/mio_spazio_privato` - Accedi ai tuoi canali\n`/nomina_spazio` - Personalizza il nome\n`/archivia_spazio` - Chiudi canali temporanei", 
+            inline: false 
+          },
+          { 
+            name: "🛠️ Utilità", 
+            value: "`/aiuto` - Guida completa\n`/segnala` - Segnala problemi", 
+            inline: false 
+          }
+        )
+        .setFooter({ text: "Inizia esplorando il server! I canali ti aspettano 🌸" });
+
+      await user.send({ embeds: [guideEmbed] });
+
+      // Messaggio finale motivazionale
+      setTimeout(async () => {
+        const finalEmbed = new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("💕 Un Ultimo Pensiero...")
+          .setDescription("Come dice Ichikawa: *\"Anche se sono impacciato e timido, forse... forse anch'io posso trovare il mio posto.\"*\n\nIl tuo posto è qui, in questo angolo segreto. Non aver paura di essere te stesso, di commettere errori, di arrossire. È proprio così che nascono le connessioni più belle.")
+          .addFields({
+            name: "🚀 Primi passi consigliati:",
+            value: "1. Esplora i canali #confessioni-silenti e #l-angolo-dello-sguardo\n2. Prova `/eventi` per vedere cosa succede nel server\n3. Scrivi nel tuo `/diario` quando vuoi\n4. Non aver paura di interagire! Kyotaro ti osserva discretamente 👀",
+            inline: false
+          })
+          .setFooter({ text: "Il tuo viaggio del cuore inizia adesso! 🌱➡️🌸" });
+
+        await user.send({ embeds: [finalEmbed] });
+      }, 3000);
+    }, 2000);
+  }
+
+  private async handleQuestionnaireResponse(message: any) {
+    const state = this.userQuestionnaireState.get(message.author.id);
+    if (!state) return; // L'utente non ha un questionario attivo
+
+    // Salva la risposta
+    state.answers.push(message.content);
+    state.step++;
+
+    // Messaggio di conferma della risposta
+    const confirmEmbed = new EmbedBuilder()
+      .setColor(0x00FF7F)
+      .setTitle("💕 Risposta ricevuta!")
+      .setDescription(`Grazie per aver condiviso: *"${message.content.substring(0, 100)}${message.content.length > 100 ? '...' : ''}"*\n\nIl tuo cuore è davvero speciale! 🌸`)
+      .setFooter({ text: "Preparando la prossima domanda..." });
+
+    await message.reply({ embeds: [confirmEmbed] });
+
+    // Aggiorna lo stato dell'utente
+    this.userQuestionnaireState.set(message.author.id, state);
+
+    // Pausa prima della prossima domanda per dare un ritmo naturale
+    setTimeout(() => {
+      this.askNextQuestion(message.author);
+    }, 2500);
   }
 
   private async handleAnonConfessioneCommand(interaction: any) {
