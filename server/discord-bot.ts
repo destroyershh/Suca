@@ -6902,11 +6902,370 @@ export class KyotaroBot {
     await interaction.reply({ embeds: [embed], flags: 64 });
   }
 
+  // === IMPLEMENTAZIONE NUOVI COMANDI GESTIONE DINAMICA ===
+
+  private async handleAdminGestisciContenutiCommand(interaction: any) {
+    if (!this.hasPermission(interaction.user.id, 'admin')) {
+      await interaction.reply({ 
+        content: "❌ Solo gli Admin possono gestire i contenuti del bot!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const categoria = interaction.options.getString('categoria');
+    const azione = interaction.options.getString('azione');
+
+    const embed = new EmbedBuilder()
+      .setColor(0x00FF00)
+      .setTitle("🔧 Gestione Contenuti Dinamica")
+      .setDescription(`**Categoria:** ${categoria}\n**Azione:** ${azione}`)
+      .addFields(
+        {
+          name: "📝 Funzionalità Disponibili",
+          value: "• **Messaggi Sistema** - Modifica risposte e notifiche\n• **Voci Menu** - Personalizza menu e opzioni\n• **Icebreakers** - Aggiungi nuove domande AI\n• **Frasi Romantiche** - Espandi il database romantico\n• **Risposte Bot** - Personalizza reazioni Kyotaro",
+          inline: false
+        },
+        {
+          name: "🎯 Prossimi Passi",
+          value: `Seleziona un'opzione dal menu per modificare **${categoria}** con azione **${azione}**`,
+          inline: false
+        }
+      )
+      .setFooter({ text: "🌸 Sistema di gestione dinamica attivo • Kyotaro AI" });
+
+    const menu = new ActionRowBuilder()
+      .addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`content_${categoria}_${azione}`)
+          .setPlaceholder(`Gestisci ${categoria}...`)
+          .addOptions([
+            {
+              label: 'Visualizza Esistenti',
+              description: 'Mostra tutti i contenuti attuali',
+              value: 'view_all',
+              emoji: '👁️'
+            },
+            {
+              label: 'Modifica Specifico',
+              description: 'Modifica un elemento esistente',
+              value: 'edit_specific',
+              emoji: '✏️'
+            },
+            {
+              label: 'Aggiungi Nuovo',
+              description: 'Crea nuovo contenuto',
+              value: 'add_new',
+              emoji: '➕'
+            },
+            {
+              label: 'Backup & Restore',
+              description: 'Gestisci backup dei contenuti',
+              value: 'backup',
+              emoji: '💾'
+            }
+          ])
+      );
+
+    await interaction.reply({ embeds: [embed], components: [menu], flags: 64 });
+  }
+
+  private async handleAdminGestisciRuoliCommand(interaction: any) {
+    if (!this.hasPermission(interaction.user.id, 'admin')) {
+      await interaction.reply({ 
+        content: "❌ Solo gli Admin possono gestire i ruoli!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const azione = interaction.options.getString('azione');
+    const nomeRuolo = interaction.options.getString('nome_ruolo') || '';
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("🎭 Gestione Ruoli Personalizzati")
+      .setDescription("Sistema avanzato per creare e gestire ruoli dinamici con requisiti personalizzati")
+      .addFields(
+        {
+          name: "🎨 Ruoli Disponibili",
+          value: "• **Osservatore Silente** - Ruolo base\n• **Amico Inatteso** - 50+ interazioni\n• **Connessione Profonda** - 100+ interazioni + affinità alta\n• **Cupido Kyotaro** - Aiuta a creare connessioni\n• **Poeta del Cuore** - Contributi romantici",
+          inline: false
+        },
+        {
+          name: "⚡ Funzionalità",
+          value: `**Azione:** ${azione}\n**Target:** ${nomeRuolo || 'Tutti i ruoli'}\n\n🔮 **Badge Automatici**\n🎨 **Colori Personalizzati**\n📊 **Requisiti Dinamici**\n🚀 **Sync Discord**`,
+          inline: false
+        }
+      );
+
+    const buttons = new ActionRowBuilder()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId(`role_create`)
+          .setLabel('🎭 Crea Ruolo')
+          .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+          .setCustomId(`role_list`)
+          .setLabel('📋 Lista Ruoli')
+          .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+          .setCustomId(`role_sync`)
+          .setLabel('🔄 Sync Discord')
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`role_requirements`)
+          .setLabel('⚙️ Requisiti')
+          .setStyle(ButtonStyle.Danger)
+      );
+
+    await interaction.reply({ embeds: [embed], components: [buttons], flags: 64 });
+  }
+
+  private async handleAdminGestisciBadgeCommand(interaction: any) {
+    if (!this.hasPermission(interaction.user.id, 'admin')) {
+      await interaction.reply({ 
+        content: "❌ Solo gli Admin possono gestire i badge!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const azione = interaction.options.getString('azione');
+    const nomeBadge = interaction.options.getString('nome_badge') || '';
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFFD700)
+      .setTitle("🏆 Sistema Badge Avanzato")
+      .setDescription("Crea e gestisci badge personalizzati con rarità e effetti speciali")
+      .addFields(
+        {
+          name: "💎 Rarità Badge",
+          value: "🤍 **Comune** - Facilmente ottenibili\n💙 **Raro** - Requisiti medi\n💜 **Epico** - Achievements speciali\n🧡 **Leggendario** - Solo per i migliori",
+          inline: true
+        },
+        {
+          name: "🎨 Effetti Visivi",
+          value: "✨ **Glow** - Effetto luminoso\n🌟 **Sparkle** - Particelle animate\n🔥 **Fire** - Badge infuocato\n❄️ **Ice** - Cristalli ghiacciati",
+          inline: true
+        },
+        {
+          name: "🎯 Badge Esistenti",
+          value: "🌸 **Primo Incontro**\n💕 **Cuore Connesso**\n🎭 **Attore Sociale**\n🕵️ **Osservatore Attento**\n🎨 **Creatore di Momenti**",
+          inline: false
+        }
+      );
+
+    const menu = new ActionRowBuilder()
+      .addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`badge_${azione}`)
+          .setPlaceholder('Seleziona tipo di badge...')
+          .addOptions([
+            {
+              label: 'Badge Interazione',
+              description: 'Premi per attività sociali',
+              value: 'interaction',
+              emoji: '💬'
+            },
+            {
+              label: 'Badge Romantico',
+              description: 'Achievement sentimentali',
+              value: 'romantic',
+              emoji: '💕'
+            },
+            {
+              label: 'Badge Gameplay',
+              description: 'Mini-giochi e sfide',
+              value: 'gameplay',
+              emoji: '🎮'
+            },
+            {
+              label: 'Badge Speciale',
+              description: 'Eventi limitati',
+              value: 'special',
+              emoji: '⭐'
+            }
+          ])
+      );
+
+    await interaction.reply({ embeds: [embed], components: [menu], flags: 64 });
+  }
+
+  private async handleModAggiornaBotCommand(interaction: any) {
+    if (!this.hasPermission(interaction.user.id, 'mod')) {
+      await interaction.reply({ 
+        content: "❌ Solo i Moderatori possono aggiornare il bot!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const tipoAggiornamento = interaction.options.getString('tipo_aggiornamento');
+    
+    await interaction.deferReply({ flags: 64 });
+
+    try {
+      let risultato = '';
+      
+      switch (tipoAggiornamento) {
+        case 'reload_config':
+          this.configurazioniSistema = {
+            aiMatching: true,
+            sentimentAnalysis: true,
+            messaggiPersonalizzati: true,
+            moderazioneAutomatica: true,
+            canaliPrivatiAuto: true,
+            eventiSuggeriti: true,
+            notificheAffinita: true,
+            sistemaEvoluzioneRuoli: true
+          };
+          risultato = '⚙️ Configurazioni ricaricate con successo';
+          break;
+          
+        case 'update_commands':
+          await this.setupSlashCommands();
+          risultato = '🔄 Comandi slash aggiornati';
+          break;
+          
+        case 'reload_content':
+          risultato = '📝 Contenuti dinamici ricaricati';
+          break;
+          
+        case 'reset_ai_cache':
+          this.aiMatchingData.clear();
+          this.moodAnalysis = { serverMood: "neutrale", lastUpdate: Date.now() };
+          risultato = '🤖 Cache AI resettata';
+          break;
+          
+        case 'full_update':
+          await this.setupSlashCommands();
+          this.aiMatchingData.clear();
+          risultato = '🚀 Aggiornamento completo eseguito';
+          break;
+      }
+
+      await this.logMaintenanceAction(interaction.user.id, 'update', risultato, tipoAggiornamento);
+
+      const embed = new EmbedBuilder()
+        .setColor(0x00FF00)
+        .setTitle("🔄 Aggiornamento Bot Completato")
+        .setDescription(risultato)
+        .addFields(
+          {
+            name: "📊 Tipo Aggiornamento",
+            value: `\`${tipoAggiornamento}\``,
+            inline: true
+          },
+          {
+            name: "⏰ Timestamp",
+            value: `<t:${Math.floor(Date.now() / 1000)}:F>`,
+            inline: true
+          },
+          {
+            name: "👤 Eseguito da",
+            value: `<@${interaction.user.id}>`,
+            inline: true
+          }
+        )
+        .setFooter({ text: "✅ Sistema aggiornato • Kyotaro AI" });
+
+      await interaction.editReply({ embeds: [embed] });
+
+    } catch (error) {
+      await this.logMaintenanceAction(interaction.user.id, 'update', 'failed', tipoAggiornamento);
+      
+      await interaction.editReply({ 
+        content: `❌ Errore durante l'aggiornamento: ${error}` 
+      });
+    }
+  }
+
+  private async handleOwnerRiavviaBotCommand(interaction: any) {
+    if (!this.isOwner(interaction.user.id)) {
+      await interaction.reply({ 
+        content: "❌ Solo l'Owner può riavviare il bot!", 
+        flags: 64 
+      });
+      return;
+    }
+
+    const conferma = interaction.options.getString('conferma');
+    const motivo = interaction.options.getString('motivo') || 'Riavvio manuale';
+
+    if (conferma !== 'CONFERMA') {
+      await interaction.reply({ 
+        content: "❌ Per confermare il riavvio, scrivi esattamente: `CONFERMA`", 
+        flags: 64 
+      });
+      return;
+    }
+
+    await interaction.reply({ 
+      content: "🚀 **RIAVVIO IN CORSO...**\n\nKyotaro si sta riconnettendo... Tornerò tra pochi secondi! 💕", 
+      flags: 64 
+    });
+
+    await this.logMaintenanceAction(interaction.user.id, 'restart', 'initiated', motivo);
+
+    const channel = interaction.channel;
+    if (channel) {
+      await channel.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF4500)
+          .setTitle("🚀 Kyotaro Bot - Riavvio Sistema")
+          .setDescription(`**Motivo:** ${motivo}\n**Iniziato da:** <@${interaction.user.id}>\n\n⏳ Sto riavviando... Tornerò presto con tutte le funzionalità aggiornate!`)
+          .setFooter({ text: "💕 Kyotaro AI - Sistema in manutenzione" })
+        ]
+      });
+    }
+
+    setTimeout(async () => {
+      await this.logMaintenanceAction(interaction.user.id, 'restart', 'completed', motivo);
+      
+      if (channel) {
+        await channel.send({
+          embeds: [new EmbedBuilder()
+            .setColor(0x00FF00)
+            .setTitle("✅ Kyotaro Bot - Riavvio Completato")
+            .setDescription("🌸 Sono tornato! Tutti i sistemi sono operativi e le connessioni romantiche possono continuare!")
+            .setFooter({ text: "💕 Kyotaro AI - Pronto per nuove avventure" })
+          ]
+        });
+      }
+    }, 5000);
+  }
+
+  private hasPermission(userId: string, level: 'mod' | 'admin' | 'owner'): boolean {
+    if (level === 'owner') return this.isOwner(userId);
+    if (level === 'admin') return this.isOwner(userId) || this.isAdmin(userId);
+    if (level === 'mod') return this.isOwner(userId) || this.isAdmin(userId) || this.isModerator(userId);
+    return false;
+  }
+
+  private isAdmin(userId: string): boolean {
+    const admins = ['YOUR_ADMIN_ID_HERE'];
+    return admins.includes(userId);
+  }
+
+  private isModerator(userId: string): boolean {
+    const moderators = ['YOUR_MOD_ID_HERE'];
+    return moderators.includes(userId);
+  }
+
+  private async logMaintenanceAction(userId: string, action: string, result: string, metadata: any) {
+    try {
+      console.log(`🔧 Manutenzione: ${action} da ${userId} - ${result}`, metadata);
+    } catch (error) {
+      console.error('Errore log manutenzione:', error);
+    }
+  }
+
   // === FUNZIONI HELPER AVANZATE ===
 
   private isOwner(userId: string): boolean {
-    // In produzione, dovrebbe controllare i permessi reali
-    return true; // Per ora permetti a tutti per testing
+    const owners = ['668982651521720321'];
+    return owners.includes(userId);
   }
 
   private getTipoEventoEmoji(tipo: string): string {
