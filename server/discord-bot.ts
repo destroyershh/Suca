@@ -7285,7 +7285,7 @@ export class KyotaroBot {
 
   private isOwner(userId: string): boolean {
     // Sostituisci con il TUO ID Discord - per ottenerlo: Impostazioni Discord > Avanzate > Modalità Sviluppatore > Tasto destro sul tuo nome > Copia ID
-    const owners = ['668982651521720321']; // Sostituisci con il TUO ID Discord
+    const owners = ['1081506400926179518']; // Il tuo ID Discord
     return owners.includes(userId);
   }
 
