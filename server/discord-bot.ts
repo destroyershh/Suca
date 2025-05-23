@@ -3510,11 +3510,26 @@ export class KyotaroBot {
       case 'setup_menu_select':
         await this.handleSetupMenuSelection(interaction, selectedValue);
         break;
-      case 'eventi_menu_select':
-        await this.handleEventiMenuSelection(interaction, selectedValue);
+      case 'help_category_select':
+        await this.handleHelpCategorySelection(interaction, selectedValue);
         break;
-      case 'giochi_menu_select':
-        await this.handleGiochiMenuSelection(interaction, selectedValue);
+      case 'minigioco_select':
+        await this.handleMinigiocoSelection(interaction, selectedValue);
+        break;
+      case 'icebreaker_type_select':
+        await this.handleIcebreakerTypeSelection(interaction, selectedValue);
+        break;
+      case 'confession_type_select':
+        await this.handleConfessionTypeSelection(interaction, selectedValue);
+        break;
+      case 'heartbeat_type_select':
+        await this.handleHeartbeatTypeSelection(interaction, selectedValue);
+        break;
+      case 'eventi_select':
+        await this.handleEventiSelection(interaction, selectedValue);
+        break;
+      case 'calendario_event_select':
+        await this.handleCalendarioEventSelection(interaction, selectedValue);
         break;
       default:
         await interaction.reply({
@@ -3842,8 +3857,11 @@ export class KyotaroBot {
       .setDescription("Configurazione completa del tuo ecosistema di dating romantico!")
       .setFooter({ text: "Owner Setup • Controllo totale su Kyotaro AI 🤖" });
 
-    // Crea menu interattivo con pulsanti usando require dinamico
-    const { ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    // Crea menu interattivo con pulsanti
+    const ActionRowBuilder = (await import('discord.js')).ActionRowBuilder;
+    const StringSelectMenuBuilder = (await import('discord.js')).StringSelectMenuBuilder;
+    const ButtonBuilder = (await import('discord.js')).ButtonBuilder;
+    const ButtonStyle = (await import('discord.js')).ButtonStyle;
     
     const selectMenu = new ActionRowBuilder()
       .addComponents(
