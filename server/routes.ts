@@ -1631,7 +1631,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const currentHost = req.get('host') || 'localhost:3000';
     const protocol = req.get('x-forwarded-proto') || (currentHost.includes('localhost') ? 'http' : 'https');
     const redirectUri = `${protocol}://${currentHost}/api/auth/discord/callback`;
-    const scope = 'identify guilds';
+    const scope = 'bot applications.commands';
     const state = Math.random().toString(36).substring(7);
     
     const discordAuthUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&state=${state}`;
