@@ -24,6 +24,13 @@ export class DashboardLogger {
     this.initializeLogChannels();
   }
 
+  async forceInitializeChannels() {
+    if (!this.client) {
+      throw new Error("Client Discord non disponibile");
+    }
+    await this.initializeLogChannels();
+  }
+
   private async initializeLogChannels() {
     if (!this.client) return;
 

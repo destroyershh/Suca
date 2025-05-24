@@ -556,7 +556,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Forza inizializzazione canali logging
-      await dashboardLogger.setClient(botInstance.getClient());
+      dashboardLogger.setClient(botInstance.getClient());
+      await dashboardLogger.forceInitializeChannels();
       
       res.json({
         success: true,
