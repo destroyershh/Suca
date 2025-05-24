@@ -11478,6 +11478,113 @@ export class KyotaroBot {
       await this.sendErrorMessage(interaction, 'Errore nel generare le statistiche auto-fix.');
     }
   }
+
+  // === SISTEMA FEEDBACK AUTOMATICO ===
+  
+  private async trackAdvancedInteractionWithFeedback(message: any): Promise<void> {
+    try {
+      const userId = message.author.id;
+      const username = message.author.username;
+      const content = message.content.toLowerCase();
+      
+      // Calcola punteggio interazione
+      let score = this.calculateInteractionScore(message);
+      
+      // Aggiorna ruolo utente con feedback automatico
+      await this.updateUserRoleWithFeedback(userId, username, score, message.channel);
+      
+      // Continua con le altre analisi
+      const sentimentData = this.performSentimentAnalysis(content);
+      const romanticInterest = this.detectRomanticInterest(content, message);
+      
+      if (romanticInterest.detected) {
+        await this.handleRomanticInteraction(message, romanticInterest);
+      }
+      
+      await this.updateAffinityScores(userId, sentimentData, romanticInterest);
+      await this.provideRelationshipCoaching(message, sentimentData, romanticInterest);
+      
+    } catch (error) {
+      console.error('Errore nell\'analisi avanzata:', error);
+      bugDetectionSystem.captureError(error as Error, {
+        type: 'advanced_interaction_error',
+        userId: message.author?.id
+      });
+    }
+  }
+
+  private async updateUserRoleWithFeedback(userId: string, username: string, score: number, channel: any): Promise<void> {
+    try {
+      const currentRole = await storage.getUserRole(userId) || 'Osservatore Silente';
+      const newRole = this.calculateNewRole(currentRole, score);
+      
+      if (newRole !== currentRole) {
+        try {
+          await storage.updateUserRole(userId, newRole);
+          await this.updateDiscordRole(userId, newRole);
+          
+          // ✅ FEEDBACK DI SUCCESSO
+          const successMessage = `🎉 **Congratulazioni ${username}!**
+Sei stato promosso al ruolo **${newRole}**! 
+Le tue interazioni sono sempre più coinvolgenti! 🌸`;
+          
+          await channel.send(successMessage);
+          console.log(`✅ ${username} promosso a: ${newRole} con conferma inviata`);
+          
+        } catch (roleError) {
+          // ❌ FEEDBACK DI ERRORE SPECIFICO
+          let errorMessage = `⚠️ **${username}**, c'è stato un problema nell'aggiornare il tuo ruolo.`;
+          
+          if (roleError.code === 50013) {
+            errorMessage += `\n🔒 Il bot non ha i permessi necessari per gestire i ruoli.`;
+          } else if (roleError.code === 10011) {
+            errorMessage += `\n❓ Il ruolo non è stato trovato sul server.`;
+          } else {
+            errorMessage += `\n🔧 Errore tecnico temporaneo. Riprova più tardi.`;
+          }
+          
+          await channel.send(errorMessage);
+          console.error(`❌ Errore aggiornamento ruolo per ${username}:`, roleError);
+          
+          bugDetectionSystem.captureError(roleError as Error, {
+            type: 'discord_role_error',
+            userId,
+            username,
+            targetRole: newRole,
+            errorCode: roleError.code
+          });
+        }
+      }
+    } catch (error) {
+      console.error(`Errore generale aggiornamento ruolo per ${username}:`, error);
+      
+      try {
+        await channel.send(`❌ **${username}**, si è verificato un errore imprevisto. Il team tecnico è stato notificato.`);
+      } catch (sendError) {
+        console.error('Impossibile inviare messaggio di errore:', sendError);
+      }
+      
+      bugDetectionSystem.captureError(error as Error, {
+        type: 'role_update_general_error',
+        userId,
+        username
+      });
+    }
+  }
+
+  // === FEEDBACK AUTOMATICO PER ALTRE AZIONI ===
+  
+  private async sendActionFeedback(channel: any, action: string, success: boolean, details?: string): Promise<void> {
+    try {
+      if (success) {
+        await channel.send(`✅ **${action} completata con successo!** ${details ? `\n${details}` : ''}`);
+      } else {
+        await channel.send(`❌ **Errore durante ${action}.** ${details ? `\n${details}` : 'Riprova più tardi.'}`);
+      }
+    } catch (error) {
+      console.error('Errore invio feedback:', error);
+    }
+  }
 }
 
 // Export singleton instance
