@@ -1295,20 +1295,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const missingPermissions = requiredPermissions.filter(perm => !permissions.has(perm as any));
       
+      // Genera un link di invito con i permessi necessari
+      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=${botInstance.getClient().user?.id}&permissions=1099511627830&scope=bot`;
+      
       if (missingPermissions.length > 0) {
         res.json({
           success: false,
-          message: `Permessi mancanti: ${missingPermissions.join(', ')}. Vai nelle impostazioni del server Discord e assegna questi permessi al bot Kyotaro.`,
+          message: `⚠️ Permessi mancanti: ${missingPermissions.join(', ')}\n\n🔧 **SOLUZIONE AUTOMATICA:**\n1. Clicca su questo link per re-invitare il bot con tutti i permessi: ${inviteUrl}\n2. Oppure vai in Impostazioni Server → Ruoli → @Kyotaro e attiva: Ban Members, Kick Members, Timeout Members, Manage Messages, Manage Roles`,
           missingPermissions,
           botRole: botMember.roles.highest.name,
-          hasAdminPermissions: permissions.has('Administrator')
+          hasAdminPermissions: permissions.has('Administrator'),
+          inviteUrl,
+          instructions: [
+            "Vai in Impostazioni Server Discord",
+            "Clicca su 'Ruoli' nel menu laterale",
+            "Trova il ruolo '@Kyotaro' (o il nome del bot)",
+            "Attiva questi permessi: Ban Members, Kick Members, Moderate Members, Manage Messages",
+            "Salva le modifiche"
+          ]
         });
       } else {
         res.json({
           success: true,
-          message: "✅ Tutti i permessi necessari sono configurati correttamente!",
+          message: "✅ Tutti i permessi necessari sono configurati correttamente! Il bot può ora bannare, kickare e moderare utenti.",
           permissions: requiredPermissions,
-          botRole: botMember.roles.highest.name
+          botRole: botMember.roles.highest.name,
+          botPosition: botMember.roles.highest.position,
+          canModerate: true
         });
       }
     } catch (error: any) {

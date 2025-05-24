@@ -605,17 +605,48 @@ export default function StaffDashboard() {
                         onClick={async () => {
                           const response = await fetch('/api/moderation/setup-bot-permissions');
                           const data = await response.json();
-                          toast({
-                            title: data.success ? "✅ Permessi Configurati" : "❌ Errore Permessi",
-                            description: data.message,
-                            variant: data.success ? "default" : "destructive"
-                          });
+                          
+                          if (!data.success && data.instructions) {
+                            // Mostra istruzioni dettagliate
+                            const instructionsText = data.instructions.join('\n• ');
+                            toast({
+                              title: "🔧 Come Risolvere i Permessi",
+                              description: `• ${instructionsText}\n\nOppure usa questo link per re-invitare il bot con tutti i permessi: ${data.inviteUrl}`,
+                              variant: "destructive",
+                            });
+                            
+                            // Copia automaticamente il link negli appunti
+                            if (data.inviteUrl) {
+                              navigator.clipboard.writeText(data.inviteUrl);
+                              setTimeout(() => {
+                                toast({
+                                  title: "📋 Link Copiato",
+                                  description: "Link di invito bot copiato negli appunti! Incollalo nel browser per re-invitare il bot con i permessi corretti.",
+                                });
+                              }, 1000);
+                            }
+                          } else {
+                            toast({
+                              title: data.success ? "✅ Permessi Configurati" : "❌ Errore Permessi",
+                              description: data.message,
+                              variant: data.success ? "default" : "destructive"
+                            });
+                          }
                         }}
                         className="w-full bg-green-500 hover:bg-green-600"
                       >
                         <Shield className="w-4 h-4 mr-2" />
                         Configura Permessi Bot
                       </Button>
+                      
+                      {/* Istruzioni visive per i permessi */}
+                      <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                        <h5 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">⚡ Risoluzione Rapida Permessi</h5>
+                        <div className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+                          <p><strong>Metodo 1:</strong> Clicca "Configura Permessi Bot" sopra per ottenere il link automatico</p>
+                          <p><strong>Metodo 2:</strong> Vai in Impostazioni Server → Ruoli → @Kyotaro → Attiva: Ban Members, Kick Members, Moderate Members</p>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3">
