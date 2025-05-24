@@ -17,7 +17,7 @@ import {
   Eye, Download, Zap, Bell, Lock, Palette,
   Bot, RefreshCw, Plus, Trash2, Edit, Send
 } from "lucide-react";
-import { MascotWidget } from "@/components/mascot-widget";
+
 
 export default function StaffDashboard() {
   const [activeTab, setActiveTab] = useState("analytics");

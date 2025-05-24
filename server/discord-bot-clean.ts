@@ -1,5 +1,6 @@
 import { Client, GatewayIntentBits, EmbedBuilder, CommandInteraction, REST, Routes, ApplicationCommandData } from "discord.js";
 import { storage } from "./storage";
+import { dashboardLogger } from "./dashboard-logger";
 
 export class KyotaroBot {
   private client: Client;
