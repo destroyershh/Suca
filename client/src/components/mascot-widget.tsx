@@ -56,12 +56,21 @@ export function MascotWidget() {
     refetchInterval: 30000 // Refresh every 30 seconds
   });
 
+  // Static mascots data (fallback for reliable functionality)
+  const staticMascots = [
+    { id: 'anna', name: 'Anna', emoji: '🌸', personality: 'cheerful' },
+    { id: 'kyotaro', name: 'Kyotaro', emoji: '📚', personality: 'wise' },
+    { id: 'sakura', name: 'Sakura', emoji: '🌺', personality: 'playful' },
+    { id: 'luna', name: 'Luna', emoji: '🌙', personality: 'mysterious' }
+  ];
+
   // Get available mascots
   const { data: availableMascots, isLoading: mascotsLoading } = useQuery({
     queryKey: ['/api/mascot/available']
   });
 
-  console.log('🎭 Available mascots data:', availableMascots);
+  // Use static data as reliable fallback
+  const mascotsToDisplay = availableMascots?.mascots || staticMascots;
 
   // Switch mascot mutation
   const switchMascotMutation = useMutation({
@@ -190,7 +199,7 @@ export function MascotWidget() {
                 <SelectValue placeholder="Seleziona una mascotte..." />
               </SelectTrigger>
               <SelectContent>
-                {availableMascots?.mascots?.map((mascot: any) => (
+                {mascotsToDisplay.map((mascot: any) => (
                   <SelectItem key={mascot.id} value={mascot.id}>
                     <div className="flex items-center gap-2">
                       <span>{mascot.emoji}</span>
@@ -200,36 +209,7 @@ export function MascotWidget() {
                       </Badge>
                     </div>
                   </SelectItem>
-                )) || [
-                  <SelectItem key="anna" value="anna">
-                    <div className="flex items-center gap-2">
-                      <span>🌸</span>
-                      <span>Anna</span>
-                      <Badge variant="outline" className="text-xs">cheerful</Badge>
-                    </div>
-                  </SelectItem>,
-                  <SelectItem key="kyotaro" value="kyotaro">
-                    <div className="flex items-center gap-2">
-                      <span>📚</span>
-                      <span>Kyotaro</span>
-                      <Badge variant="outline" className="text-xs">wise</Badge>
-                    </div>
-                  </SelectItem>,
-                  <SelectItem key="sakura" value="sakura">
-                    <div className="flex items-center gap-2">
-                      <span>🌺</span>
-                      <span>Sakura</span>
-                      <Badge variant="outline" className="text-xs">playful</Badge>
-                    </div>
-                  </SelectItem>,
-                  <SelectItem key="luna" value="luna">
-                    <div className="flex items-center gap-2">
-                      <span>🌙</span>
-                      <span>Luna</span>
-                      <Badge variant="outline" className="text-xs">mysterious</Badge>
-                    </div>
-                  </SelectItem>
-                ]}
+                ))}
               </SelectContent>
             </Select>
             <Button

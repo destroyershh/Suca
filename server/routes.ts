@@ -882,6 +882,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/mascot/available", async (req, res) => {
     try {
       const availableMascots = mascotAssistant.getAvailableMascots();
+      console.log("🎭 API: mascotte disponibili:", availableMascots);
       
       res.json({
         success: true,
