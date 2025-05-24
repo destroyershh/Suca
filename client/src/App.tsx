@@ -17,6 +17,7 @@ function Router() {
       <Route path="/" component={VerifyDashboard} />
       <Route path="/user-dashboard" component={UserDashboard} />
       <Route path="/staff-dashboard" component={StaffDashboard} />
+      <Route path="/verify-dashboard" component={VerifyDashboard} />
       <Route path="/auth" component={VerifyDashboard} />
       <Route path="/manual-auth" component={ManualAuth} />
       <Route path="/role-auth" component={RoleAuth} />
