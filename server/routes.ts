@@ -1327,6 +1327,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET BOT CLIENT ID
+  app.get("/api/bot/client-id", async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const clientId = botInstance.getClient().user?.id;
+      const botUser = botInstance.getClient().user;
+      
+      res.json({
+        clientId,
+        botUsername: botUser?.username,
+        botTag: botUser?.tag,
+        correctInviteUrl: `https://discord.com/api/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048`
+      });
+    } catch (error: any) {
+      console.error("Errore get client ID:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // CHECK USER ROLE FOR DASHBOARD ACCESS
   app.get("/api/auth/check-role/:userId", async (req, res) => {
     try {
