@@ -585,7 +585,7 @@ export default function StaffDashboard() {
                                 const requestBody = { 
                                   itemId: item.id,
                                   type: item.type,
-                                  userId: item.targetUser || item.userId || item.user,
+                                  userId: item.realUserId || item.targetUserId || item.userId,
                                   action: 'approve',
                                   reason: item.reason
                                 };
@@ -635,7 +635,7 @@ export default function StaffDashboard() {
                                 const requestBody = { 
                                   itemId: item.id,
                                   type: item.type,
-                                  userId: item.targetUser || item.userId || item.user,
+                                  userId: item.realUserId || item.targetUserId || item.userId,
                                   action: 'reject',
                                   reason: item.reason
                                 };
