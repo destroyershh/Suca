@@ -63,14 +63,8 @@ export class KyotaroBot {
 
       try {
         switch (interaction.commandName) {
-          case "dashboard_user":
-            await this.dashboardUser(interaction);
-            break;
-          case "dashboard_staff":
-            await this.dashboardStaff(interaction);
-            break;
-          case "dashboard_accesso":
-            await this.dashboardAccesso(interaction);
+          case "auth":
+            await this.authCommand(interaction);
             break;
           case "ping":
             await this.ping(interaction);
@@ -99,16 +93,8 @@ export class KyotaroBot {
 
     const commands: ApplicationCommandData[] = [
       {
-        name: "dashboard_user",
-        description: "🌸 Accedi alla tua dashboard personale di Kyotaro"
-      },
-      {
-        name: "dashboard_staff",
-        description: "🛡️ Accedi al pannello di controllo staff (solo per moderatori)"
-      },
-      {
-        name: "dashboard_accesso",
-        description: "🔍 Verifica i tuoi livelli di accesso alle dashboard"
+        name: "auth",
+        description: "🌸 Accedi alle dashboard di Kyotaro con autenticazione Discord"
       },
       {
         name: "ping",
@@ -130,142 +116,33 @@ export class KyotaroBot {
 
   // === COMANDI DASHBOARD ===
   
-  async dashboardUser(interaction: CommandInteraction): Promise<void> {
-    const userId = interaction.user.id;
-    const guildId = interaction.guildId;
-    
-    // Registra l'utente se non esiste
-    let user = await storage.getUserByDiscordId(userId);
-    if (!user) {
-      user = await storage.createUser({
-        discordId: userId,
-        username: interaction.user.username,
-        guildId: guildId || "",
-        affinityLevel: 0,
-        emotionalState: "neutrale",
-        interests: [],
-        personality: "equilibrato",
-        lastActive: new Date(),
-        isStaff: false
-      });
-    }
-
-    const embed = new EmbedBuilder()
-      .setColor(0xFF6B9D)
-      .setTitle("🌸 Dashboard Personale di Kyotaro")
-      .setDescription(`Ciao ${interaction.user.username}! Accedi alla tua dashboard personale per esplorare tutte le funzionalità di Kyotaro.`)
+  async authCommand(interaction: CommandInteraction): Promise<void> {
+    const authEmbed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("🌸 Sistema di Autenticazione Kyotaro")
+      .setDescription(`**Accedi alle Dashboard di Kyotaro!**\n\n🔐 **Autenticazione Sicura con Discord**\n• Login automatico con il tuo account Discord\n• Accesso basato sui tuoi ruoli nel server\n• Reindirizzamento intelligente alle dashboard\n\n✨ **Dove verrai portato:**\n🛡️ **Staff** → Dashboard di moderazione e controllo\n👤 **Utenti** → Dashboard personale e interazioni\n\n**[🌸 Clicca qui per accedere](https://dashboardkyotaro.replit.app/auth)**`)
       .addFields(
         {
-          name: "🔗 Link Dashboard",
-          value: `[Clicca qui per accedere](${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:3000'}/user?userId=${userId})`,
-          inline: false
-        },
-        {
-          name: "📊 Le tue sezioni",
-          value: "• **Panoramica** - Il tuo stato generale\n• **Profilo** - Personalizza la tua esperienza\n• **Spettro Emozionale** - Analisi AI delle tue emozioni\n• **Match** - Scopri le affinità\n• **Momenti Condivisi** - I tuoi ricordi speciali\n• **Obiettivi** - Traguardi e progressi",
-          inline: false
-        }
-      )
-      .setFooter({ text: "🌸 Kyotaro Dashboard • La tua esperienza romantica personalizzata" })
-      .setTimestamp();
-
-    await interaction.reply({ embeds: [embed], ephemeral: true });
-  }
-
-  async dashboardStaff(interaction: CommandInteraction): Promise<void> {
-    const member = interaction.guild?.members.cache.get(interaction.user.id);
-    if (!member) {
-      await interaction.reply({ content: "❌ Errore nel rilevare i tuoi ruoli", ephemeral: true });
-      return;
-    }
-
-    const roles = member.roles.cache.map(role => role.name.toLowerCase());
-    const isStaff = roles.some(role => 
-      ['owner', 'admin', 'administrator', 'moderatore', 'mod'].includes(role)
-    ) || member.permissions.has("ManageMessages") || 
-       member.permissions.has("Administrator") ||
-       member.id === interaction.guild?.ownerId;
-
-    if (!isStaff) {
-      const embed = new EmbedBuilder()
-        .setColor(0xFF4444)
-        .setTitle("🚫 Accesso Negato")
-        .setDescription("Non hai i permessi necessari per accedere alla dashboard staff.")
-        .addFields({
-          name: "Ruoli Richiesti",
-          value: "• @Owner\n• @Admin\n• @Moderatore\n• Permesso `Gestisci Messaggi`",
-          inline: false
-        })
-        .setFooter({ text: "🛡️ Sistema di Sicurezza Kyotaro" })
-        .setTimestamp();
-
-      await interaction.reply({ embeds: [embed], ephemeral: true });
-      return;
-    }
-
-    const embed = new EmbedBuilder()
-      .setColor(0x4A90E2)
-      .setTitle("🛡️ Dashboard Staff di Kyotaro")
-      .setDescription(`Benvenuto ${interaction.user.username}! Accedi al pannello di controllo per la gestione del server.`)
-      .addFields(
-        {
-          name: "🔗 Link Dashboard Staff",
-          value: `[Clicca qui per accedere](${process.env.REPLIT_DEV_DOMAIN || 'http://localhost:3000'}/staff?userId=${interaction.user.id})`,
-          inline: false
-        },
-        {
-          name: "⚙️ Sezioni Disponibili",
-          value: "• **Analytics** - Statistiche e metriche del server\n• **Moderazione** - Strumenti di gestione utenti\n• **Affinità** - Gestione match e relazioni\n• **Permessi** - Configurazione accessi (Owner)\n• **Funzioni Avanzate** - Strumenti avanzati (Owner)",
-          inline: false
-        }
-      )
-      .setFooter({ text: "🛡️ Kyotaro Staff Panel • Gestione professionale del server" })
-      .setTimestamp();
-
-    await interaction.reply({ embeds: [embed], ephemeral: true });
-  }
-
-  async dashboardAccesso(interaction: CommandInteraction): Promise<void> {
-    const member = interaction.guild?.members.cache.get(interaction.user.id);
-    const isOwner = member?.permissions.has("Administrator");
-    const isStaff = member?.permissions.has("ManageMessages") || 
-                   member?.roles.cache.some(role => 
-                     ["admin", "moderator", "mod", "staff"].some(name => 
-                       role.name.toLowerCase().includes(name)
-                     )
-                   );
-
-    const embed = new EmbedBuilder()
-      .setColor(0x7B68EE)
-      .setTitle("🔍 Verifica Livelli di Accesso")
-      .setDescription(`Ecco i tuoi livelli di accesso alle dashboard di Kyotaro:`)
-      .addFields(
-        {
-          name: "🌸 Dashboard Utente",
-          value: "✅ **Accesso Consentito**\nDisponibile per tutti gli utenti",
+          name: "🎯 Come Funziona",
+          value: "1️⃣ Clicca sul link sopra\n2️⃣ Autorizza con Discord\n3️⃣ Vieni reindirizzato automaticamente\n4️⃣ Accedi alla tua dashboard!",
           inline: true
         },
         {
-          name: "🛡️ Dashboard Staff",
-          value: isStaff ? "✅ **Accesso Consentito**\nHai i permessi staff" : "❌ **Accesso Negato**\nPermessi staff richiesti",
-          inline: true
-        },
-        {
-          name: "👑 Funzioni Owner",
-          value: isOwner ? "✅ **Accesso Consentito**\nHai permessi di amministratore" : "❌ **Accesso Limitato**\nSolo per amministratori",
+          name: "🔒 Sicurezza",
+          value: "• OAuth2 Discord ufficiale\n• Verifica ruoli in tempo reale\n• Accesso controllato e sicuro\n• Notifiche WebSocket",
           inline: true
         }
       )
-      .addFields({
-        name: "📋 I tuoi ruoli",
-        value: member?.roles.cache.map(role => role.name).join(", ") || "Nessun ruolo specifico",
-        inline: false
+      .setFooter({ 
+        text: "Kyotaro Bot • Sistema di Autenticazione", 
+        iconURL: "https://cdn.discordapp.com/app-icons/1375518167832723476/bb1c44e7ac2a6c8e0b53c3b8f72e0d1e.png" 
       })
-      .setFooter({ text: "🔍 Sistema di Verifica Accessi Kyotaro" })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply({ embeds: [authEmbed], ephemeral: false });
   }
+
+
 
   async ping(interaction: CommandInteraction): Promise<void> {
     const embed = new EmbedBuilder()
