@@ -1646,18 +1646,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/auth/discord/callback', async (req, res) => {
+    console.log('🔐 OAuth2 Callback ricevuto:', { code: !!req.query.code, state: req.query.state });
+    
     const { code, state } = req.query;
     
     if (!code) {
+      console.error('❌ Codice autorizzazione mancante');
       return res.status(400).json({ error: 'Codice autorizzazione mancante' });
     }
 
     try {
-      // NOTA: Per completare OAuth2, serve il DISCORD_CLIENT_SECRET
       const clientId = '1375518167832723476';
       const clientSecret = process.env.DISCORD_CLIENT_SECRET;
       
+      console.log('🔑 Client ID:', clientId);
+      console.log('🔑 Client Secret presente:', !!clientSecret);
+      
       if (!clientSecret) {
+        console.error('❌ DISCORD_CLIENT_SECRET mancante');
         return res.status(500).json({ 
           error: 'DISCORD_CLIENT_SECRET non configurato',
           message: 'Per completare l\'autenticazione OAuth2, è necessario configurare il client secret di Discord'
@@ -1665,6 +1671,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Exchange code for access token
+      const redirectUri = `${req.protocol}://${req.get('host')}/auth`;
+      console.log('🔗 Redirect URI usato:', redirectUri);
+      
       const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
         method: 'POST',
         headers: {
@@ -1675,15 +1684,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           client_secret: clientSecret,
           grant_type: 'authorization_code',
           code: code as string,
-          redirect_uri: `${req.protocol}://${req.get('host')}/auth`,
+          redirect_uri: redirectUri,
         }),
       });
 
       const tokenData = await tokenResponse.json();
+      console.log('🔄 Token Response Status:', tokenResponse.status);
       
       if (!tokenResponse.ok) {
+        console.error('❌ Errore token exchange:', tokenData);
         return res.status(400).json({ error: 'Errore ottenendo token', details: tokenData });
       }
+      
+      console.log('✅ Token ottenuto con successo');
 
       // Get user info
       const userResponse = await fetch('https://discord.com/api/users/@me', {
