@@ -636,50 +636,45 @@ export default function StaffDashboard() {
                         Configura Permessi Bot
                       </Button>
                       
-                      {/* Link Diretto di Invito Bot - Dinamico */}
-                      <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                        <h5 className="font-medium text-blue-800 dark:text-blue-200 mb-3">🔗 Link Corretto per Permessi Bot</h5>
-                        <Button
-                          className="w-full mb-3 bg-purple-500 hover:bg-purple-600"
-                          onClick={async () => {
-                            try {
-                              const response = await fetch('/api/bot/client-id');
-                              const data = await response.json();
-                              
-                              if (data.correctInviteUrl) {
-                                // Copia negli appunti
-                                navigator.clipboard.writeText(data.correctInviteUrl);
-                                
-                                // Mostra il link corretto
+                      {/* Link Corretto di Invito Bot */}
+                      <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                        <h5 className="font-medium text-green-800 dark:text-green-200 mb-3">✅ Link Corretto per Permessi Bot</h5>
+                        <div className="space-y-3">
+                          <div className="p-3 bg-white dark:bg-gray-800 rounded border text-sm font-mono break-all">
+                            https://discord.com/api/oauth2/authorize?client_id=1375518167832723476&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button
+                              size="sm"
+                              className="bg-blue-500 hover:bg-blue-600"
+                              onClick={() => {
+                                const link = "https://discord.com/api/oauth2/authorize?client_id=1375518167832723476&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048";
+                                navigator.clipboard.writeText(link);
                                 toast({
-                                  title: "✅ Link Corretto Generato!",
-                                  description: `Bot: ${data.botUsername}\nLink copiato negli appunti! Si aprirà automaticamente.`,
+                                  title: "📋 Link Copiato",
+                                  description: "Link di invito bot con Client ID corretto copiato! Incollalo nel browser.",
                                 });
-                                
-                                // Apri automaticamente
-                                setTimeout(() => {
-                                  window.open(data.correctInviteUrl, '_blank');
-                                }, 1000);
-                                
-                                console.log("Link corretto:", data.correctInviteUrl);
-                                console.log("Bot Info:", data.botUsername, data.clientId);
-                              }
-                            } catch (error) {
-                              toast({
-                                title: "❌ Errore",
-                                description: "Impossibile ottenere il Client ID del bot",
-                                variant: "destructive"
-                              });
-                            }
-                          }}
-                        >
-                          <Shield className="w-4 h-4 mr-2" />
-                          Genera Link Corretto Automaticamente
-                        </Button>
-                        <div className="text-sm text-blue-700 dark:text-blue-300">
-                          <p><strong>1.</strong> Clicca il pulsante sopra per ottenere il link corretto</p>
-                          <p><strong>2.</strong> Il link si aprirà automaticamente con il Client ID giusto</p>
-                          <p><strong>3.</strong> Autorizza il bot e torna qui per testare il ban!</p>
+                              }}
+                            >
+                              Copia Link
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="bg-green-500 hover:bg-green-600"
+                              onClick={() => {
+                                const link = "https://discord.com/api/oauth2/authorize?client_id=1375518167832723476&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048";
+                                window.open(link, '_blank');
+                              }}
+                            >
+                              🚀 Apri e Autorizza
+                            </Button>
+                          </div>
+                          <div className="text-sm text-green-700 dark:text-green-300">
+                            <p><strong>✅ Client ID Corretto:</strong> 1375518167832723476</p>
+                            <p><strong>1.</strong> Clicca "🚀 Apri e Autorizza" - ora funzionerà!</p>
+                            <p><strong>2.</strong> Autorizza il bot con permessi Administrator</p>
+                            <p><strong>3.</strong> Torna qui e prova il ban - sarà immediato!</p>
+                          </div>
                         </div>
                       </div>
                     </div>
