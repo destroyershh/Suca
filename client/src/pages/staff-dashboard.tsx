@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   Shield, Users, MessageCircle, Calendar, TrendingUp, Settings, 
   BarChart3, Brain, Sparkles, PieChart, Activity,
-  Eye, Download, Zap, Bell, Lock, 
+  Eye, Download, Zap, Bell, Lock, Palette,
   Bot, RefreshCw, Plus, Trash2, Edit, Send
 } from "lucide-react";
 
