@@ -1792,8 +1792,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   };
 
-  // Registra il callback sia su /auth che su /api/auth/discord/callback
-  app.get('/auth', handleOAuthCallback);
+  // Registra il callback solo su /api/auth/discord/callback
+  // La route /auth è gestita dal frontend per mostrare l'interfaccia di login
   app.get('/api/auth/discord/callback', handleOAuthCallback);
 
   // Endpoint per testare WebSocket
