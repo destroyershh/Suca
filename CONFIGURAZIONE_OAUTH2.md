@@ -28,7 +28,7 @@ Clicca "Save Changes" e il problema sarà risolto!
 - **Dashboard**: /auth, /user, /staff
 
 ## ALTERNATIVA SEMPLICE
-Se preferisci, posso creare un sistema di login più semplice che non richiede OAuth2 completo.
+Se preferisci, usa il tuo ID e via
 
 ## VERIFICA FUNZIONAMENTO
 Una volta aggiunto l'URL, torna su `/auth` e riprova l'autenticazione!
