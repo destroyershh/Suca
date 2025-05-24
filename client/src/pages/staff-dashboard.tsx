@@ -580,31 +580,43 @@ export default function StaffDashboard() {
                             className="border-green-300 text-green-700 hover:bg-green-50"
                             onClick={async () => {
                               try {
-                                // Approva la richiesta di moderazione
+                                console.log("🔧 Debug: Approvando item:", item);
+                                
+                                const requestBody = { 
+                                  itemId: item.id,
+                                  type: item.type,
+                                  userId: item.targetUser || item.userId || item.user,
+                                  action: 'approve',
+                                  reason: item.reason
+                                };
+                                
+                                console.log("🔧 Request body:", requestBody);
+                                
                                 const response = await fetch('/api/admin/approve-moderation', {
                                   method: 'POST',
                                   headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ 
-                                    itemId: item.id,
-                                    type: item.type,
-                                    userId: item.realUserId || item.userId || item.user,
-                                    action: 'approve'
-                                  })
+                                  body: JSON.stringify(requestBody)
                                 });
                                 
                                 const data = await response.json();
+                                console.log("🔧 Response data:", data);
                                 
-                                toast({
-                                  title: "✅ Richiesta Approvata",
-                                  description: `${item.type} per ${item.user} è stata approvata con successo`,
-                                });
-                                
-                                // Ricarica la coda moderazione
-                                queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                if (response.ok && data.success) {
+                                  toast({
+                                    title: "✅ Richiesta Approvata",
+                                    description: `${item.type} per ${item.user} è stata approvata con successo`,
+                                  });
+                                  
+                                  // Ricarica la coda moderazione
+                                  queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                } else {
+                                  throw new Error(data.message || 'Errore durante approvazione');
+                                }
                               } catch (error) {
+                                console.error("❌ Errore approvazione:", error);
                                 toast({
                                   title: "❌ Errore approvazione",
-                                  description: "Impossibile approvare la richiesta",
+                                  description: error.message || "Impossibile approvare la richiesta",
                                   variant: "destructive"
                                 });
                               }
@@ -618,31 +630,43 @@ export default function StaffDashboard() {
                             className="border-red-300 text-red-700 hover:bg-red-50"
                             onClick={async () => {
                               try {
-                                // Rifiuta la richiesta di moderazione
+                                console.log("🔧 Debug: Rifiutando item:", item);
+                                
+                                const requestBody = { 
+                                  itemId: item.id,
+                                  type: item.type,
+                                  userId: item.targetUser || item.userId || item.user,
+                                  action: 'reject',
+                                  reason: item.reason
+                                };
+                                
+                                console.log("🔧 Request body:", requestBody);
+                                
                                 const response = await fetch('/api/admin/reject-moderation', {
                                   method: 'POST',
                                   headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ 
-                                    itemId: item.id,
-                                    type: item.type,
-                                    userId: item.realUserId || item.userId || item.user,
-                                    action: 'reject'
-                                  })
+                                  body: JSON.stringify(requestBody)
                                 });
                                 
                                 const data = await response.json();
+                                console.log("🔧 Response data:", data);
                                 
-                                toast({
-                                  title: "❌ Richiesta Rifiutata",
-                                  description: `${item.type} per ${item.user} è stata rifiutata`,
-                                });
-                                
-                                // Ricarica la coda moderazione
-                                queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                if (response.ok && data.success) {
+                                  toast({
+                                    title: "❌ Richiesta Rifiutata",
+                                    description: `${item.type} per ${item.user} è stata rifiutata`,
+                                  });
+                                  
+                                  // Ricarica la coda moderazione
+                                  queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                } else {
+                                  throw new Error(data.message || 'Errore durante rifiuto');
+                                }
                               } catch (error) {
+                                console.error("❌ Errore rifiuto:", error);
                                 toast({
                                   title: "❌ Errore rifiuto",
-                                  description: "Impossibile rifiutare la richiesta",
+                                  description: error.message || "Impossibile rifiutare la richiesta",
                                   variant: "destructive"
                                 });
                               }
