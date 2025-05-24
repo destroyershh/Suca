@@ -1877,6 +1877,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, reason, moderatorId } = req.body;
       const result = await moderationTools.banUser(userId, reason, moderatorId);
+      
+      // Log dell'azione nei canali Discord
+      if (result.success) {
+        await dashboardLogger.logModerationAction(
+          moderatorId || 'Unknown',
+          result.moderatorName || 'Staff',
+          userId,
+          'Ban Utente',
+          reason
+        );
+      }
+      
       res.json(result);
     } catch (error: any) {
       console.error("Errore ban utente:", error);
@@ -1889,6 +1901,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, duration, reason, moderatorId } = req.body;
       const result = await moderationTools.timeoutUser(userId, duration, reason, moderatorId);
+      
+      // Log dell'azione nei canali Discord
+      if (result.success) {
+        await dashboardLogger.logModerationAction(
+          moderatorId || 'Unknown',
+          result.moderatorName || 'Staff',
+          userId,
+          `Timeout Utente (${duration} minuti)`,
+          reason
+        );
+      }
+      
       res.json(result);
     } catch (error) {
       console.error("Errore timeout utente:", error);
