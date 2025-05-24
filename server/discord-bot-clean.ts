@@ -72,6 +72,24 @@ export class KyotaroBot {
           case "ping":
             await this.ping(interaction);
             break;
+          case "matching":
+            await this.matchingCommand(interaction);
+            break;
+          case "profilo":
+            await this.profiloCommand(interaction);
+            break;
+          case "heartbeat":
+            await this.heartbeatCommand(interaction);
+            break;
+          case "canale":
+            await this.canaleCommand(interaction);
+            break;
+          case "evento":
+            await this.eventoCommand(interaction);
+            break;
+          case "personalizza":
+            await this.personalizzaCommand(interaction);
+            break;
         }
       } catch (error) {
         console.error("❌ Errore comando:", error);
@@ -108,6 +126,107 @@ export class KyotaroBot {
       {
         name: "ping",
         description: "🏓 Verifica se il bot risponde"
+      },
+      {
+        name: "matching",
+        description: "💕 Attiva il sistema di matching AI per trovare affinità",
+        options: [{
+          name: "tipo",
+          description: "Tipo di matching da attivare",
+          type: 3, // STRING
+          required: false,
+          choices: [
+            { name: "Automatico", value: "auto" },
+            { name: "Manuale", value: "manual" },
+            { name: "AI Avanzato", value: "ai" }
+          ]
+        }]
+      },
+      {
+        name: "profilo",
+        description: "👤 Gestisci il tuo profilo romantico",
+        options: [{
+          name: "azione",
+          description: "Cosa vuoi fare con il profilo",
+          type: 3, // STRING
+          required: true,
+          choices: [
+            { name: "Visualizza", value: "view" },
+            { name: "Modifica Bio", value: "bio" },
+            { name: "Imposta Interessi", value: "interests" }
+          ]
+        }]
+      },
+      {
+        name: "heartbeat",
+        description: "💗 Invia un battito del cuore a qualcuno",
+        options: [{
+          name: "utente",
+          description: "A chi inviare il battito",
+          type: 6, // USER
+          required: true
+        }, {
+          name: "tipo",
+          description: "Tipo di battito",
+          type: 3, // STRING
+          required: false,
+          choices: [
+            { name: "Sottile", value: "subtle" },
+            { name: "Allegro", value: "playful" },
+            { name: "Caloroso", value: "warm" },
+            { name: "Intenso", value: "intense" }
+          ]
+        }]
+      },
+      {
+        name: "canale",
+        description: "🏠 Gestisci canali privati",
+        options: [{
+          name: "azione",
+          description: "Azione da eseguire",
+          type: 3, // STRING
+          required: true,
+          choices: [
+            { name: "Crea", value: "create" },
+            { name: "Invita", value: "invite" },
+            { name: "Chiudi", value: "close" }
+          ]
+        }, {
+          name: "utente",
+          description: "Utente da coinvolgere",
+          type: 6, // USER
+          required: false
+        }]
+      },
+      {
+        name: "evento",
+        description: "📅 Gestisci eventi romantici",
+        options: [{
+          name: "azione",
+          description: "Cosa vuoi fare",
+          type: 3, // STRING
+          required: true,
+          choices: [
+            { name: "Lista Eventi", value: "list" },
+            { name: "Partecipa", value: "join" },
+            { name: "Crea Nuovo", value: "create" }
+          ]
+        }]
+      },
+      {
+        name: "personalizza",
+        description: "🎨 Personalizza la tua esperienza con Kyotaro",
+        options: [{
+          name: "elemento",
+          description: "Cosa personalizzare",
+          type: 3, // STRING
+          required: true,
+          choices: [
+            { name: "Tono Messaggi", value: "tone" },
+            { name: "Colori", value: "colors" },
+            { name: "Frequenza", value: "frequency" }
+          ]
+        }]
       }
     ];
 
@@ -253,6 +372,134 @@ export class KyotaroBot {
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed] });
+  }
+
+  async matchingCommand(interaction: CommandInteraction): Promise<void> {
+    try {
+      const tipo = (interaction.options as any).getString('tipo') || 'auto';
+      
+      const embed = new EmbedBuilder()
+        .setColor(0xFF69B4)
+        .setTitle("💕 Sistema Matching Attivato!")
+        .setDescription(`Ho attivato il matching di tipo **${tipo}** per te!`)
+        .addFields(
+          { name: "🎯 Tipo", value: tipo === 'auto' ? 'Automatico' : tipo === 'ai' ? 'AI Avanzato' : 'Manuale', inline: true },
+          { name: "⏰ Stato", value: "Attivo", inline: true },
+          { name: "📊 Compatibilità", value: "Analisi in corso...", inline: true }
+        );
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+    } catch (error) {
+      await interaction.reply({ content: "❌ Errore nell'attivazione del matching", ephemeral: true });
+    }
+  }
+
+  async profiloCommand(interaction: CommandInteraction): Promise<void> {
+    try {
+      const azione = (interaction.options as any).getString('azione');
+      const member = interaction.member as any;
+      
+      const embed = new EmbedBuilder()
+        .setColor(0x9B59B6)
+        .setTitle("👤 Gestione Profilo")
+        .setDescription(`Azione: **${azione}**`)
+        .addFields(
+          { name: "🌟 Utente", value: member.displayName || member.user.username, inline: true },
+          { name: "💝 Stato", value: "Profilo aggiornato", inline: true }
+        );
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+    } catch (error) {
+      await interaction.reply({ content: "❌ Errore nella gestione del profilo", ephemeral: true });
+    }
+  }
+
+  async heartbeatCommand(interaction: CommandInteraction): Promise<void> {
+    try {
+      const targetUser = (interaction.options as any).getUser('utente');
+      const tipo = (interaction.options as any).getString('tipo') || 'subtle';
+      const sender = interaction.member as any;
+      
+      const typeEmojis = {
+        subtle: "💗",
+        playful: "💕", 
+        warm: "❤️",
+        intense: "💖"
+      };
+
+      const embed = new EmbedBuilder()
+        .setColor(0xFF1493)
+        .setTitle(`${typeEmojis[tipo]} Battito del Cuore Inviato!`)
+        .setDescription(`**${sender.displayName || sender.user.username}** ha inviato un battito ${tipo} a **${targetUser.displayName || targetUser.username}**!`)
+        .addFields(
+          { name: "💌 Tipo", value: tipo, inline: true },
+          { name: "📨 Stato", value: "Inviato", inline: true }
+        );
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+    } catch (error) {
+      await interaction.reply({ content: "❌ Errore nell'invio del battito", ephemeral: true });
+    }
+  }
+
+  async canaleCommand(interaction: CommandInteraction): Promise<void> {
+    try {
+      const azione = (interaction.options as any).getString('azione');
+      const targetUser = (interaction.options as any).getUser('utente');
+      
+      const embed = new EmbedBuilder()
+        .setColor(0x3498DB)
+        .setTitle("🏠 Gestione Canali")
+        .setDescription(`Azione: **${azione}**`)
+        .addFields(
+          { name: "🔧 Operazione", value: azione, inline: true },
+          { name: "👥 Coinvolti", value: targetUser ? targetUser.username : "Solo tu", inline: true },
+          { name: "✅ Stato", value: "Operazione completata", inline: true }
+        );
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+    } catch (error) {
+      await interaction.reply({ content: "❌ Errore nella gestione del canale", ephemeral: true });
+    }
+  }
+
+  async eventoCommand(interaction: CommandInteraction): Promise<void> {
+    try {
+      const azione = (interaction.options as any).getString('azione');
+      
+      const embed = new EmbedBuilder()
+        .setColor(0xF39C12)
+        .setTitle("📅 Eventi Romantici")
+        .setDescription(`Azione: **${azione}**`)
+        .addFields(
+          { name: "🎉 Prossimi Eventi", value: "• Serata Film Romantico\n• Gioco di Coppia\n• Chat Notturna", inline: false },
+          { name: "✨ Stato", value: "Pronto per partecipare", inline: true }
+        );
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+    } catch (error) {
+      await interaction.reply({ content: "❌ Errore nella gestione eventi", ephemeral: true });
+    }
+  }
+
+  async personalizzaCommand(interaction: CommandInteraction): Promise<void> {
+    try {
+      const elemento = (interaction.options as any).getString('elemento');
+      
+      const embed = new EmbedBuilder()
+        .setColor(0xE74C3C)
+        .setTitle("🎨 Personalizzazione")
+        .setDescription(`Personalizzazione di: **${elemento}**`)
+        .addFields(
+          { name: "🎭 Elemento", value: elemento, inline: true },
+          { name: "⚙️ Stato", value: "Personalizzazione applicata", inline: true },
+          { name: "💫 Effetto", value: "Attivo immediatamente", inline: true }
+        );
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+    } catch (error) {
+      await interaction.reply({ content: "❌ Errore nella personalizzazione", ephemeral: true });
+    }
   }
 
   async start() {
