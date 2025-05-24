@@ -1645,7 +1645,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  app.get('/api/auth/discord/callback', async (req, res) => {
+  // Gestisci il callback OAuth2 sia su /auth che su /api/auth/discord/callback
+  const handleOAuthCallback = async (req: any, res: any) => {
     console.log('🔐 OAuth2 Callback ricevuto:', { code: !!req.query.code, state: req.query.state });
     
     const { code, state } = req.query;
@@ -1787,7 +1788,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Errore OAuth2:', error);
       res.status(500).json({ error: 'Errore interno durante autenticazione' });
     }
-  });
+  };
+
+  // Registra il callback sia su /auth che su /api/auth/discord/callback
+  app.get('/auth', handleOAuthCallback);
+  app.get('/api/auth/discord/callback', handleOAuthCallback);
 
   // Endpoint per testare WebSocket
   app.post('/api/websocket/test', (req, res) => {
