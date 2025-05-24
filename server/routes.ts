@@ -1721,11 +1721,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // APPROVE MODERATION ITEM
   app.post("/api/admin/approve-moderation", async (req, res) => {
     try {
+      console.log("🔧 Endpoint approve-moderation chiamato con:", req.body);
       const { itemId, type, userId, action } = req.body;
       
       if (!botInstance) {
+        console.log("❌ Bot instance non disponibile");
         return res.status(503).json({ error: 'Bot non disponibile' });
       }
+      
+      console.log("✅ Bot instance disponibile, procedendo...")
 
       let result = {};
       
