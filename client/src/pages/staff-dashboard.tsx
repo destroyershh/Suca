@@ -27,11 +27,15 @@ export default function StaffDashboard() {
   // === MUTAZIONI PER PULSANTI FUNZIONALI ===
   
   const stealthModeMutation = useMutation({
-    mutationFn: (enabled: boolean) => apiRequest("/api/admin/stealth-mode", {
-      method: "POST",
-      body: { enabled }
-    }),
-    onSuccess: (data) => {
+    mutationFn: async (enabled: boolean) => {
+      const response = await fetch("/api/admin/stealth-mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled })
+      });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
       toast({
         title: "✅ Modalità Stealth",
         description: data.stealthMode ? "Modalità stealth attivata" : "Modalità stealth disattivata"
@@ -40,7 +44,10 @@ export default function StaffDashboard() {
   });
 
   const backupMutation = useMutation({
-    mutationFn: () => apiRequest("/api/admin/backup", { method: "POST" }),
+    mutationFn: async () => {
+      const response = await fetch("/api/admin/backup", { method: "POST" });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "✅ Backup Completato",
@@ -50,7 +57,10 @@ export default function StaffDashboard() {
   });
 
   const restartBotMutation = useMutation({
-    mutationFn: () => apiRequest("/api/admin/restart-bot", { method: "POST" }),
+    mutationFn: async () => {
+      const response = await fetch("/api/admin/restart-bot", { method: "POST" });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "🤖 Bot Riavviato",
@@ -61,7 +71,10 @@ export default function StaffDashboard() {
   });
 
   const optimizeDbMutation = useMutation({
-    mutationFn: () => apiRequest("/api/admin/optimize-db", { method: "POST" }),
+    mutationFn: async () => {
+      const response = await fetch("/api/admin/optimize-db", { method: "POST" });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "🚀 Database Ottimizzato",
@@ -71,8 +84,14 @@ export default function StaffDashboard() {
   });
 
   const forceMatchMutation = useMutation({
-    mutationFn: (data: { user1: string; user2: string }) => 
-      apiRequest("/api/admin/force-match", { method: "POST", body: data }),
+    mutationFn: async (data: { user1: string; user2: string }) => {
+      const response = await fetch("/api/admin/force-match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "💕 Match Forzato",
@@ -83,7 +102,10 @@ export default function StaffDashboard() {
   });
 
   const recalculateAffinitiesMutation = useMutation({
-    mutationFn: () => apiRequest("/api/admin/recalculate", { method: "POST" }),
+    mutationFn: async () => {
+      const response = await fetch("/api/admin/recalculate", { method: "POST" });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "🔄 Affinità Ricalcolate",
@@ -94,8 +116,11 @@ export default function StaffDashboard() {
   });
 
   const exportReportMutation = useMutation({
-    mutationFn: () => apiRequest("/api/admin/export-report", { method: "POST" }),
-    onSuccess: (data) => {
+    mutationFn: async () => {
+      const response = await fetch("/api/admin/export-report", { method: "POST" });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
       toast({
         title: "📊 Report Esportato",
         description: "Report salvato con successo"
@@ -632,21 +657,41 @@ export default function StaffDashboard() {
                           Le tue azioni non verranno registrate nei log pubblici
                         </p>
                       </div>
-                      <Button variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                      <Button 
+                        variant="outline" 
+                        className="border-red-300 text-red-700 hover:bg-red-50"
+                        onClick={() => stealthModeMutation.mutate(true)}
+                        disabled={stealthModeMutation.isPending}
+                      >
                         🔴 Attiva
                       </Button>
                     </div>
                     
                     <div className="space-y-3">
-                      <Button variant="outline" className="w-full justify-start">
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start"
+                        onClick={() => backupMutation.mutate()}
+                        disabled={backupMutation.isPending}
+                      >
                         <Download className="w-4 h-4 mr-3" />
                         Backup Completo Sistema
                       </Button>
-                      <Button variant="outline" className="w-full justify-start">
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start"
+                        onClick={() => restartBotMutation.mutate()}
+                        disabled={restartBotMutation.isPending}
+                      >
                         <RefreshCw className="w-4 h-4 mr-3" />
                         Riavvio Bot
                       </Button>
-                      <Button variant="outline" className="w-full justify-start">
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start"
+                        onClick={() => optimizeDbMutation.mutate()}
+                        disabled={optimizeDbMutation.isPending}
+                      >
                         <Zap className="w-4 h-4 mr-3" />
                         Ottimizza Database
                       </Button>
