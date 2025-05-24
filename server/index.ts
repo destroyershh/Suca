@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { kyotaroBot } from "./discord-bot";
+import { KyotaroBot } from "./discord-bot-clean";
 
 const app = express();
 app.use(express.json());
@@ -71,7 +71,8 @@ app.use((req, res, next) => {
 
   // Avvia Kyotaro Bot Discord
   try {
-    await kyotaroBot.login();
+    const kyotaroBot = new KyotaroBot();
+    await kyotaroBot.start();
     log("🌸 Kyotaro Bot connesso a Discord con successo!");
   } catch (error) {
     log("❌ Errore nella connessione di Kyotaro Bot a Discord:");
