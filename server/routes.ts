@@ -1745,87 +1745,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('Errore verifica ruoli, usando default user:', error);
       }
 
-      // Crea una pagina HTML di reindirizzamento automatico
-      const redirectHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>Autenticazione Completata - Kyotaro 🌸</title>
-          <meta charset="utf-8">
-          <style>
-            body {
-              font-family: 'Inter', sans-serif;
-              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-              color: white;
-              text-align: center;
-              padding: 50px 20px;
-              margin: 0;
-            }
-            .container {
-              max-width: 500px;
-              margin: 0 auto;
-              background: rgba(255,255,255,0.1);
-              padding: 40px;
-              border-radius: 20px;
-              backdrop-filter: blur(10px);
-            }
-            .success-icon { font-size: 60px; margin-bottom: 20px; }
-            h1 { margin: 20px 0; }
-            .user-info {
-              background: rgba(255,255,255,0.2);
-              padding: 20px;
-              border-radius: 10px;
-              margin: 20px 0;
-            }
-            .spinner {
-              border: 3px solid rgba(255,255,255,0.3);
-              border-top: 3px solid white;
-              border-radius: 50%;
-              width: 40px;
-              height: 40px;
-              animation: spin 1s linear infinite;
-              margin: 20px auto;
-            }
-            @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-          </style>
-          <script>
-            // Invia notifica WebSocket se possibile
-            try {
-              const ws = new WebSocket('${req.protocol === 'https' ? 'wss' : 'ws'}://${req.get('host')}/ws');
-              ws.onopen = () => {
-                ws.send(JSON.stringify({
-                  type: 'user_authenticated',
-                  user: ${JSON.stringify(userData)},
-                  accessLevel: '${accessLevel}',
-                  timestamp: new Date().toISOString()
-                }));
-              };
-            } catch (e) { console.log('WebSocket non disponibile'); }
-            
-            // Reindirizzamento automatico dopo 3 secondi
-            setTimeout(() => {
-              window.location.href = '${redirectUrl}';
-            }, 3000);
-          </script>
-        </head>
-        <body>
-          <div class="container">
-            <div class="success-icon">🌸</div>
-            <h1>Autenticazione Completata!</h1>
-            <div class="user-info">
-              <h3>Benvenuto ${userData.username}!</h3>
-              <p><strong>Livello Accesso:</strong> ${accessLevel}</p>
-              <p><strong>Reindirizzamento a:</strong> ${redirectUrl === '/staff' ? 'Dashboard Staff' : 'Dashboard Utente'}</p>
-            </div>
-            <div class="spinner"></div>
-            <p>Reindirizzamento automatico in corso...</p>
-            <p><small>Se non vieni reindirizzato, <a href="${redirectUrl}" style="color: #ffeb3b;">clicca qui</a></small></p>
-          </div>
-        </body>
-        </html>
-      `;
+      console.log('✅ Autenticazione completata per:', userData.username);
+      console.log('🎯 Ruolo assegnato:', accessLevel);
+      console.log('🔄 Reindirizzando a:', redirectUrl);
 
-      res.send(redirectHtml);
+      // Crea dati di autenticazione
+      const authData = {
+        id: userData.id,
+        username: userData.username,
+        discriminator: userData.discriminator,
+        avatar: userData.avatar,
+        role: accessLevel,
+        timestamp: Date.now()
+      };
+
+      // Codifica i dati per il frontend
+      const authToken = Buffer.from(JSON.stringify(authData)).toString('base64');
+      
+      // Reindirizza alla dashboard corretta con i dati di autenticazione
+      const finalRedirectUrl = `${redirectUrl}?auth=${authToken}&success=true`;
+      
+      console.log('🚀 Redirect finale a:', finalRedirectUrl);
+      
+      // Reindirizzamento HTTP standard
+      res.redirect(finalRedirectUrl);
 
     } catch (error) {
       console.error('Errore OAuth2:', error);
