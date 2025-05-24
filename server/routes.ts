@@ -1281,49 +1281,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Bot non trovato nel server" });
       }
 
+      // Ottieni il client ID del bot
+      const clientId = botInstance.getClient().user?.id;
+      
+      // Link di invito con TUTTI i permessi di moderazione
+      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048`;
+      
       // Check current permissions
       const permissions = botMember.permissions;
-      const requiredPermissions = [
-        'BanMembers',
-        'KickMembers', 
-        'ModerateMembers',
-        'ManageMessages',
-        'ManageRoles',
-        'ViewChannel',
-        'SendMessages'
-      ];
+      
+      const permissionChecks = {
+        'BAN_MEMBERS': permissions.has('BanMembers'),
+        'KICK_MEMBERS': permissions.has('KickMembers'), 
+        'MODERATE_MEMBERS': permissions.has('ModerateMembers'),
+        'MANAGE_MESSAGES': permissions.has('ManageMessages'),
+        'MANAGE_ROLES': permissions.has('ManageRoles'),
+        'ADMINISTRATOR': permissions.has('Administrator')
+      };
 
-      const missingPermissions = requiredPermissions.filter(perm => !permissions.has(perm as any));
+      const hasAllPermissions = Object.values(permissionChecks).some(Boolean) || permissions.has('Administrator');
       
-      // Genera un link di invito con i permessi necessari
-      const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=${botInstance.getClient().user?.id}&permissions=1099511627830&scope=bot`;
-      
-      if (missingPermissions.length > 0) {
-        res.json({
-          success: false,
-          message: `⚠️ Permessi mancanti: ${missingPermissions.join(', ')}\n\n🔧 **SOLUZIONE AUTOMATICA:**\n1. Clicca su questo link per re-invitare il bot con tutti i permessi: ${inviteUrl}\n2. Oppure vai in Impostazioni Server → Ruoli → @Kyotaro e attiva: Ban Members, Kick Members, Timeout Members, Manage Messages, Manage Roles`,
-          missingPermissions,
-          botRole: botMember.roles.highest.name,
-          hasAdminPermissions: permissions.has('Administrator'),
-          inviteUrl,
-          instructions: [
-            "Vai in Impostazioni Server Discord",
-            "Clicca su 'Ruoli' nel menu laterale",
-            "Trova il ruolo '@Kyotaro' (o il nome del bot)",
-            "Attiva questi permessi: Ban Members, Kick Members, Moderate Members, Manage Messages",
-            "Salva le modifiche"
-          ]
-        });
-      } else {
-        res.json({
-          success: true,
-          message: "✅ Tutti i permessi necessari sono configurati correttamente! Il bot può ora bannare, kickare e moderare utenti.",
-          permissions: requiredPermissions,
-          botRole: botMember.roles.highest.name,
-          botPosition: botMember.roles.highest.position,
-          canModerate: true
-        });
-      }
+      res.json({
+        success: hasAllPermissions,
+        message: hasAllPermissions 
+          ? "✅ Il bot ha i permessi necessari per la moderazione!"
+          : "❌ Il bot necessita di permessi aggiuntivi per funzionare correttamente.",
+        inviteUrl,
+        permissionChecks,
+        botRole: botMember.roles.highest.name,
+        botPosition: botMember.roles.highest.position,
+        currentPermissions: permissions.bitfield.toString(),
+        instructions: [
+          `1. Clicca questo link: ${inviteUrl}`,
+          "2. Autorizza il bot con i nuovi permessi",
+          "3. Il bot avrà automaticamente tutti i permessi necessari",
+          "OPPURE:",
+          "4. Vai in Impostazioni Server → Ruoli → @Kyotaro",
+          "5. Attiva: Administrator (o tutti i permessi di moderazione)"
+        ]
+      });
     } catch (error: any) {
       console.error("Errore verifica permessi:", error);
       res.status(500).json({ error: error.message });

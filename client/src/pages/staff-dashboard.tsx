@@ -606,31 +606,28 @@ export default function StaffDashboard() {
                           const response = await fetch('/api/moderation/setup-bot-permissions');
                           const data = await response.json();
                           
-                          if (!data.success && data.instructions) {
-                            // Mostra istruzioni dettagliate
-                            const instructionsText = data.instructions.join('\n• ');
+                          // Mostra sempre il link di invito
+                          if (data.inviteUrl) {
+                            // Copia automaticamente il link negli appunti
+                            navigator.clipboard.writeText(data.inviteUrl);
+                            
+                            // Mostra il toast con il link completo
                             toast({
-                              title: "🔧 Come Risolvere i Permessi",
-                              description: `• ${instructionsText}\n\nOppure usa questo link per re-invitare il bot con tutti i permessi: ${data.inviteUrl}`,
-                              variant: "destructive",
+                              title: data.success ? "✅ Permessi Verificati" : "🔧 Link di Risoluzione Automatica",
+                              description: `Link copiato negli appunti! Incollalo nel browser:\n\n${data.inviteUrl}\n\nQuesto link reinviterà il bot con TUTTI i permessi necessari per la moderazione.`,
+                              variant: data.success ? "default" : "destructive",
                             });
                             
-                            // Copia automaticamente il link negli appunti
-                            if (data.inviteUrl) {
-                              navigator.clipboard.writeText(data.inviteUrl);
-                              setTimeout(() => {
-                                toast({
-                                  title: "📋 Link Copiato",
-                                  description: "Link di invito bot copiato negli appunti! Incollalo nel browser per re-invitare il bot con i permessi corretti.",
-                                });
-                              }, 1000);
-                            }
-                          } else {
-                            toast({
-                              title: data.success ? "✅ Permessi Configurati" : "❌ Errore Permessi",
-                              description: data.message,
-                              variant: data.success ? "default" : "destructive"
-                            });
+                            // Apri automaticamente il link
+                            setTimeout(() => {
+                              window.open(data.inviteUrl, '_blank');
+                            }, 2000);
+                          }
+                          
+                          // Mostra anche informazioni dettagliate
+                          if (data.permissionChecks) {
+                            console.log("Permessi attuali del bot:", data.permissionChecks);
+                            console.log("Link di invito:", data.inviteUrl);
                           }
                         }}
                         className="w-full bg-green-500 hover:bg-green-600"
