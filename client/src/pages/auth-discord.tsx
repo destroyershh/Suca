@@ -118,7 +118,7 @@ export default function AuthDiscord() {
   const initiateDiscordAuth = () => {
     const clientId = '1375518167832723476';
     const redirectUri = encodeURIComponent(`${window.location.origin}/api/auth/discord/callback`);
-    const scope = encodeURIComponent('identify guilds');
+    const scope = encodeURIComponent('');
     const state = Math.random().toString(36).substring(7);
     
     const authUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${state}`;
