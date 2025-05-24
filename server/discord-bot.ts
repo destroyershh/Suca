@@ -11244,6 +11244,139 @@ export class KyotaroBot {
     };
     return nomi[tipo] || 'Evento Speciale';
   }
+
+  // === HANDLER AUTO-FIX SISTEMA ===
+  private async handleAutoFixCommand(interaction: any): Promise<void> {
+    try {
+      await interaction.deferReply({ ephemeral: true });
+
+      const embed = new EmbedBuilder()
+        .setTitle('🔧 Auto-Fix Sistema - Diagnosi in Corso...')
+        .setColor(0xffa500)
+        .setDescription('🔍 **Avvio diagnosi automatica completa del sistema**\n\nControllo errori, performance, memoria e connessioni...')
+        .addFields([
+          {
+            name: '📊 Fasi Diagnosi',
+            value: '• Analisi bug detection system\n• Controllo errori TypeScript\n• Verifica connessioni database\n• Pulizia memoria e cache\n• Risoluzione funzioni duplicate',
+            inline: true
+          },
+          {
+            name: '🛠️ Auto-Fix Disponibili',
+            value: '• Garbage collection automatica\n• Correzione errori comuni\n• Ottimizzazione performance\n• Riavvio intelligente',
+            inline: true
+          }
+        ])
+        .setTimestamp();
+
+      await interaction.editReply({ embeds: [embed] });
+
+      // Esegui diagnosi completa
+      const diagnosisResult = await autoFixSystem.performFullDiagnosis();
+
+      // Colore basato sul risultato
+      const resultColor = diagnosisResult.success ? 0x00ff00 : 0xff0000;
+      const statusIcon = diagnosisResult.success ? '✅' : '❌';
+
+      const resultEmbed = new EmbedBuilder()
+        .setTitle(`${statusIcon} Auto-Fix Sistema - Risultati`)
+        .setColor(resultColor)
+        .setDescription(`${diagnosisResult.message}\n\n🔧 **Errori Risolti**: ${diagnosisResult.errorsFixed}\n🔄 **Riavvio Necessario**: ${diagnosisResult.needsRestart ? 'Sì' : 'No'}`)
+        .addFields([
+          {
+            name: '📝 Azioni Eseguite',
+            value: diagnosisResult.actions.length > 0 ? diagnosisResult.actions.slice(0, 10).join('\n') : 'Nessuna azione necessaria',
+            inline: false
+          }
+        ])
+        .setTimestamp();
+
+      if (diagnosisResult.actions.length > 10) {
+        resultEmbed.addFields([
+          {
+            name: '📋 Azioni Aggiuntive',
+            value: `... e altre ${diagnosisResult.actions.length - 10} azioni`,
+            inline: false
+          }
+        ]);
+      }
+
+      const row = new ActionRowBuilder();
+      
+      if (diagnosisResult.needsRestart) {
+        row.addComponents(
+          new ButtonBuilder()
+            .setCustomId('auto_fix_restart')
+            .setLabel('🔄 Riavvia Server')
+            .setStyle(ButtonStyle.Danger),
+          new ButtonBuilder()
+            .setCustomId('auto_fix_report')
+            .setLabel('📋 Report Completo')
+            .setStyle(ButtonStyle.Secondary)
+        );
+      } else {
+        row.addComponents(
+          new ButtonBuilder()
+            .setCustomId('auto_fix_report')
+            .setLabel('📋 Report Completo')
+            .setStyle(ButtonStyle.Secondary),
+          new ButtonBuilder()
+            .setCustomId('auto_fix_stats')
+            .setLabel('📊 Statistiche Sistema')
+            .setStyle(ButtonStyle.Primary)
+        );
+      }
+
+      await interaction.editReply({ embeds: [resultEmbed], components: [row] });
+
+    } catch (error) {
+      console.error('Errore comando auto_fix:', error);
+      bugDetectionSystem.captureError(error as Error, {
+        command: 'auto_fix',
+        userId: interaction.user?.id,
+        type: 'command_error'
+      });
+      
+      const errorEmbed = new EmbedBuilder()
+        .setTitle('❌ Errore Auto-Fix')
+        .setColor(0xff0000)
+        .setDescription('Si è verificato un errore durante l\'auto-diagnosi del sistema.')
+        .setTimestamp();
+
+      await interaction.editReply({ embeds: [errorEmbed] });
+    }
+  }
+
+  // === HANDLER BUG REPORT SISTEMA ===
+  private async handleBugReportCommand(interaction: any): Promise<void> {
+    try {
+      const personalizzazione = await personalizationManager.getPersonalization(interaction.user.id, 'bug_report');
+      const health = bugDetectionSystem.getSystemHealth();
+      const bugs = bugDetectionSystem.getUnresolvedBugs();
+      
+      let statusColor = 0x00ff00;
+      let statusIcon = '✅';
+      
+      if (health.status === 'warning') {
+        statusColor = 0xffaa00;
+        statusIcon = '⚠️';
+      } else if (health.status === 'critical') {
+        statusColor = 0xff0000;
+        statusIcon = '🚨';
+      }
+
+      const embed = new EmbedBuilder()
+        .setTitle(`${statusIcon} Sistema Bug Detection - Kyotaro`)
+        .setColor(statusColor)
+        .setDescription(`${personalizzazione.messaggi.bug_report || '🔍 **Sistema di rilevamento automatico bug attivo**'}\n\n📊 **Stato Sistema**: ${health.status.toUpperCase()}\n🐛 **Bug Totali**: ${health.totalBugs}\n⚠️ **Bug Non Risolti**: ${health.unresolvedBugs}\n🚨 **Bug Critici**: ${health.criticalBugs}\n💾 **Memoria**: ${health.memoryUsage?.toFixed(1) || 0}MB`)
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+
+    } catch (error) {
+      console.error('Errore comando bug_report:', error);
+      await this.sendErrorMessage(interaction, 'Errore durante la generazione del report bug.');
+    }
+  }
 }
 
 // Export singleton instance
