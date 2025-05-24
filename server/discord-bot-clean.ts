@@ -3,7 +3,7 @@ import { storage } from "./storage";
 
 export class KyotaroBot {
   private client: Client;
-  private guildId: string | null = null;
+  private guildId: string = "1375524486090068048"; // Server ID configurato
 
   constructor() {
     this.client = new Client({

@@ -18,6 +18,7 @@ export interface IStorage {
   updateUserRole(userId: number, role: string): Promise<void>;
   getUserInteractionCount(userId: number): Promise<number>;
   getUserAffinityCount(userId: number): Promise<number>;
+  getAllUsers(): Promise<User[]>;
 
   // Server operations
   createServer(insertServer: InsertServer): Promise<Server>;
@@ -654,6 +655,10 @@ export class DatabaseStorage implements IStorage {
       console.error("Errore nella chiusura del canale:", error);
       throw error;
     }
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
   }
 }
 
