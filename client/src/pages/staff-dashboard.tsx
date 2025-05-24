@@ -598,8 +598,20 @@ export default function StaffDashboard() {
                                   body: JSON.stringify(requestBody)
                                 });
                                 
-                                const data = await response.json();
-                                console.log("🔧 Response data:", data);
+                                console.log("🔧 Response status:", response.status);
+                                console.log("🔧 Response headers:", response.headers.get('content-type'));
+                                
+                                const responseText = await response.text();
+                                console.log("🔧 Raw response:", responseText);
+                                
+                                let data;
+                                try {
+                                  data = JSON.parse(responseText);
+                                  console.log("🔧 Parsed data:", data);
+                                } catch (parseError) {
+                                  console.error("❌ JSON parse error:", parseError);
+                                  throw new Error(`Risposta non valida dal server: ${responseText.substring(0, 100)}`);
+                                }
                                 
                                 if (response.ok && data.success) {
                                   toast({
@@ -648,8 +660,20 @@ export default function StaffDashboard() {
                                   body: JSON.stringify(requestBody)
                                 });
                                 
-                                const data = await response.json();
-                                console.log("🔧 Response data:", data);
+                                console.log("🔧 Response status:", response.status);
+                                console.log("🔧 Response headers:", response.headers.get('content-type'));
+                                
+                                const responseText = await response.text();
+                                console.log("🔧 Raw response:", responseText);
+                                
+                                let data;
+                                try {
+                                  data = JSON.parse(responseText);
+                                  console.log("🔧 Parsed data:", data);
+                                } catch (parseError) {
+                                  console.error("❌ JSON parse error:", parseError);
+                                  throw new Error(`Risposta non valida dal server: ${responseText.substring(0, 100)}`);
+                                }
                                 
                                 if (response.ok && data.success) {
                                   toast({
