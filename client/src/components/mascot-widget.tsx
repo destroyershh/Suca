@@ -102,9 +102,16 @@ export function MascotWidget() {
     onSuccess: (data) => {
       console.log('🎭 Daily tip success:', data);
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
+      
+      // Multiple fallbacks to handle different response formats
+      const message = data?.tip?.message || 
+                     data?.message || 
+                     data?.tip || 
+                     "💡 Suggerimento del giorno: Controlla sempre il contesto prima di moderare!";
+      
       toast({
         title: "💡 Consiglio del Giorno",
-        description: data.tip?.message || data.message || "Ecco il tuo consiglio!",
+        description: message,
       });
     },
     onError: (error) => {
@@ -122,16 +129,27 @@ export function MascotWidget() {
     mutationFn: async () => {
       const response = await fetch('/api/mascot/joke');
       if (!response.ok) throw new Error('Failed to get joke');
-      return response.json();
+      const data = await response.json();
+      console.log('🎭 Joke response:', data);
+      return data;
     },
     onSuccess: (data) => {
+      console.log('🎭 Joke success:', data);
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
+      
+      // Multiple fallbacks to handle different response formats
+      const message = data?.joke?.message || 
+                     data?.message || 
+                     data?.joke || 
+                     "😄 Perché i moderatori amano i fiori? Perché sanno quando è il momento di 'potare'! 🌸✂️";
+      
       toast({
         title: "😄 Barzelletta",
-        description: data.joke?.message || "Ecco una barzelletta per te!",
+        description: message,
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('🎭 Joke error:', error);
       toast({
         title: "❌ Errore",
         description: "Impossibile ottenere la barzelletta",
@@ -152,6 +170,7 @@ export function MascotWidget() {
       return response.json();
     },
     onSuccess: (data, context) => {
+      console.log('🎭 Contextual response success:', data, context);
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
       const contextNames = {
         happy: "😊 Supporto per stato felice",
@@ -159,9 +178,16 @@ export function MascotWidget() {
         confused: "🤔 Aiuto per confusione",
         bored: "😴 Supporto per noia"
       };
+      
+      // Multiple fallbacks to handle different response formats
+      const message = data?.response?.message || 
+                     data?.message || 
+                     data?.response || 
+                     "🌸 Ecco una risposta personalizzata per il tuo stato emotivo!";
+      
       toast({
         title: contextNames[context as keyof typeof contextNames] || "🤖 Risposta Mascotte",
-        description: data.response?.message || "Ecco una risposta personalizzata per te!",
+        description: message,
       });
     },
     onError: () => {
