@@ -898,6 +898,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/mascot/daily-tip", async (req, res) => {
     try {
       const dailyTip = mascotAssistant.getDailyTip();
+      console.log("🎭 Daily tip generato:", dailyTip);
       
       res.json({
         success: true,
@@ -905,7 +906,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error getting daily tip:", error);
-      res.status(500).json({ error: "Errore nel recupero del consiglio giornaliero" });
+      
+      // Fallback response
+      res.json({
+        success: true,
+        tip: {
+          id: Date.now().toString(),
+          type: 'tip',
+          message: '💡 Suggerimento del giorno: Controlla sempre il contesto prima di moderare!',
+          emoji: '💡',
+          timestamp: new Date()
+        }
+      });
     }
   });
 
@@ -913,6 +925,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/mascot/joke", async (req, res) => {
     try {
       const joke = mascotAssistant.getJoke();
+      console.log("🎭 Barzelletta generata:", joke);
       
       res.json({
         success: true,
@@ -920,7 +933,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error getting joke:", error);
-      res.status(500).json({ error: "Errore nel recupero della barzelletta" });
+      
+      // Fallback response
+      res.json({
+        success: true,
+        joke: {
+          id: Date.now().toString(),
+          type: 'joke',
+          message: '😄 Perché i moderatori amano i fiori? Perché sanno quando è il momento di "potare"! 🌸✂️',
+          emoji: '😄',
+          timestamp: new Date()
+        }
+      });
     }
   });
 
@@ -934,6 +958,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const response = mascotAssistant.getContextualResponse(context);
+      console.log("🎭 Risposta contestuale generata:", response);
       
       // Broadcast to WebSocket clients
       broadcastToClients({
@@ -950,7 +975,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error getting contextual response:", error);
-      res.status(500).json({ error: "Errore nel recupero della risposta contestuale" });
+      
+      // Fallback response based on context
+      const fallbackMessages = {
+        stressed: "🌸 Hey, respira profondamente! Io sono qui per aiutarti. Insieme possiamo gestire qualsiasi situazione! 💪✨",
+        confused: "🌸 Non preoccuparti se qualcosa non è chiaro! Siamo qui per imparare insieme. Quale parte ti confonde di più?",
+        happy: "🌸 Che bello vedere il tuo sorriso! La tua energia positiva rende tutto il server più luminoso! ✨",
+        bored: "🌸 Un po' di noia? Che ne dici se esploriamo nuove funzionalità della dashboard? C'è sempre qualcosa di nuovo da scoprire!"
+      };
+      
+      res.json({
+        success: true,
+        response: {
+          id: Date.now().toString(),
+          type: 'advice',
+          message: fallbackMessages[context as keyof typeof fallbackMessages] || fallbackMessages.happy,
+          emoji: '🌸',
+          timestamp: new Date()
+        },
+        context: context
+      });
     }
   });
 
