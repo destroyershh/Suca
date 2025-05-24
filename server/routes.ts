@@ -1790,6 +1790,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`✅ Moderazione approvata: ${type} per utente ${userId}`);
       
+      // Mark item as processed to remove it from queue
+      processedModerationItems.add(itemId);
+      
       res.json({
         success: true,
         message: `${type} approvato con successo`,
@@ -1813,6 +1816,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { itemId, type, userId, action } = req.body;
       
       console.log(`❌ Moderazione rifiutata: ${type} per utente ${userId}`);
+      
+      // Mark item as processed to remove it from queue
+      processedModerationItems.add(itemId);
       
       res.json({
         success: true,
