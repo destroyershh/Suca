@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { useToast } from '@/hooks/use-toast';
 import { Sparkles, Heart, Brain, Moon, RefreshCw, MessageCircle, Lightbulb, Smile } from 'lucide-react';
 
 interface MascotPersonality {
@@ -48,6 +49,7 @@ const interactionTypeIcons = {
 
 export function MascotWidget() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [selectedMascot, setSelectedMascot] = useState<string>('');
 
   // Get mascot status
@@ -95,8 +97,19 @@ export function MascotWidget() {
       if (!response.ok) throw new Error('Failed to get daily tip');
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
+      toast({
+        title: "💡 Consiglio del Giorno",
+        description: data.tip?.message || "Ecco il tuo consiglio!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "❌ Errore",
+        description: "Impossibile ottenere il consiglio",
+        variant: "destructive"
+      });
     }
   });
 
@@ -107,8 +120,19 @@ export function MascotWidget() {
       if (!response.ok) throw new Error('Failed to get joke');
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
+      toast({
+        title: "😄 Barzelletta",
+        description: data.joke?.message || "Ecco una barzelletta per te!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "❌ Errore",
+        description: "Impossibile ottenere la barzelletta",
+        variant: "destructive"
+      });
     }
   });
 
@@ -123,8 +147,25 @@ export function MascotWidget() {
       if (!response.ok) throw new Error('Failed to get contextual response');
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, context) => {
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
+      const contextNames = {
+        happy: "😊 Supporto per stato felice",
+        stressed: "😰 Supporto per stress",
+        confused: "🤔 Aiuto per confusione",
+        bored: "😴 Supporto per noia"
+      };
+      toast({
+        title: contextNames[context as keyof typeof contextNames] || "🤖 Risposta Mascotte",
+        description: data.response?.message || "Ecco una risposta personalizzata per te!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "❌ Errore",
+        description: "Impossibile ottenere la risposta personalizzata",
+        variant: "destructive"
+      });
     }
   });
 
