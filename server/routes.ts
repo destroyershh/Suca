@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from 'ws';
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserSchema, insertConfessionSchema, insertSuggestionSchema } from "@shared/schema";
@@ -9,6 +10,19 @@ import { moderationTools } from "./moderation-tools";
 
 // Variabile globale per il bot
 let botInstance: KyotaroBot | null = null;
+
+// WebSocket clients per comunicazione in tempo reale
+const wsClients = new Set<WebSocket>();
+
+// Funzione per broadcast a tutti i client WebSocket
+function broadcastToClients(data: any) {
+  const message = JSON.stringify(data);
+  wsClients.forEach(client => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+}
 
 export function setBotInstance(bot: KyotaroBot) {
   botInstance = bot;
@@ -1397,5 +1411,180 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // Aggiungi WebSocket Server per comunicazione real-time
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws: WebSocket) => {
+    console.log('🌸 Nuovo client WebSocket connesso');
+    wsClients.add(ws);
+    
+    // Invia messaggio di benvenuto
+    ws.send(JSON.stringify({
+      type: 'welcome',
+      message: 'Connesso al sistema Kyotaro in tempo reale! 🌸'
+    }));
+    
+    ws.on('message', (message: string) => {
+      try {
+        const data = JSON.parse(message);
+        console.log('📨 Messaggio WebSocket ricevuto:', data);
+        
+        // Gestisci diversi tipi di messaggi
+        switch (data.type) {
+          case 'dashboard_request':
+            // Richiesta di aggiornamento dashboard
+            broadcastToClients({
+              type: 'dashboard_update',
+              timestamp: new Date().toISOString(),
+              data: { message: 'Dashboard aggiornata!' }
+            });
+            break;
+            
+          case 'moderation_action':
+            // Azione di moderazione in tempo reale
+            broadcastToClients({
+              type: 'moderation_notification',
+              action: data.action,
+              target: data.target,
+              timestamp: new Date().toISOString()
+            });
+            break;
+            
+          case 'affinita_update':
+            // Aggiornamento affinità in tempo reale
+            broadcastToClients({
+              type: 'affinita_changed',
+              users: data.users,
+              score: data.score,
+              timestamp: new Date().toISOString()
+            });
+            break;
+        }
+      } catch (error) {
+        console.error('Errore parsing messaggio WebSocket:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      console.log('🌸 Client WebSocket disconnesso');
+      wsClients.delete(ws);
+    });
+    
+    ws.on('error', (error) => {
+      console.error('Errore WebSocket:', error);
+      wsClients.delete(ws);
+    });
+  });
+
+  // API per OAuth2 Discord
+  app.get('/api/auth/discord', (req, res) => {
+    const clientId = '1375518167832723476';
+    const redirectUri = encodeURIComponent(`${req.protocol}://${req.get('host')}/api/auth/discord/callback`);
+    const scope = encodeURIComponent('identify guilds');
+    const state = Math.random().toString(36).substring(7);
+    
+    const discordAuthUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${state}`;
+    
+    res.json({ 
+      authUrl: discordAuthUrl,
+      message: 'Usa questo URL per autenticarti con Discord' 
+    });
+  });
+
+  app.get('/api/auth/discord/callback', async (req, res) => {
+    const { code, state } = req.query;
+    
+    if (!code) {
+      return res.status(400).json({ error: 'Codice autorizzazione mancante' });
+    }
+
+    try {
+      // NOTA: Per completare OAuth2, serve il DISCORD_CLIENT_SECRET
+      const clientId = '1375518167832723476';
+      const clientSecret = process.env.DISCORD_CLIENT_SECRET;
+      
+      if (!clientSecret) {
+        return res.status(500).json({ 
+          error: 'DISCORD_CLIENT_SECRET non configurato',
+          message: 'Per completare l\'autenticazione OAuth2, è necessario configurare il client secret di Discord'
+        });
+      }
+
+      // Exchange code for access token
+      const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          grant_type: 'authorization_code',
+          code: code as string,
+          redirect_uri: `${req.protocol}://${req.get('host')}/api/auth/discord/callback`,
+        }),
+      });
+
+      const tokenData = await tokenResponse.json();
+      
+      if (!tokenResponse.ok) {
+        return res.status(400).json({ error: 'Errore ottenendo token', details: tokenData });
+      }
+
+      // Get user info
+      const userResponse = await fetch('https://discord.com/api/users/@me', {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+        },
+      });
+
+      const userData = await userResponse.json();
+      
+      if (!userResponse.ok) {
+        return res.status(400).json({ error: 'Errore ottenendo dati utente', details: userData });
+      }
+
+      // Broadcast login successful
+      broadcastToClients({
+        type: 'user_authenticated',
+        user: {
+          id: userData.id,
+          username: userData.username,
+          avatar: userData.avatar,
+          discriminator: userData.discriminator
+        },
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        user: userData,
+        message: 'Autenticazione Discord completata con successo! 🌸'
+      });
+
+    } catch (error) {
+      console.error('Errore OAuth2:', error);
+      res.status(500).json({ error: 'Errore interno durante autenticazione' });
+    }
+  });
+
+  // Endpoint per testare WebSocket
+  app.post('/api/websocket/test', (req, res) => {
+    const { message, type } = req.body;
+    
+    broadcastToClients({
+      type: type || 'test_message',
+      message: message || 'Test message da server! 🌸',
+      timestamp: new Date().toISOString()
+    });
+    
+    res.json({ 
+      success: true, 
+      message: 'Messaggio inviato a tutti i client WebSocket',
+      activeClients: wsClients.size
+    });
+  });
+
   return httpServer;
 }
