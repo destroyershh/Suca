@@ -541,23 +541,80 @@ export default function StaffDashboard() {
                     {/* Selettore Utente Dinamico */}
                     <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                       <h4 className="font-medium text-gray-900 dark:text-white mb-3">🎯 Seleziona Utente per Moderazione</h4>
+                      
+                      {/* Lista Membri Selezionabili */}
+                      <div className="space-y-2 mb-4">
+                        {allMembers?.members?.map((member: any) => (
+                          <div key={member.id} className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 rounded-lg border">
+                            <div className="flex items-center space-x-3">
+                              <img 
+                                src={member.avatar} 
+                                alt={member.username}
+                                className="w-8 h-8 rounded-full"
+                              />
+                              <div>
+                                <p className="font-medium text-gray-900 dark:text-white">{member.displayName}</p>
+                                <p className="text-sm text-gray-500">@{member.username}</p>
+                              </div>
+                            </div>
+                            <div className="flex space-x-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(member.id);
+                                  toast({
+                                    title: "📋 ID Copiato",
+                                    description: `ID di ${member.username} copiato negli appunti!`,
+                                  });
+                                }}
+                              >
+                                Copia ID
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="bg-red-500 hover:bg-red-600"
+                                onClick={() => {
+                                  banUserMutation.mutate({ 
+                                    userId: member.id, 
+                                    reason: `Ban manuale per ${member.username} via Dashboard Staff` 
+                                  });
+                                }}
+                              >
+                                Ban
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="bg-yellow-500 hover:bg-yellow-600"
+                                onClick={() => {
+                                  timeoutUserMutation.mutate({ 
+                                    userId: member.id, 
+                                    duration: 10, 
+                                    reason: `Timeout manuale per ${member.username}` 
+                                  });
+                                }}
+                              >
+                                Timeout
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
                       <Button 
                         onClick={async () => {
-                          const response = await fetch('/api/moderation/all-members');
+                          const response = await fetch('/api/moderation/setup-bot-permissions');
                           const data = await response.json();
-                          if (data.members && data.members.length > 0) {
-                            const membersList = data.members.map(m => `${m.username} (${m.displayName})`).join('\n');
-                            toast({
-                              title: "👥 Membri Trovati",
-                              description: `${data.count} membri reali nel server: ${data.serverName}`,
-                            });
-                            console.log("MEMBRI REALI:", data.members);
-                          }
+                          toast({
+                            title: data.success ? "✅ Permessi Configurati" : "❌ Errore Permessi",
+                            description: data.message,
+                            variant: data.success ? "default" : "destructive"
+                          });
                         }}
-                        className="w-full bg-blue-500 hover:bg-blue-600"
+                        className="w-full bg-green-500 hover:bg-green-600"
                       >
-                        <Users className="w-4 h-4 mr-2" />
-                        Mostra Tutti i Membri ({allMembers?.count || 0})
+                        <Shield className="w-4 h-4 mr-2" />
+                        Configura Permessi Bot
                       </Button>
                     </div>
 

@@ -1264,6 +1264,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // SETUP BOT PERMISSIONS
+  app.get("/api/moderation/setup-bot-permissions", async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      const botMember = guild.members.me;
+      if (!botMember) {
+        return res.status(404).json({ error: "Bot non trovato nel server" });
+      }
+
+      // Check current permissions
+      const permissions = botMember.permissions;
+      const requiredPermissions = [
+        'BanMembers',
+        'KickMembers', 
+        'ModerateMembers',
+        'ManageMessages',
+        'ManageRoles',
+        'ViewChannel',
+        'SendMessages'
+      ];
+
+      const missingPermissions = requiredPermissions.filter(perm => !permissions.has(perm as any));
+      
+      if (missingPermissions.length > 0) {
+        res.json({
+          success: false,
+          message: `Permessi mancanti: ${missingPermissions.join(', ')}. Vai nelle impostazioni del server Discord e assegna questi permessi al bot Kyotaro.`,
+          missingPermissions,
+          botRole: botMember.roles.highest.name,
+          hasAdminPermissions: permissions.has('Administrator')
+        });
+      } else {
+        res.json({
+          success: true,
+          message: "✅ Tutti i permessi necessari sono configurati correttamente!",
+          permissions: requiredPermissions,
+          botRole: botMember.roles.highest.name
+        });
+      }
+    } catch (error: any) {
+      console.error("Errore verifica permessi:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // CHECK USER ROLE FOR DASHBOARD ACCESS
+  app.get("/api/auth/check-role/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      const member = await guild.members.fetch(userId);
+      if (!member) {
+        return res.status(404).json({ error: "Membro non trovato" });
+      }
+
+      const roles = member.roles.cache.map(role => role.name.toLowerCase());
+      
+      let accessLevel = 'none';
+      if (roles.includes('owner') || member.id === guild.ownerId) {
+        accessLevel = 'owner';
+      } else if (roles.includes('admin') || roles.includes('administrator')) {
+        accessLevel = 'admin';  
+      } else if (roles.includes('moderatore') || roles.includes('mod')) {
+        accessLevel = 'moderator';
+      } else if (roles.includes('utente') || roles.includes('user')) {
+        accessLevel = 'user';
+      }
+
+      res.json({
+        userId: member.id,
+        username: member.user.username,
+        displayName: member.displayName,
+        accessLevel,
+        roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
+        canAccessStaffDashboard: ['owner', 'admin', 'moderator'].includes(accessLevel),
+        canAccessUserDashboard: ['owner', 'admin', 'moderator', 'user'].includes(accessLevel)
+      });
+    } catch (error: any) {
+      console.error("Errore verifica ruolo:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -174,13 +174,17 @@ export class KyotaroBot {
 
   async dashboardStaff(interaction: CommandInteraction): Promise<void> {
     const member = interaction.guild?.members.cache.get(interaction.user.id);
-    const isStaff = member?.permissions.has("ManageMessages") || 
-                   member?.permissions.has("Administrator") ||
-                   member?.roles.cache.some(role => 
-                     ["admin", "moderator", "mod", "staff"].some(name => 
-                       role.name.toLowerCase().includes(name)
-                     )
-                   );
+    if (!member) {
+      await interaction.reply({ content: "❌ Errore nel rilevare i tuoi ruoli", ephemeral: true });
+      return;
+    }
+
+    const roles = member.roles.cache.map(role => role.name.toLowerCase());
+    const isStaff = roles.some(role => 
+      ['owner', 'admin', 'administrator', 'moderatore', 'mod'].includes(role)
+    ) || member.permissions.has("ManageMessages") || 
+       member.permissions.has("Administrator") ||
+       member.id === interaction.guild?.ownerId;
 
     if (!isStaff) {
       const embed = new EmbedBuilder()
@@ -189,7 +193,7 @@ export class KyotaroBot {
         .setDescription("Non hai i permessi necessari per accedere alla dashboard staff.")
         .addFields({
           name: "Ruoli Richiesti",
-          value: "• Amministratore\n• Moderatore\n• Staff\n• Permesso `Gestisci Messaggi`",
+          value: "• @Owner\n• @Admin\n• @Moderatore\n• Permesso `Gestisci Messaggi`",
           inline: false
         })
         .setFooter({ text: "🛡️ Sistema di Sicurezza Kyotaro" })
