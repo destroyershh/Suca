@@ -1716,6 +1716,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // === MODERATION QUEUE ACTIONS ===
+  
+  // APPROVE MODERATION ITEM
+  app.post("/api/admin/approve-moderation", async (req, res) => {
+    try {
+      const { itemId, type, userId, action } = req.body;
+      
+      if (!botInstance) {
+        return res.status(503).json({ error: 'Bot non disponibile' });
+      }
+
+      let result = {};
+      
+      // Azioni specifiche basate sul tipo di richiesta moderazione
+      switch (type) {
+        case 'report':
+          // Approva il report - avvisa l'utente segnalato
+          result = await moderationTools.warnUser(userId, `Report approvato - ${itemId}`, 'SYSTEM_APPROVAL');
+          break;
+          
+        case 'appeal':
+          // Approva l'appeal - rimuovi mute se presente
+          result = await moderationTools.unmuteUser(userId, 'APPEAL_APPROVED');
+          break;
+          
+        case 'warning':
+          // Conferma il warning
+          result = await moderationTools.warnUser(userId, `Warning confermato - ${itemId}`, 'STAFF_APPROVED');
+          break;
+          
+        default:
+          result = { success: true, message: 'Azione approvata' };
+      }
+
+      console.log(`✅ Moderazione approvata: ${type} per utente ${userId}`);
+      
+      res.json({
+        success: true,
+        message: `${type} approvato con successo`,
+        itemId,
+        action: 'approved',
+        result,
+        serverName: "L'angolo Segreto"
+      });
+    } catch (error) {
+      console.error('Errore approvazione moderazione:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Errore nell\'approvazione della richiesta di moderazione' 
+      });
+    }
+  });
+
+  // REJECT MODERATION ITEM
+  app.post("/api/admin/reject-moderation", async (req, res) => {
+    try {
+      const { itemId, type, userId, action } = req.body;
+      
+      console.log(`❌ Moderazione rifiutata: ${type} per utente ${userId}`);
+      
+      res.json({
+        success: true,
+        message: `${type} rifiutato`,
+        itemId,
+        action: 'rejected',
+        reason: 'Richiesta rifiutata dallo staff',
+        serverName: "L'angolo Segreto"
+      });
+    } catch (error) {
+      console.error('Errore rifiuto moderazione:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Errore nel rifiuto della richiesta di moderazione' 
+      });
+    }
+  });
+
   // GET ALL REAL SERVER MEMBERS WITH IDs
   app.get("/api/moderation/all-members", async (req, res) => {
     try {

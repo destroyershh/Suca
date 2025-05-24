@@ -569,13 +569,93 @@ export default function StaffDashboard() {
                           {item.reason}
                         </p>
                         <div className="flex space-x-2">
-                          <Button size="sm" variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="border-green-300 text-green-700 hover:bg-green-50"
+                            onClick={async () => {
+                              try {
+                                // Approva la richiesta di moderazione
+                                const response = await fetch('/api/admin/approve-moderation', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ 
+                                    itemId: item.id,
+                                    type: item.type,
+                                    userId: item.userId || item.user,
+                                    action: 'approve'
+                                  })
+                                });
+                                
+                                const data = await response.json();
+                                
+                                toast({
+                                  title: "✅ Richiesta Approvata",
+                                  description: `${item.type} per ${item.user} è stata approvata con successo`,
+                                });
+                                
+                                // Ricarica la coda moderazione
+                                queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                              } catch (error) {
+                                toast({
+                                  title: "❌ Errore approvazione",
+                                  description: "Impossibile approvare la richiesta",
+                                  variant: "destructive"
+                                });
+                              }
+                            }}
+                          >
                             ✅ Approva
                           </Button>
-                          <Button size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="border-red-300 text-red-700 hover:bg-red-50"
+                            onClick={async () => {
+                              try {
+                                // Rifiuta la richiesta di moderazione
+                                const response = await fetch('/api/admin/reject-moderation', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ 
+                                    itemId: item.id,
+                                    type: item.type,
+                                    userId: item.userId || item.user,
+                                    action: 'reject'
+                                  })
+                                });
+                                
+                                const data = await response.json();
+                                
+                                toast({
+                                  title: "❌ Richiesta Rifiutata",
+                                  description: `${item.type} per ${item.user} è stata rifiutata`,
+                                });
+                                
+                                // Ricarica la coda moderazione
+                                queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                              } catch (error) {
+                                toast({
+                                  title: "❌ Errore rifiuto",
+                                  description: "Impossibile rifiutare la richiesta",
+                                  variant: "destructive"
+                                });
+                              }
+                            }}
+                          >
                             ❌ Rifiuta
                           </Button>
-                          <Button size="sm" variant="ghost" className="text-gray-600 hover:text-gray-700">
+                          <Button 
+                            size="sm" 
+                            variant="ghost" 
+                            className="text-gray-600 hover:text-gray-700"
+                            onClick={() => {
+                              toast({
+                                title: `👁️ Dettagli ${item.type}`,
+                                description: `Utente: ${item.user}\nTipo: ${item.type}\nSeverità: ${item.severity}\nMotivo: ${item.reason}\nID: ${item.id}`,
+                              });
+                            }}
+                          >
                             👁️ Dettagli
                           </Button>
                         </div>
