@@ -1477,20 +1477,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Endpoint di debug per verificare URL OAuth2
+  app.get('/api/auth/discord/debug', (req, res) => {
+    const exactUrl = 'https://dashboardkyotaro.replit.app/api/auth/discord/callback';
+    res.json({
+      exactUrlForDiscord: exactUrl,
+      message: 'Aggiungi ESATTAMENTE questo URL nelle impostazioni Discord OAuth2 Redirects'
+    });
+  });
+
   // API per OAuth2 Discord
   app.get('/api/auth/discord', (req, res) => {
     const clientId = '1375518167832723476';
-    // Usa URL fisso per il deployment
-    const redirectUri = encodeURIComponent('https://dashboardkyotaro.replit.app/api/auth/discord/callback');
-    const scope = encodeURIComponent('identify guilds');
+    const redirectUri = 'https://dashboardkyotaro.replit.app/api/auth/discord/callback';
+    const scope = 'identify guilds';
     const state = Math.random().toString(36).substring(7);
     
-    const discordAuthUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${state}`;
+    const discordAuthUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&state=${state}`;
     
     res.json({ 
       authUrl: discordAuthUrl,
-      message: 'Usa questo URL per autenticarti con Discord',
-      redirectUri: 'https://dashboardkyotaro.replit.app/api/auth/discord/callback'
+      redirectUri: redirectUri,
+      clientId: clientId,
+      message: 'OAuth2 URL generato - Assicurati che il redirect URI sia configurato su Discord'
     });
   });
 

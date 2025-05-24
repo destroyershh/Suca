@@ -51,73 +51,27 @@ export default function AuthDiscord() {
     try {
       setIsAuthenticating(true);
       
-      // Sistema di autenticazione semplificato ma efficace
-      const userId = prompt(`🌸 Sistema di Accesso Kyotaro 🌸
-
-Per accedere alle dashboard, inserisci il tuo Discord User ID.
-
-📋 Come trovare il tuo ID:
-1. Apri Discord
-2. Impostazioni Utente → Avanzate → Modalità Sviluppatore (ON)
-3. Clicca tasto destro sul tuo nome → Copia ID
-
-🎯 ID di test disponibili:
-• 688396827019837557 (Piolo)
-• 1081506400926179518 (EGOR)
-
-Inserisci il tuo Discord User ID:`);
-      
-      if (!userId) {
-        setIsAuthenticating(false);
-        return;
-      }
-      
-      // Verifica che l'utente esista nel server Discord
-      const response = await fetch(`/api/auth/check-role/${userId}`);
+      const response = await fetch('/api/auth/discord');
       const data = await response.json();
       
-      if (data.error) {
-        throw new Error(data.error);
+      if (data.authUrl) {
+        // Invia notifica WebSocket
+        sendMessage({
+          type: 'dashboard_request',
+          message: 'Avvio autenticazione Discord OAuth2',
+          timestamp: new Date().toISOString()
+        });
+        
+        // Reindirizza a Discord
+        window.location.href = data.authUrl;
+      } else {
+        throw new Error('URL di autenticazione non ricevuto');
       }
-      
-      // Autenticazione riuscita con dati reali dal server Discord
-      const authUser = {
-        id: userId,
-        username: data.username || 'Utente Discord',
-        avatar: null,
-        discriminator: '0000',
-        accessLevel: data.accessLevel,
-        roles: data.roles
-      };
-      
-      setAuthUser(authUser);
-      
-      // Invia notifica WebSocket di autenticazione riuscita
-      sendMessage({
-        type: 'user_authenticated',
-        user: authUser,
-        timestamp: new Date().toISOString()
-      });
-      
-      toast({
-        title: "✅ Autenticazione Completata",
-        description: `Benvenuto ${data.username}! Accesso: ${data.accessLevel}`,
-      });
-      
-      // Reindirizza automaticamente alla dashboard appropriata
-      setTimeout(() => {
-        if (['owner', 'admin', 'moderator'].includes(data.accessLevel)) {
-          window.location.href = '/staff';
-        } else {
-          window.location.href = '/user';
-        }
-      }, 2000);
-      
-    } catch (error: any) {
+    } catch (error) {
       console.error('Errore autenticazione:', error);
       toast({
-        title: "❌ Accesso Negato",
-        description: error.message || "Utente non trovato nel server Discord",
+        title: "❌ Errore Autenticazione",
+        description: "Impossibile avviare l'autenticazione con Discord",
         variant: "destructive"
       });
     } finally {
@@ -218,7 +172,7 @@ Inserisci il tuo Discord User ID:`);
                 disabled={isAuthenticating}
                 className="w-full bg-[#5865F2] hover:bg-[#4752C4] text-white py-3 text-lg"
               >
-                {isAuthenticating ? "🔄 Connettendo..." : "🔐 Accedi con Discord User ID"}
+                {isAuthenticating ? "🔄 Connettendo..." : "🔐 Autenticati con Discord"}
               </Button>
 
               <div className="grid grid-cols-2 gap-2">
