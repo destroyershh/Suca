@@ -124,8 +124,14 @@ export class KyotaroBot {
   // === COMANDI DASHBOARD ===
   
   async verifyCommand(interaction: CommandInteraction): Promise<void> {
+    // Rispondi immediatamente per evitare timeout
+    await interaction.deferReply({ ephemeral: true });
+    
     const member = interaction.member as any;
-    if (!member) return;
+    if (!member) {
+      await interaction.editReply({ content: "❌ Impossibile identificare l'utente." });
+      return;
+    }
 
     // Genera token unico per questa verifica
     const verifyToken = Math.random().toString(36).substring(2, 15);
@@ -186,7 +192,7 @@ export class KyotaroBot {
       .setFooter({ text: `Token: ${verifyToken} • Valido per 5 minuti` })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [verifyEmbed], ephemeral: true });
+    await interaction.editReply({ embeds: [verifyEmbed] });
     
     console.log(`🔐 Utente verificato: ${userInfo.username} (${dashboardType}) - Token: ${verifyToken}`);
   }
