@@ -1607,9 +1607,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Endpoint di debug per verificare URL OAuth2
   app.get('/api/auth/discord/debug', (req, res) => {
-    const exactUrl = 'https://dashboardkyotaro.replit.app/api/auth/discord/callback';
+    const currentHost = req.get('host') || 'localhost:3000';
+    const protocol = req.get('x-forwarded-proto') || (currentHost.includes('localhost') ? 'http' : 'https');
+    const exactUrl = `${protocol}://${currentHost}/api/auth/discord/callback`;
+    
     res.json({
       exactUrlForDiscord: exactUrl,
+      currentDomain: `${protocol}://${currentHost}`,
       message: 'Aggiungi ESATTAMENTE questo URL nelle impostazioni Discord OAuth2 Redirects'
     });
   });
@@ -1617,7 +1621,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API per OAuth2 Discord
   app.get('/api/auth/discord', (req, res) => {
     const clientId = '1375518167832723476';
-    const redirectUri = 'https://dashboardkyotaro.replit.app/api/auth/discord/callback';
+    const currentHost = req.get('host') || 'localhost:3000';
+    const protocol = req.get('x-forwarded-proto') || (currentHost.includes('localhost') ? 'http' : 'https');
+    const redirectUri = `${protocol}://${currentHost}/api/auth/discord/callback`;
     const scope = 'identify guilds';
     const state = Math.random().toString(36).substring(7);
     
@@ -1627,7 +1633,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       authUrl: discordAuthUrl,
       redirectUri: redirectUri,
       clientId: clientId,
-      message: 'OAuth2 URL generato - Assicurati che il redirect URI sia configurato su Discord'
+      currentDomain: `${protocol}://${currentHost}`,
+      message: 'OAuth2 URL generato dinamicamente per il dominio corrente'
     });
   });
 
