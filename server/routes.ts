@@ -555,19 +555,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Server Discord non trovato" });
       }
 
-      // Forza inizializzazione canali logging
+      // Controlla se i canali esistono già
+      const staffChannel = guild.channels.cache.find(c => c.name === "staff-logs-dashboard");
+      const userChannel = guild.channels.cache.find(c => c.name === "users-logs-dashboard");
+
+      let createdChannels = [];
+      let existingChannels = [];
+
+      if (staffChannel) {
+        existingChannels.push("#staff-logs-dashboard");
+      } else {
+        try {
+          await guild.channels.create({
+            name: "staff-logs-dashboard",
+            type: 0, // GUILD_TEXT
+            topic: "📊 Log automatici delle azioni Dashboard Staff",
+            permissionOverwrites: [
+              {
+                id: guild.roles.everyone.id,
+                deny: ["ViewChannel"],
+              },
+              // Permetti agli owner
+              ...guild.roles.cache
+                .filter(role => role.name.toLowerCase().includes('owner'))
+                .map(role => ({
+                  id: role.id,
+                  allow: ["ViewChannel", "SendMessages"],
+                }))
+            ]
+          });
+          createdChannels.push("#staff-logs-dashboard");
+        } catch (err) {
+          console.log("Staff channel creation failed:", err.message);
+        }
+      }
+
+      if (userChannel) {
+        existingChannels.push("#users-logs-dashboard");
+      } else {
+        try {
+          await guild.channels.create({
+            name: "users-logs-dashboard", 
+            type: 0, // GUILD_TEXT
+            topic: "👥 Log automatici delle azioni Dashboard Utenti",
+            permissionOverwrites: [
+              {
+                id: guild.roles.everyone.id,
+                deny: ["ViewChannel"],
+              },
+              // Permetti a staff e owner
+              ...guild.roles.cache
+                .filter(role => 
+                  role.name.toLowerCase().includes('owner') || 
+                  role.name.toLowerCase().includes('admin') ||
+                  role.name.toLowerCase().includes('staff')
+                )
+                .map(role => ({
+                  id: role.id,
+                  allow: ["ViewChannel", "SendMessages"],
+                }))
+            ]
+          });
+          createdChannels.push("#users-logs-dashboard");
+        } catch (err) {
+          console.log("User channel creation failed:", err.message);
+        }
+      }
+
+      // Inizializza il logger se non è già fatto
       dashboardLogger.setClient(botInstance.getClient());
-      await dashboardLogger.forceInitializeChannels();
       
-      res.json({
+      const response = {
         success: true,
-        message: "Canali logging creati nel server Discord",
-        channels: ["#staff-logs-dashboard", "#users-logs-dashboard"],
-        serverName: guild.name
-      });
+        message: `Operazione completata nel server ${guild.name}`,
+        created: createdChannels,
+        existing: existingChannels,
+        serverName: guild.name,
+        totalChannels: createdChannels.length + existingChannels.length
+      };
+
+      res.json(response);
     } catch (error) {
       console.error("Errore creazione canali:", error);
-      res.status(500).json({ error: "Errore creazione canali Discord" });
+      res.status(500).json({ 
+        error: "Errore nella gestione dei canali Discord",
+        details: error.message 
+      });
     }
   });
 
