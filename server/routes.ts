@@ -543,6 +543,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Crea canali logging Discord
+  app.post("/api/admin/create-log-channels", async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      // Forza inizializzazione canali logging
+      await dashboardLogger.setClient(botInstance.getClient());
+      
+      res.json({
+        success: true,
+        message: "Canali logging creati nel server Discord",
+        channels: ["#staff-logs-dashboard", "#users-logs-dashboard"],
+        serverName: guild.name
+      });
+    } catch (error) {
+      console.error("Errore creazione canali:", error);
+      res.status(500).json({ error: "Errore creazione canali Discord" });
+    }
+  });
+
   // Ottimizza Database
   app.post("/api/admin/optimize-db", async (req, res) => {
     try {

@@ -387,8 +387,8 @@ export default function StaffDashboard() {
             </TabsTrigger>
             <TabsTrigger value="logs" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <Activity className="w-4 h-4" />
-              <span className="sm:hidden">📊</span>
-              <span className="hidden sm:inline">Dashboard Logs</span>
+              <span className="sm:hidden">📝</span>
+              <span className="hidden sm:inline">Users Logs Dashboard</span>
             </TabsTrigger>
             <TabsTrigger value="roles" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <Users className="w-4 h-4" />
@@ -1112,6 +1112,34 @@ export default function StaffDashboard() {
                         <div>✅ Log modifiche permessi</div>
                         <div>✅ Timestamp automatici</div>
                       </div>
+                      
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="w-full mt-3"
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/admin/create-log-channels', {
+                              method: 'POST'
+                            });
+                            const data = await response.json();
+                            if (data.success) {
+                              toast({
+                                title: "✅ Canali Creati",
+                                description: `Canali Discord creati nel server ${data.serverName}`,
+                              });
+                            }
+                          } catch (error) {
+                            toast({
+                              title: "❌ Errore",
+                              description: "Impossibile creare i canali Discord",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                      >
+                        📢 Crea Canali Discord
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
