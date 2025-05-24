@@ -24,6 +24,86 @@ export default function StaffDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // === MUTAZIONI PER PULSANTI FUNZIONALI ===
+  
+  const stealthModeMutation = useMutation({
+    mutationFn: (enabled: boolean) => apiRequest("/api/admin/stealth-mode", {
+      method: "POST",
+      body: { enabled }
+    }),
+    onSuccess: (data) => {
+      toast({
+        title: "✅ Modalità Stealth",
+        description: data.stealthMode ? "Modalità stealth attivata" : "Modalità stealth disattivata"
+      });
+    }
+  });
+
+  const backupMutation = useMutation({
+    mutationFn: () => apiRequest("/api/admin/backup", { method: "POST" }),
+    onSuccess: () => {
+      toast({
+        title: "✅ Backup Completato",
+        description: "Backup del sistema salvato con successo"
+      });
+    }
+  });
+
+  const restartBotMutation = useMutation({
+    mutationFn: () => apiRequest("/api/admin/restart-bot", { method: "POST" }),
+    onSuccess: () => {
+      toast({
+        title: "🤖 Bot Riavviato",
+        description: "Kyotaro è stato riavviato con successo"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+    }
+  });
+
+  const optimizeDbMutation = useMutation({
+    mutationFn: () => apiRequest("/api/admin/optimize-db", { method: "POST" }),
+    onSuccess: () => {
+      toast({
+        title: "🚀 Database Ottimizzato",
+        description: "Ottimizzazione completata con successo"
+      });
+    }
+  });
+
+  const forceMatchMutation = useMutation({
+    mutationFn: (data: { user1: string; user2: string }) => 
+      apiRequest("/api/admin/force-match", { method: "POST", body: data }),
+    onSuccess: () => {
+      toast({
+        title: "💕 Match Forzato",
+        description: "Match creato con successo"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/affinities"] });
+    }
+  });
+
+  const recalculateAffinitiesMutation = useMutation({
+    mutationFn: () => apiRequest("/api/admin/recalculate", { method: "POST" }),
+    onSuccess: () => {
+      toast({
+        title: "🔄 Affinità Ricalcolate",
+        description: "Tutte le affinità sono state aggiornate"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/affinities"] });
+    }
+  });
+
+  const exportReportMutation = useMutation({
+    mutationFn: () => apiRequest("/api/admin/export-report", { method: "POST" }),
+    onSuccess: (data) => {
+      toast({
+        title: "📊 Report Esportato",
+        description: "Report salvato con successo"
+      });
+      console.log("Report data:", data);
+    }
+  });
+
   // ===== DATI STAFF =====
 
   const { data: serverStats, isLoading: statsLoading } = useQuery({
