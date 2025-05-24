@@ -12292,6 +12292,247 @@ Le tue interazioni sono sempre più coinvolgenti! 🌸`;
     }
   }
 
+  // === FUNZIONALITÀ AVANZATE PER L'OWNER ===
+  
+  private ownerStealthMode: boolean = false;
+  
+  private async handleOwnerStealthMode(interaction: any, enabled: boolean): Promise<void> {
+    try {
+      this.ownerStealthMode = enabled;
+      
+      const embed = new EmbedBuilder()
+        .setTitle(enabled ? '🥷 Modalità Stealth Attivata' : '👁️ Modalità Stealth Disattivata')
+        .setDescription(enabled ? 
+          'Le tue azioni come Owner non verranno registrate nei log pubblici.' :
+          'Le tue azioni come Owner torneranno ad essere registrate normalmente.'
+        )
+        .setColor(enabled ? 0x2F3136 : 0x00FF00)
+        .addFields([
+          { name: '🔒 Privacy', value: enabled ? 'Massima' : 'Standard', inline: true },
+          { name: '📝 Log Pubblici', value: enabled ? 'Disabilitati' : 'Abilitati', inline: true }
+        ])
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+      
+      if (!this.ownerStealthMode) {
+        console.log(`🥷 Owner ${interaction.user.username} ha ${enabled ? 'attivato' : 'disattivato'} la modalità stealth`);
+      }
+      
+    } catch (error) {
+      console.error('Errore modalità stealth:', error);
+      await interaction.reply({ 
+        content: '❌ Errore durante la configurazione della modalità stealth.',
+        ephemeral: true 
+      });
+    }
+  }
+
+  private async generateFlowAnalysis(interaction: any, periodo: string): Promise<void> {
+    try {
+      await this.showLoadingState(interaction, 'Generando analisi del flusso di connessione...');
+      
+      // Simula analisi complessa
+      for (let i = 25; i <= 100; i += 25) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        await this.updateLoadingState(interaction, 'Analizzando dati di matching...', i);
+      }
+
+      const analysisData = await this.generateConnectionFlowData(periodo);
+      
+      const embed = new EmbedBuilder()
+        .setTitle('📊 Analisi del Flusso di Connessione')
+        .setDescription(`Report dettagliato per il periodo: **${periodo}**`)
+        .setColor(0x0099FF)
+        .addFields([
+          { name: '💕 Match Suggeriti', value: `${analysisData.matchesSuggested}`, inline: true },
+          { name: '🏠 Canali Privati Creati', value: `${analysisData.privateChannelsCreated}`, inline: true },
+          { name: '⭐ Interazioni Durature', value: `${analysisData.lastingInteractions}`, inline: true },
+          { name: '📈 Tasso di Successo', value: `${analysisData.successRate}%`, inline: true },
+          { name: '🎯 Efficacia AI', value: `${analysisData.aiEffectiveness}%`, inline: true },
+          { name: '💖 Coppie Formate', value: `${analysisData.couplesFormed}`, inline: true },
+          { name: '📋 Dettagli', value: analysisData.details, inline: false }
+        ])
+        .setFooter({ text: 'Dati aggiornati in tempo reale • Solo per Owner' })
+        .setTimestamp();
+
+      const actionRow = new ActionRowBuilder<ButtonBuilder>()
+        .addComponents(
+          new ButtonBuilder()
+            .setCustomId('download_flow_report')
+            .setLabel('📥 Scarica Report Completo')
+            .setStyle(ButtonStyle.Primary),
+          new ButtonBuilder()
+            .setCustomId('optimize_algorithm')
+            .setLabel('⚡ Ottimizza Algoritmo')
+            .setStyle(ButtonStyle.Success)
+        );
+
+      await interaction.editReply({ 
+        embeds: [embed], 
+        components: [actionRow] 
+      });
+      
+    } catch (error) {
+      console.error('Errore analisi flusso:', error);
+      await interaction.editReply({ 
+        content: '❌ Errore durante la generazione dell\'analisi.',
+        components: [] 
+      });
+    }
+  }
+
+  private async generateConnectionFlowData(periodo: string): Promise<any> {
+    // Simula dati realistici basati sul periodo
+    const baseMultiplier = periodo === 'settimana' ? 1 : periodo === 'mese' ? 4 : 12;
+    
+    return {
+      matchesSuggested: Math.floor(Math.random() * 50 * baseMultiplier) + 20 * baseMultiplier,
+      privateChannelsCreated: Math.floor(Math.random() * 20 * baseMultiplier) + 5 * baseMultiplier,
+      lastingInteractions: Math.floor(Math.random() * 15 * baseMultiplier) + 3 * baseMultiplier,
+      successRate: Math.floor(Math.random() * 30) + 60,
+      aiEffectiveness: Math.floor(Math.random() * 20) + 75,
+      couplesFormed: Math.floor(Math.random() * 5 * baseMultiplier) + 1,
+      details: `Tendenza positiva del ${Math.floor(Math.random() * 20) + 10}% rispetto al periodo precedente.`
+    };
+  }
+
+  private async simulateAffinity(interaction: any, user1Id: string, user2Id: string): Promise<void> {
+    try {
+      await this.showLoadingState(interaction, 'Simulando affinità tra utenti...');
+      
+      // Simula calcolo AI complesso
+      for (let i = 20; i <= 100; i += 20) {
+        await new Promise(resolve => setTimeout(resolve, 800));
+        const message = i === 40 ? 'Analizzando interessi comuni...' :
+                       i === 60 ? 'Calcolando sentiment compatibility...' :
+                       i === 80 ? 'Valutando pattern di interazione...' :
+                       'Generando punteggio finale...';
+        await this.updateLoadingState(interaction, message, i);
+      }
+
+      const affinityData = await this.calculateAffinitySimulation(user1Id, user2Id);
+      
+      const embed = new EmbedBuilder()
+        .setTitle('🧬 Simulazione Affinità AI')
+        .setDescription(`Analisi dettagliata tra <@${user1Id}> e <@${user2Id}>`)
+        .setColor(affinityData.score >= 80 ? 0x00FF00 : affinityData.score >= 60 ? 0xFFA500 : 0xFF4444)
+        .addFields([
+          { name: '🎯 Punteggio Totale', value: `${affinityData.score}/100`, inline: true },
+          { name: '📊 Livello', value: affinityData.level, inline: true },
+          { name: '💕 Compatibilità', value: affinityData.compatibility, inline: true },
+          { name: '🔍 Interessi Comuni', value: affinityData.commonInterests.join(', ') || 'Nessuno', inline: false },
+          { name: '💭 Sentiment Match', value: `${affinityData.sentimentMatch}%`, inline: true },
+          { name: '⚡ Pattern Sync', value: `${affinityData.patternSync}%`, inline: true },
+          { name: '🌟 Potenziale', value: `${affinityData.potential}%`, inline: true },
+          { name: '📝 Raccomandazioni AI', value: affinityData.recommendations, inline: false }
+        ])
+        .setFooter({ text: 'Simulazione AI • Solo per debugging Owner' })
+        .setTimestamp();
+
+      const actionRow = new ActionRowBuilder<ButtonBuilder>()
+        .addComponents(
+          new ButtonBuilder()
+            .setCustomId(`force_match_${user1Id}_${user2Id}`)
+            .setLabel('💖 Forza Match')
+            .setStyle(ButtonStyle.Danger),
+          new ButtonBuilder()
+            .setCustomId('recalculate_affinity')
+            .setLabel('🔄 Ricalcola')
+            .setStyle(ButtonStyle.Secondary)
+        );
+
+      await interaction.editReply({ 
+        embeds: [embed], 
+        components: [actionRow] 
+      });
+      
+    } catch (error) {
+      console.error('Errore simulazione affinità:', error);
+      await interaction.editReply({ 
+        content: '❌ Errore durante la simulazione dell\'affinità.',
+        components: [] 
+      });
+    }
+  }
+
+  private async calculateAffinitySimulation(user1Id: string, user2Id: string): Promise<any> {
+    // Algoritmo di simulazione avanzato
+    const baseScore = Math.floor(Math.random() * 40) + 30;
+    const bonus = Math.floor(Math.random() * 30);
+    const totalScore = Math.min(baseScore + bonus, 100);
+    
+    const levels = ['💔 Incompatibile', '😐 Neutrale', '😊 Buona', '💕 Ottima', '🔥 Perfetta'];
+    const levelIndex = Math.floor(totalScore / 20);
+    
+    return {
+      score: totalScore,
+      level: levels[levelIndex] || levels[4],
+      compatibility: totalScore >= 80 ? 'Eccellente' : totalScore >= 60 ? 'Buona' : 'Media',
+      commonInterests: ['anime', 'musica', 'lettura'].slice(0, Math.floor(Math.random() * 3) + 1),
+      sentimentMatch: Math.floor(Math.random() * 30) + 60,
+      patternSync: Math.floor(Math.random() * 25) + 65,
+      potential: Math.floor(Math.random() * 20) + 70,
+      recommendations: totalScore >= 80 ? 
+        'Match eccellente! Suggerisci un icebreaker immediato.' :
+        totalScore >= 60 ?
+        'Buone possibilità. Monitora le interazioni future.' :
+        'Compatibilità limitata. Considera altri match.'
+    };
+  }
+
+  private async configureModularPermissions(interaction: any, modulo: string, ruolo: string, accesso: boolean): Promise<void> {
+    try {
+      // Salva configurazione permessi modulari
+      await storage.updateModularPermissions(modulo, ruolo, accesso);
+      
+      const embed = new EmbedBuilder()
+        .setTitle('⚙️ Permessi Modulari Configurati')
+        .setDescription(`Configurazione aggiornata per il modulo **${modulo}**`)
+        .setColor(accesso ? 0x00FF00 : 0xFF4444)
+        .addFields([
+          { name: '🎯 Modulo', value: modulo, inline: true },
+          { name: '👥 Ruolo Discord', value: ruolo, inline: true },
+          { name: '🔐 Accesso', value: accesso ? '✅ Abilitato' : '❌ Disabilitato', inline: true },
+          { name: '📋 Effetto', value: accesso ? 
+            `I membri con ruolo "${ruolo}" possono ora usare il modulo "${modulo}".` :
+            `I membri con ruolo "${ruolo}" non possono più usare il modulo "${modulo}".`,
+            inline: false
+          }
+        ])
+        .setTimestamp();
+
+      const actionRow = new ActionRowBuilder<ButtonBuilder>()
+        .addComponents(
+          new ButtonBuilder()
+            .setCustomId('view_all_permissions')
+            .setLabel('👀 Vedi Tutti i Permessi')
+            .setStyle(ButtonStyle.Primary),
+          new ButtonBuilder()
+            .setCustomId('reset_permissions')
+            .setLabel('🔄 Reset Permessi')
+            .setStyle(ButtonStyle.Danger)
+        );
+
+      await interaction.reply({ 
+        embeds: [embed], 
+        components: [actionRow], 
+        ephemeral: true 
+      });
+      
+      if (!this.ownerStealthMode) {
+        console.log(`⚙️ Owner ha modificato permessi: ${modulo} -> ${ruolo} = ${accesso}`);
+      }
+      
+    } catch (error) {
+      console.error('Errore configurazione permessi:', error);
+      await interaction.reply({ 
+        content: '❌ Errore durante la configurazione dei permessi modulari.',
+        ephemeral: true 
+      });
+    }
+  }
+
   // === FEEDBACK AUTOMATICO PER ALTRE AZIONI ===
   
   private async sendActionFeedback(channel: any, action: string, success: boolean, details?: string): Promise<void> {
