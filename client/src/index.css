@@ -1,0 +1,211 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Base Colors */
+  --background: 0 0% 100%; /* #FFFFFF */
+  --foreground: 222.2 84% 4.9%; /* #0F172A */
+  --card: 0 0% 100%; /* #FFFFFF */
+  --card-foreground: 222.2 84% 4.9%; /* #0F172A */
+  --popover: 0 0% 100%; /* #FFFFFF */
+  --popover-foreground: 222.2 84% 4.9%; /* #0F172A */
+
+  /* Primary Sakura Pink */
+  --primary: 330 85% 70%; /* #F472B6 */
+  --primary-foreground: 355 7% 97%; /* #FEF7F0 */
+
+  /* Secondary Purple */
+  --secondary: 270 95% 85%; /* #C084FC */
+  --secondary-foreground: 270 10% 15%; /* #2D1B69 */
+
+  /* Muted */
+  --muted: 210 40% 96%; /* #F1F5F9 */
+  --muted-foreground: 215.4 16.3% 46.9%; /* #64748B */
+
+  /* Accent */
+  --accent: 320 90% 88%; /* #FBBF24 */
+  --accent-foreground: 320 10% 15%; /* #78350F */
+
+  /* Destructive */
+  --destructive: 0 84.2% 60.2%; /* #EF4444 */
+  --destructive-foreground: 210 40% 98%; /* #F8FAFC */
+
+  /* Border */
+  --border: 214.3 31.8% 91.4%; /* #E2E8F0 */
+  --input: 214.3 31.8% 91.4%; /* #E2E8F0 */
+  --ring: 330 85% 70%; /* #F472B6 */
+
+  /* Radius */
+  --radius: 0.5rem;
+
+  /* Custom Sakura Theme */
+  --sakura-primary: 330 85% 70%; /* Pink */
+  --sakura-secondary: 340 80% 85%; /* Light Pink */
+  --sakura-accent: 350 70% 90%; /* Very Light Pink */
+  --sakura-bg: 345 100% 98%; /* Almost White Pink */
+
+  /* Custom Purple Theme */
+  --purple-primary: 270 95% 70%; /* Purple */
+  --purple-secondary: 280 85% 80%; /* Light Purple */
+  --purple-accent: 290 75% 85%; /* Very Light Purple */
+  --purple-bg: 280 100% 98%; /* Almost White Purple */
+}
+
+.dark {
+  /* Dark Theme */
+  --background: 222.2 84% 4.9%; /* #0F172A */
+  --foreground: 210 40% 98%; /* #F8FAFC */
+  --card: 222.2 84% 4.9%; /* #0F172A */
+  --card-foreground: 210 40% 98%; /* #F8FAFC */
+  --popover: 222.2 84% 4.9%; /* #0F172A */
+  --popover-foreground: 210 40% 98%; /* #F8FAFC */
+
+  --primary: 330 85% 70%; /* #F472B6 */
+  --primary-foreground: 355 7% 97%; /* #FEF7F0 */
+
+  --secondary: 217.2 32.6% 17.5%; /* #1E293B */
+  --secondary-foreground: 210 40% 98%; /* #F8FAFC */
+
+  --muted: 217.2 32.6% 17.5%; /* #1E293B */
+  --muted-foreground: 215 20.2% 65.1%; /* #94A3B8 */
+
+  --accent: 217.2 32.6% 17.5%; /* #1E293B */
+  --accent-foreground: 210 40% 98%; /* #F8FAFC */
+
+  --destructive: 0 62.8% 30.6%; /* #991B1B */
+  --destructive-foreground: 210 40% 98%; /* #F8FAFC */
+
+  --border: 217.2 32.6% 17.5%; /* #1E293B */
+  --input: 217.2 32.6% 17.5%; /* #1E293B */
+  --ring: 330 85% 70%; /* #F472B6 */
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+}
+
+/* Sakura Theme Classes */
+.sakura-theme {
+  --primary: var(--sakura-primary);
+  --secondary: var(--sakura-secondary);
+  --accent: var(--sakura-accent);
+  --muted: var(--sakura-bg);
+}
+
+/* Purple Theme Classes */
+.purple-theme {
+  --primary: var(--purple-primary);
+  --secondary: var(--purple-secondary);
+  --accent: var(--purple-accent);
+  --muted: var(--purple-bg);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.8);
+}
+
+/* Animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sakura-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(180deg);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+.animate-sakura-float {
+  animation: sakura-float 6s ease-in-out infinite;
+}
+
+/* Gradient Backgrounds */
+.bg-sakura-gradient {
+  background: linear-gradient(135deg, 
+    hsl(var(--sakura-bg)) 0%, 
+    hsl(var(--sakura-accent)) 50%, 
+    hsl(var(--sakura-secondary)) 100%);
+}
+
+.bg-purple-gradient {
+  background: linear-gradient(135deg, 
+    hsl(var(--purple-bg)) 0%, 
+    hsl(var(--purple-accent)) 50%, 
+    hsl(var(--purple-secondary)) 100%);
+}
+
+/* Japanese Typography */
+.japanese-text {
+  font-family: 'Noto Sans JP', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Handwritten Style */
+.handwritten {
+  font-family: 'Caveat', cursive;
+  font-weight: 500;
+}
+
+/* Interactive Elements */
+.interactive-hover {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.interactive-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Heart Beat Animation */
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.animate-heartbeat {
+  animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+/* Romantic Glow */
+.romantic-glow {
+  box-shadow: 0 0 20px rgba(244, 114, 182, 0.3);
+}
