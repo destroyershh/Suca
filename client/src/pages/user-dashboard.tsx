@@ -79,14 +79,65 @@ export default function UserDashboard() {
     queryKey: ["/api/user/badges"],
   });
 
+  // === MUTAZIONI FUNZIONALI ===
+  
+  const findSoulmateMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch("/api/user/find-soulmate", { method: "POST" });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "💕 Anima Gemella Trovata!",
+        description: `Match con ${data.match?.username} (${data.match?.compatibility}% compatibilità)`
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/matches"] });
+    }
+  });
+
+  const emotionalPlaylistMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch("/api/user/emotional-playlist", { method: "POST" });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "🎵 Playlist Emotiva Creata!",
+        description: `Generata playlist con ${data.playlist?.length} brani personalizzati`
+      });
+    }
+  });
+
+  const aiSuggestionsMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch("/api/user/ai-suggestions", { method: "POST" });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "🤖 Suggerimenti AI Pronti!",
+        description: `Ricevuti ${data.suggestions?.length} consigli personalizzati`
+      });
+    }
+  });
+
+
+
   // ===== MUTATIONS =====
 
   const updateProfileMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("PUT", "/api/user/profile", data),
+    mutationFn: async (data: any) => {
+      const response = await fetch("/api/user/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "✅ Profilo Aggiornato",
-        description: "Le tue informazioni sono state salvate con successo!",
+        description: "Le tue informazioni sono state salvate con successo!"
       });
       queryClient.invalidateQueries({ queryKey: ["/api/user/profile"] });
     },
@@ -103,8 +154,11 @@ export default function UserDashboard() {
     },
   });
 
-  const startMatchingMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/user/start-matching"),
+  const startMatchingMutation2 = useMutation({
+    mutationFn: async () => {
+      const response = await fetch("/api/user/start-matching", { method: "POST" });
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "💕 Ricerca Anima Gemella Avviata",
