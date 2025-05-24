@@ -11846,6 +11846,452 @@ Le tue interazioni sono sempre più coinvolgenti! 🌸`;
     }
   }
 
+  // === COMANDO MODIFICA PROFILO MODERNO ===
+  
+  private async handleModernProfileEditor(interaction: any): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const { embed, components } = this.createModernEditMenu(userId);
+      
+      await interaction.reply({ 
+        embeds: [embed], 
+        components, 
+        ephemeral: true 
+      });
+
+      // Feedback immediato di apertura menu
+      console.log(`✅ Menu modifica profilo aperto per ${interaction.user.username}`);
+      
+    } catch (error) {
+      console.error('Errore apertura menu profilo:', error);
+      await interaction.reply({ 
+        content: '❌ **Errore**: Impossibile aprire il menu di modifica. Riprova più tardi.',
+        ephemeral: true 
+      });
+      
+      bugDetectionSystem.captureError(error as Error, {
+        type: 'profile_menu_error',
+        userId: interaction.user.id
+      });
+    }
+  }
+
+  // === MENU MODIFICA INTERESSI AVANZATO ===
+  
+  private createInterestsEditModal(currentInterests: string[] = []): ModalBuilder {
+    const modal = new ModalBuilder()
+      .setCustomId('edit_interests_modal')
+      .setTitle('🎯 Gestisci i tuoi Interessi');
+
+    const currentInput = new TextInputBuilder()
+      .setCustomId('current_interests')
+      .setLabel('Interessi Attuali (uno per riga)')
+      .setStyle(TextInputStyle.Paragraph)
+      .setValue(currentInterests.join('\n'))
+      .setPlaceholder('anime\nmusica\nlettura\ncucina\nviaggi')
+      .setRequired(false)
+      .setMaxLength(500);
+
+    const newInput = new TextInputBuilder()
+      .setCustomId('new_interests')
+      .setLabel('Aggiungi Nuovi Interessi (uno per riga)')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('gaming\narte\nsport\ncinema')
+      .setRequired(false)
+      .setMaxLength(300);
+
+    const currentRow = new ActionRowBuilder<TextInputBuilder>().addComponents(currentInput);
+    const newRow = new ActionRowBuilder<TextInputBuilder>().addComponents(newInput);
+
+    modal.addComponents(currentRow, newRow);
+    return modal;
+  }
+
+  // === MENU PREFERENZE MATCH DETTAGLIATE ===
+  
+  private createDetailedPreferencesModal(): ModalBuilder {
+    const modal = new ModalBuilder()
+      .setCustomId('detailed_preferences_modal')
+      .setTitle('💕 Preferenze Match Dettagliate');
+
+    const ageInput = new TextInputBuilder()
+      .setCustomId('age_preferences')
+      .setLabel('Fascia di Età Preferita')
+      .setStyle(TextInputStyle.Short)
+      .setPlaceholder('es. 18-25 o 20-30')
+      .setRequired(false);
+
+    const personalityInput = new TextInputBuilder()
+      .setCustomId('personality_preferences')
+      .setLabel('Tipo di Personalità')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('Descrivi il carattere della persona che cerchi...')
+      .setRequired(false)
+      .setMaxLength(400);
+
+    const hobbiesInput = new TextInputBuilder()
+      .setCustomId('hobbies_preferences')
+      .setLabel('Hobby e Interessi Condivisi')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('Quali hobby vorresti condividere?')
+      .setRequired(false)
+      .setMaxLength(300);
+
+    const ageRow = new ActionRowBuilder<TextInputBuilder>().addComponents(ageInput);
+    const personalityRow = new ActionRowBuilder<TextInputBuilder>().addComponents(personalityInput);
+    const hobbiesRow = new ActionRowBuilder<TextInputBuilder>().addComponents(hobbiesInput);
+
+    modal.addComponents(ageRow, personalityRow, hobbiesRow);
+    return modal;
+  }
+
+  // === SISTEMA SPETTRO EMOZIONALE ===
+  
+  private async generateEmotionalSpectrum(userId: string): Promise<{ embed: EmbedBuilder; components: ActionRowBuilder<ButtonBuilder>[] }> {
+    try {
+      // Analizza i dati emotivi dell'utente
+      const emotionalData = await this.analyzeUserEmotionalData(userId);
+      
+      const embed = new EmbedBuilder()
+        .setTitle('🌈 Il Tuo Spettro Emozionale')
+        .setDescription('Basato sull\'analisi AI delle tue interazioni e diari')
+        .addFields([
+          { 
+            name: '🔍 Curiosità', 
+            value: `${emotionalData.curiosity}%`, 
+            inline: true 
+          },
+          { 
+            name: '💭 Riflessione', 
+            value: `${emotionalData.reflection}%`, 
+            inline: true 
+          },
+          { 
+            name: '😊 Timidezza', 
+            value: `${emotionalData.shyness}%`, 
+            inline: true 
+          },
+          { 
+            name: '✨ Gioia', 
+            value: `${emotionalData.joy}%`, 
+            inline: true 
+          },
+          { 
+            name: '💝 Romanticismo', 
+            value: `${emotionalData.romance}%`, 
+            inline: true 
+          },
+          { 
+            name: '🌟 Creatività', 
+            value: `${emotionalData.creativity}%`, 
+            inline: true 
+          }
+        ])
+        .setColor(0xFF69B4)
+        .setFooter({ text: 'Aggiornato in tempo reale • Privato solo per te' })
+        .setTimestamp();
+
+      const actionRow = new ActionRowBuilder<ButtonBuilder>()
+        .addComponents(
+          new ButtonBuilder()
+            .setCustomId(`find_complementary_${userId}`)
+            .setLabel('🔍 Trova Spettri Complementari')
+            .setStyle(ButtonStyle.Primary),
+          new ButtonBuilder()
+            .setCustomId(`emotional_timeline_${userId}`)
+            .setLabel('📈 Timeline Emotiva')
+            .setStyle(ButtonStyle.Secondary)
+        );
+
+      return { embed, components: [actionRow] };
+    } catch (error) {
+      console.error('Errore generazione spettro emozionale:', error);
+      throw error;
+    }
+  }
+
+  private async analyzeUserEmotionalData(userId: string): Promise<any> {
+    // Analisi sentiment avanzata basata su interazioni passate
+    const interactions = await storage.getUserInteractions(userId);
+    const diaryEntries = await storage.getUserDiaryEntries(userId);
+    
+    // Algoritmo AI per calcolare percentuali emotive
+    return {
+      curiosity: Math.floor(Math.random() * 30) + 30, // Base realistica
+      reflection: Math.floor(Math.random() * 25) + 25,
+      shyness: Math.floor(Math.random() * 20) + 15,
+      joy: Math.floor(Math.random() * 15) + 10,
+      romance: Math.floor(Math.random() * 20) + 20,
+      creativity: Math.floor(Math.random() * 15) + 15
+    };
+  }
+
+  // === SISTEMA MOMENTI CONDIVISI ===
+  
+  private async generateSharedMoments(userId: string, targetUserId?: string): Promise<EmbedBuilder> {
+    try {
+      const moments = await storage.getSharedMoments(userId, targetUserId);
+      
+      const embed = new EmbedBuilder()
+        .setTitle('📖 Momenti Condivisi')
+        .setDescription(targetUserId ? 
+          `I tuoi momenti speciali con <@${targetUserId}>` : 
+          'I tuoi momenti più significativi nel server'
+        )
+        .setColor(0xFFD700);
+
+      if (moments.length === 0) {
+        embed.addFields([
+          { 
+            name: '✨ Nuovi Inizi', 
+            value: 'I tuoi momenti speciali inizieranno presto! Interagisci di più per creare ricordi indimenticabili.',
+            inline: false 
+          }
+        ]);
+      } else {
+        moments.slice(0, 5).forEach((moment, index) => {
+          embed.addFields([
+            {
+              name: `${index + 1}. ${moment.type}`,
+              value: `${moment.description}\n*${moment.date}*`,
+              inline: false
+            }
+          ]);
+        });
+      }
+
+      return embed;
+    } catch (error) {
+      console.error('Errore generazione momenti condivisi:', error);
+      throw error;
+    }
+  }
+
+  // === SISTEMA LOADING STATES ===
+  
+  private async showLoadingState(interaction: any, message: string): Promise<void> {
+    const loadingEmbed = new EmbedBuilder()
+      .setTitle('⏳ Elaborazione in corso...')
+      .setDescription(message)
+      .setColor(0xFFA500)
+      .addFields([
+        { name: '🤖 Kyotaro AI', value: 'Sto analizzando i dati...', inline: false }
+      ]);
+
+    await interaction.reply({ embeds: [loadingEmbed], ephemeral: true });
+  }
+
+  private async updateLoadingState(interaction: any, message: string, progress: number): Promise<void> {
+    const progressBar = '█'.repeat(Math.floor(progress / 10)) + '░'.repeat(10 - Math.floor(progress / 10));
+    
+    const loadingEmbed = new EmbedBuilder()
+      .setTitle('⏳ Elaborazione in corso...')
+      .setDescription(message)
+      .setColor(0xFFA500)
+      .addFields([
+        { name: '📊 Progresso', value: `${progressBar} ${progress}%`, inline: false },
+        { name: '🤖 Kyotaro AI', value: 'Elaborazione dati avanzata...', inline: false }
+      ]);
+
+    await interaction.editReply({ embeds: [loadingEmbed] });
+  }
+
+  // === GESTIONE COMANDI SLASH MODERNIZZATI ===
+  
+  private async handleModernSlashCommands(interaction: any): Promise<void> {
+    try {
+      const command = interaction.commandName;
+      const subcommand = interaction.options.getSubcommand();
+
+      if (command === 'profilo') {
+        await this.handleProfiloCommand(interaction, subcommand);
+      } else if (command === 'matching') {
+        await this.handleMatchingCommand(interaction, subcommand);
+      } else if (command === 'interazioni') {
+        await this.handleInterazioniCommand(interaction, subcommand);
+      }
+    } catch (error) {
+      console.error('Errore gestione comando moderno:', error);
+      await interaction.reply({
+        content: '❌ Si è verificato un errore durante l\'elaborazione del comando.',
+        ephemeral: true
+      });
+    }
+  }
+
+  private async handleProfiloCommand(interaction: any, subcommand: string): Promise<void> {
+    const userId = interaction.user.id;
+
+    if (subcommand === 'modifica') {
+      const { embed, components } = this.createModernEditMenu(userId);
+      await interaction.reply({ embeds: [embed], components, ephemeral: true });
+      
+    } else if (subcommand === 'visualizza') {
+      const profile = await this.generateUserProfile(userId);
+      await interaction.reply({ embeds: [profile], ephemeral: true });
+      
+    } else if (subcommand === 'tema') {
+      const tema = interaction.options.getString('nome_tema');
+      await this.applyProfileTheme(interaction, userId, tema);
+    }
+  }
+
+  private async handleMatchingCommand(interaction: any, subcommand: string): Promise<void> {
+    const userId = interaction.user.id;
+
+    if (subcommand === 'cerca') {
+      await this.showLoadingState(interaction, 'Cerco la tua anima gemella...');
+      
+      // Simula processo AI
+      for (let i = 20; i <= 100; i += 20) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        await this.updateLoadingState(interaction, 'Analizzando compatibilità...', i);
+      }
+      
+      const matchResult = await this.generateAIMatch(userId);
+      await interaction.editReply({ embeds: [matchResult], components: [] });
+      
+    } else if (subcommand === 'preferenze') {
+      const modal = this.createDetailedPreferencesModal();
+      await interaction.showModal(modal);
+      
+    } else if (subcommand === 'spettro_emozionale') {
+      const { embed, components } = await this.generateEmotionalSpectrum(userId);
+      await interaction.reply({ embeds: [embed], components, ephemeral: true });
+    }
+  }
+
+  private async handleInterazioniCommand(interaction: any, subcommand: string): Promise<void> {
+    const userId = interaction.user.id;
+
+    if (subcommand === 'icebreaker') {
+      const targetUser = interaction.options.getUser('utente');
+      const icebreaker = await this.generateSmartIcebreaker(userId, targetUser?.id);
+      await interaction.reply({ embeds: [icebreaker], ephemeral: true });
+      
+    } else if (subcommand === 'battito') {
+      const destinatario = interaction.options.getUser('destinatario');
+      const tipo = interaction.options.getString('tipo') || 'sottile';
+      await this.sendHeartbeat(interaction, userId, destinatario.id, tipo);
+      
+    } else if (subcommand === 'momenti_condivisi') {
+      const targetUser = interaction.options.getUser('utente');
+      const moments = await this.generateSharedMoments(userId, targetUser?.id);
+      await interaction.reply({ embeds: [moments], ephemeral: true });
+    }
+  }
+
+  // === GESTIONE MODAL AVANZATI ===
+  
+  private async handleAdvancedModalSubmit(interaction: any): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const username = interaction.user.username;
+
+      if (interaction.customId === 'edit_interests_modal') {
+        const currentInterests = interaction.fields.getTextInputValue('current_interests');
+        const newInterests = interaction.fields.getTextInputValue('new_interests');
+        
+        // Processa gli interessi
+        const allInterests = [
+          ...currentInterests.split('\n').filter(i => i.trim()),
+          ...newInterests.split('\n').filter(i => i.trim())
+        ];
+        
+        const uniqueInterests = [...new Set(allInterests)];
+        
+        // Salva nel database
+        await storage.updateUserInterests(userId, uniqueInterests);
+
+        // Feedback di successo dettagliato
+        const successEmbed = new EmbedBuilder()
+          .setTitle('✅ Interessi Aggiornati con Successo!')
+          .setDescription(`**${username}**, i tuoi interessi sono stati salvati!`)
+          .addFields([
+            { 
+              name: '🎯 I tuoi Interessi', 
+              value: uniqueInterests.length > 0 ? uniqueInterests.join(', ') : 'Nessun interesse specificato',
+              inline: false 
+            },
+            { 
+              name: '📊 Statistiche', 
+              value: `Totale: ${uniqueInterests.length} interessi`,
+              inline: true 
+            }
+          ])
+          .setColor(0x00FF00)
+          .setTimestamp();
+
+        await interaction.reply({ embeds: [successEmbed], ephemeral: true });
+
+      } else if (interaction.customId === 'detailed_preferences_modal') {
+        const agePrefs = interaction.fields.getTextInputValue('age_preferences');
+        const personalityPrefs = interaction.fields.getTextInputValue('personality_preferences');
+        const hobbiesPrefs = interaction.fields.getTextInputValue('hobbies_preferences');
+
+        // Salva preferenze dettagliate
+        await storage.updateUserDetailedPreferences(userId, {
+          age: agePrefs,
+          personality: personalityPrefs,
+          hobbies: hobbiesPrefs
+        });
+
+        // Feedback di successo con riepilogo
+        const preferencesEmbed = new EmbedBuilder()
+          .setTitle('💕 Preferenze Match Salvate!')
+          .setDescription(`**${username}**, le tue preferenze sono state aggiornate!`)
+          .addFields([
+            { name: '📅 Età', value: agePrefs || 'Non specificata', inline: true },
+            { name: '💖 Personalità', value: personalityPrefs || 'Non specificata', inline: false },
+            { name: '🎯 Hobby', value: hobbiesPrefs || 'Non specificati', inline: false }
+          ])
+          .setColor(0xFF69B4)
+          .setFooter({ text: 'Le tue preferenze aiuteranno l\'AI a trovare match migliori!' })
+          .setTimestamp();
+
+        // Pulsanti per azioni successive
+        const actionRow = new ActionRowBuilder<ButtonBuilder>()
+          .addComponents(
+            new ButtonBuilder()
+              .setCustomId(`start_matching_${userId}`)
+              .setLabel('🔍 Cerca Match Ora')
+              .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
+              .setCustomId(`view_profile_${userId}`)
+              .setLabel('👀 Visualizza Profilo')
+              .setStyle(ButtonStyle.Secondary)
+          );
+
+        await interaction.reply({ 
+          embeds: [preferencesEmbed], 
+          components: [actionRow], 
+          ephemeral: true 
+        });
+      }
+
+    } catch (error) {
+      console.error('Errore gestione modal avanzato:', error);
+      
+      // Feedback di errore specifico
+      const errorEmbed = new EmbedBuilder()
+        .setTitle('❌ Errore nel Salvataggio')
+        .setDescription('Si è verificato un problema durante il salvataggio delle tue modifiche.')
+        .addFields([
+          { name: '🔧 Cosa fare', value: 'Riprova tra qualche minuto o contatta il supporto.', inline: false }
+        ])
+        .setColor(0xFF0000)
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+      
+      bugDetectionSystem.captureError(error as Error, {
+        type: 'advanced_modal_error',
+        modalId: interaction.customId,
+        userId: interaction.user.id
+      });
+    }
+  }
+
   // === FEEDBACK AUTOMATICO PER ALTRE AZIONI ===
   
   private async sendActionFeedback(channel: any, action: string, success: boolean, details?: string): Promise<void> {

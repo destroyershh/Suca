@@ -1,0 +1,20 @@
+Vorrei fornire un feedback più approfondito sull'interazione con il bot, in particolare riguardo la modifica delle informazioni e la mancanza di feedback per le azioni completate.
+Riprendendo il punto precedente, quando tento di usare una funzione come l'Editor Testo (content_messages_view) o in generale per modifiche che dovrebbero essere personalizzabili:
+1. Problema: Controllo Limitato e Mancanza di Scelte per l'Utente
+ * Il bot spesso opera con una logica "automatica" anziché "interattiva" per le modifiche. Invece di presentarmi un menu chiaro o delle opzioni per scegliere quale specifico aspetto voglio modificare o come voglio che la modifica avvenga, il bot sembra assumere l'operazione o mi chiede di digitare genericamente in chat.
+ * Esempio: Se voglio modificare la mia bio, mi aspetto che il bot mi chieda esplicitamente: "Vuoi modificare la tua bio?" e poi mi dia un campo dedicato. Se poi volessi modificare i miei interessi, dovrebbe essere un'azione separata e chiara, con la possibilità di aggiungere, rimuovere o modificare elementi specifici (es. una lista di interessi con pulsanti "+ Aggiungi" e "- Rimuovi").
+ * Mancanza di conferma/annullamento: Anche quando riesco a innescare una modifica (come quella dell'immagine che mi hai mostrato), non c'è un passaggio di conferma esplicito. Questo aumenta l'ansia dell'utente, che non sa se l'azione è stata recepita correttamente o se ci sono errori. Mi aspetto pulsanti come 'Conferma Modifiche' o 'Annulla' prima che l'azione diventi definitiva.
+2. Problema: Mancanza di Feedback Chiara sulle Azioni Compiute
+ * Un punto fondamentale è la mancanza di feedback chiari e immediati dopo che un'azione è stata eseguita (o meno).
+ * Non ricevo alcuna conferma visiva o testuale che l'operazione (ad esempio, una modifica, un'invio di un messaggio anonimo, la partecipazione a un evento) sia andata a buon fine.
+ * Non ricevo messaggi di errore specifici se qualcosa va storto (es. "Input non valido", "Non hai i permessi necessari", "Si è verificato un errore, riprova"). Questo rende difficile capire cosa è successo e come procedere.
+Suggerimenti per il miglioramento (riassumendo e aggiungendo):
+ * Menu interattivi con Componenti Discord (pulsanti, select-menu, Modals): Per ogni operazione di modifica o scelta, il bot dovrebbe presentare un'interfaccia guidata. Ad esempio:
+   * /modifica_profilo -> Bot mostra un embed con pulsanti: [Modifica Bio] [Modifica Interessi] [Modifica Preferenze Match].
+   * Cliccando [Modifica Bio] -> Si apre un Modal di Discord con un campo di input per la nuova bio e pulsanti [Conferma] [Annulla].
+ * Feedback Immediato e Chiaro:
+   * Successo: Dopo ogni azione completata, il bot dovrebbe rispondere con un messaggio temporaneo (Ephemeral Message) visibile solo all'utente, tipo: "✅ La tua bio è stata aggiornata con successo!" oppure "💖 Il tuo battito di cuore è stato inviato!".
+   * Errore: In caso di fallimento, un messaggio specifico: "❌ Errore: l'input non è valido. Riprova." o "⚠️ Non hai i permessi per questa azione."
+ * Riepilogo delle Modifiche: Dopo una modifica importante (es. profilo), il bot potrebbe mostrare un embed con un riepilogo delle nuove impostazioni e chiedere una conferma finale.
+Implementare questi miglioramenti darebbe agli utenti un controllo maggiore sulle proprie interazioni con il bot e la sicurezza che le loro azioni vengano processate correttamente, rendendo l'esperienza molto più fluida e soddisfacente.
+Grazie per l'attenzione al mio feedback!"
