@@ -1625,24 +1625,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // API per OAuth2 Discord
-  app.get('/api/auth/discord', (req, res) => {
-    const clientId = '1375518167832723476';
-    const currentHost = req.get('host') || 'localhost:3000';
-    const protocol = req.get('x-forwarded-proto') || (currentHost.includes('localhost') ? 'http' : 'https');
-    const redirectUri = `${protocol}://${currentHost}/api/auth/discord/callback`;
-    const scope = 'bot applications.commands';
-    const state = Math.random().toString(36).substring(7);
-    
-    const discordAuthUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&state=${state}`;
-    
-    res.json({ 
-      authUrl: discordAuthUrl,
-      redirectUri: redirectUri,
-      clientId: clientId,
-      currentDomain: `${protocol}://${currentHost}`,
-      message: 'OAuth2 URL generato dinamicamente per il dominio corrente'
-    });
+  // API per autenticazione basata sui ruoli Discord
+  app.post('/api/auth/discord-role', async (req, res) => {
+    try {
+      const { username, userId } = req.body;
+      
+      if (!username && !userId) {
+        return res.json({ 
+          success: false, 
+          message: 'Username o ID utente richiesto' 
+        });
+      }
+
+      // Trova l'utente nel server Discord
+      const guild = botInstance?.getClient()?.guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.json({ 
+          success: false, 
+          message: 'Server Discord non accessibile' 
+        });
+      }
+
+      let member = null;
+      
+      // Cerca per ID utente se fornito
+      if (userId) {
+        try {
+          member = await guild.members.fetch(userId);
+        } catch (err) {
+          // ID non trovato, prova con username
+        }
+      }
+      
+      // Cerca per username se ID non ha funzionato
+      if (!member && username) {
+        const members = await guild.members.fetch();
+        member = members.find(m => 
+          m.user.username.toLowerCase() === username.toLowerCase() ||
+          m.displayName?.toLowerCase() === username.toLowerCase()
+        );
+      }
+
+      if (!member) {
+        return res.json({ 
+          success: false, 
+          message: 'Utente non trovato nel server "L\'angolo Segreto"' 
+        });
+      }
+
+      // Determina i ruoli dell'utente
+      const roles = member.roles.cache.map(role => role.name);
+      const isOwner = member.permissions.has('ADMINISTRATOR') || roles.some(role => 
+        role.toLowerCase().includes('owner') || role.toLowerCase().includes('proprietario')
+      );
+      const isAdmin = member.permissions.has('MANAGE_GUILD') || roles.some(role => 
+        role.toLowerCase().includes('admin')
+      );
+      const isMod = member.permissions.has('MANAGE_MESSAGES') || roles.some(role => 
+        role.toLowerCase().includes('mod') || role.toLowerCase().includes('moderator')
+      );
+
+      const userInfo = {
+        id: member.id,
+        username: member.user.username,
+        displayName: member.displayName || member.user.displayName,
+        roles: roles,
+        isOwner: isOwner,
+        isAdmin: isAdmin,
+        isMod: isMod
+      };
+
+      res.json({ 
+        success: true, 
+        user: userInfo,
+        message: `Benvenuto, ${userInfo.displayName || userInfo.username}!`
+      });
+
+    } catch (error) {
+      console.error('🔐 Errore autenticazione ruoli:', error);
+      res.json({ 
+        success: false, 
+        message: 'Errore durante la verifica dell\'utente' 
+      });
+    }
   });
 
   // Gestisci il callback OAuth2 sia su /auth che su /api/auth/discord/callback
