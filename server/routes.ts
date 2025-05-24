@@ -1609,7 +1609,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/discord/debug', (req, res) => {
     const currentHost = req.get('host') || 'localhost:3000';
     const protocol = req.get('x-forwarded-proto') || (currentHost.includes('localhost') ? 'http' : 'https');
-    const exactUrl = `${protocol}://${currentHost}/api/auth/discord/callback`;
+    const exactUrl = `${protocol}://${currentHost}/auth`;
     
     res.json({
       exactUrlForDiscord: exactUrl,
