@@ -7,6 +7,7 @@ import UserDashboard from "@/pages/user-dashboard";
 import StaffDashboard from "@/pages/staff-dashboard";
 import RoleAuth from "@/pages/role-auth";
 import VerifyDashboard from "@/pages/verify-dashboard";
+import ManualAuth from "@/pages/manual-auth";
 import OAuthHelper from "@/pages/oauth-helper";
 import NotFound from "@/pages/not-found";
 
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/user-dashboard" component={UserDashboard} />
       <Route path="/staff-dashboard" component={StaffDashboard} />
       <Route path="/auth" component={VerifyDashboard} />
+      <Route path="/manual-auth" component={ManualAuth} />
       <Route path="/role-auth" component={RoleAuth} />
       <Route path="/oauth-help" component={OAuthHelper} />
       <Route component={NotFound} />

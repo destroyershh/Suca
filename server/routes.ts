@@ -1722,6 +1722,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // API per verificare l'autenticazione utente tramite userId Discord
+  app.get('/api/verify-user/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      if (!botInstance) {
+        return res.json({ 
+          success: false,
+          error: 'Bot non inizializzato'
+        });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get('1375524486090068048');
+      if (!guild) {
+        return res.json({ 
+          success: false,
+          error: 'Server non trovato'
+        });
+      }
+
+      const member = guild.members.cache.get(userId);
+      if (!member) {
+        return res.json({ 
+          success: false,
+          error: 'Utente non trovato nel server'
+        });
+      }
+
+      const isOwner = member.roles.cache.some(role => role.name === 'Owner');
+      const isAdmin = member.roles.cache.some(role => role.name === 'Admin');
+      const isMod = member.roles.cache.some(role => role.name === 'Moderatore');
+
+      const userData = {
+        id: member.id,
+        username: member.user.username,
+        displayName: member.displayName,
+        avatar: member.user.displayAvatarURL(),
+        isOwner,
+        isAdmin,
+        isMod,
+        roles: member.roles.cache.map(role => ({
+          id: role.id,
+          name: role.name,
+          color: role.hexColor
+        }))
+      };
+
+      res.json({ 
+        success: true,
+        data: userData
+      });
+    } catch (error) {
+      console.error('Errore verify-user:', error);
+      res.json({ 
+        success: false,
+        error: 'Errore nella verifica utente'
+      });
+    }
+  });
+
   // Gestisci il callback OAuth2 sia su /auth che su /api/auth/discord/callback
   const handleOAuthCallback = async (req: any, res: any) => {
     console.log('🔐 OAuth2 Callback ricevuto - URL completo:', req.url);
