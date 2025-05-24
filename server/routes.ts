@@ -1668,7 +1668,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           client_secret: clientSecret,
           grant_type: 'authorization_code',
           code: code as string,
-          redirect_uri: 'https://dashboardkyotaro.replit.app/api/auth/discord/callback',
+          redirect_uri: `${req.protocol}://${req.get('host')}/auth`,
         }),
       });
 
