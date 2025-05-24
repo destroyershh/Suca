@@ -12,38 +12,42 @@ export default function AuthDiscord() {
   const [authData, setAuthData] = useState<any>(null);
 
   useEffect(() => {
-    // Check for Discord OAuth callback
+    // Check for Discord OAuth callback only if there are URL parameters
     const urlParams = new URLSearchParams(window.location.search);
     const code = urlParams.get('code');
     const state = urlParams.get('state');
     const error = urlParams.get('error');
     const authToken = urlParams.get('auth');
     
-    if (error) {
-      toast({
-        title: "❌ Errore di autenticazione",
-        description: "Si è verificato un errore durante l'accesso. Riprova.",
-        variant: "destructive",
-      });
-    } else if (authToken) {
-      // L'utente è già autenticato, decodifica i dati
-      try {
-        const userData = JSON.parse(atob(authToken));
-        setAuthData(userData);
-        
-        setTimeout(() => {
-          if (userData.role === 'user') {
-            setLocation('/user');
-          } else {
-            setLocation('/staff');
-          }
-        }, 1500);
-      } catch (e) {
-        console.error('Errore decodifica token:', e);
+    // Only process if there are actual parameters in the URL
+    if (window.location.search) {
+      if (error) {
+        toast({
+          title: "❌ Errore di autenticazione",
+          description: "Si è verificato un errore durante l'accesso. Riprova.",
+          variant: "destructive",
+        });
+      } else if (authToken) {
+        // L'utente è già autenticato, decodifica i dati
+        try {
+          const userData = JSON.parse(atob(authToken));
+          setAuthData(userData);
+          
+          setTimeout(() => {
+            if (userData.role === 'user') {
+              setLocation('/user');
+            } else {
+              setLocation('/staff');
+            }
+          }, 1500);
+        } catch (e) {
+          console.error('Errore decodifica token:', e);
+        }
+      } else if (code) {
+        handleDiscordCallback(code, state);
       }
-    } else if (code) {
-      handleDiscordCallback(code, state);
     }
+    // If no URL parameters, just show the login interface
   }, []);
 
   const handleDiscordCallback = async (code: string, state: string | null) => {
