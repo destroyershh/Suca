@@ -26,15 +26,13 @@ export default function StaffDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // === CONTROLLO AUTENTICAZIONE OAUTH2 STAFF ===
+  // === CONTROLLO AUTENTICAZIONE STAFF CON DATI LOCALI ===
   useEffect(() => {
-    const checkStaffAuth = async () => {
+    const checkStaffAuth = () => {
       try {
-        const response = await fetch('/api/auth/verify', {
-          credentials: 'include'
-        });
+        const userData = localStorage.getItem('kyotaro_user');
         
-        if (!response.ok) {
+        if (!userData) {
           toast({
             title: "🔐 Accesso Staff Negato",
             description: "Devi autenticarti con Discord come Staff per accedere.",
@@ -44,15 +42,25 @@ export default function StaffDashboard() {
           return;
         }
 
-        const data = await response.json();
-        if (!data.authenticated || !data.isStaff) {
+        const user = JSON.parse(userData);
+        console.log('🔍 Controllo permessi Staff per:', user);
+        
+        if (!user.isOwner && !user.isAdmin && !user.isMod) {
           toast({
             title: "🛡️ Permessi Insufficienti",
             description: "Non hai i permessi necessari per accedere alla dashboard staff.",
             variant: "destructive",
           });
-          setLocation('/auth');
+          setLocation('/user-dashboard');
+          return;
         }
+
+        // Imposta il ruolo utente per la dashboard
+        if (user.isOwner) setUserRole("owner");
+        else if (user.isAdmin) setUserRole("admin");
+        else if (user.isMod) setUserRole("mod");
+
+        console.log('✅ Accesso Staff autorizzato per:', user.displayName);
       } catch (error) {
         console.error('Staff auth check failed:', error);
         setLocation('/auth');
