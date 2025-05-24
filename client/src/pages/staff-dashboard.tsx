@@ -295,10 +295,10 @@ export default function StaffDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {serverStats?.totalMatches || 856}
+                    {serverStats?.totalMatches || 0}
                   </div>
                   <p className="text-xs text-gray-600 dark:text-gray-400">
-                    +47 oggi
+                    Server: {serverStats?.serverName || "L'angolo Segreto"}
                   </p>
                 </CardContent>
               </Card>
@@ -312,10 +312,10 @@ export default function StaffDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {serverStats?.aiSuccessRate || 87}%
+                    {serverStats?.aiSuccessRate || 0}%
                   </div>
                   <p className="text-xs text-gray-600 dark:text-gray-400">
-                    +2% dal mese scorso
+                    Dati reali dal server
                   </p>
                 </CardContent>
               </Card>
