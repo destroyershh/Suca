@@ -57,9 +57,11 @@ export function MascotWidget() {
   });
 
   // Get available mascots
-  const { data: availableMascots } = useQuery({
+  const { data: availableMascots, isLoading: mascotsLoading } = useQuery({
     queryKey: ['/api/mascot/available']
   });
+
+  console.log('🎭 Available mascots data:', availableMascots);
 
   // Switch mascot mutation
   const switchMascotMutation = useMutation({
@@ -198,7 +200,36 @@ export function MascotWidget() {
                       </Badge>
                     </div>
                   </SelectItem>
-                ))}
+                )) || [
+                  <SelectItem key="anna" value="anna">
+                    <div className="flex items-center gap-2">
+                      <span>🌸</span>
+                      <span>Anna</span>
+                      <Badge variant="outline" className="text-xs">cheerful</Badge>
+                    </div>
+                  </SelectItem>,
+                  <SelectItem key="kyotaro" value="kyotaro">
+                    <div className="flex items-center gap-2">
+                      <span>📚</span>
+                      <span>Kyotaro</span>
+                      <Badge variant="outline" className="text-xs">wise</Badge>
+                    </div>
+                  </SelectItem>,
+                  <SelectItem key="sakura" value="sakura">
+                    <div className="flex items-center gap-2">
+                      <span>🌺</span>
+                      <span>Sakura</span>
+                      <Badge variant="outline" className="text-xs">playful</Badge>
+                    </div>
+                  </SelectItem>,
+                  <SelectItem key="luna" value="luna">
+                    <div className="flex items-center gap-2">
+                      <span>🌙</span>
+                      <span>Luna</span>
+                      <Badge variant="outline" className="text-xs">mysterious</Badge>
+                    </div>
+                  </SelectItem>
+                ]}
               </SelectContent>
             </Select>
             <Button
