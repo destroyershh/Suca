@@ -385,10 +385,10 @@ export default function StaffDashboard() {
               <span className="sm:hidden">🛡️</span>
               <span className="hidden sm:inline">Moderazione</span>
             </TabsTrigger>
-            <TabsTrigger value="mascot" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
-              <Sparkles className="w-4 h-4" />
-              <span className="sm:hidden">🌸</span>
-              <span className="hidden sm:inline">Assistente</span>
+            <TabsTrigger value="logs" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
+              <Activity className="w-4 h-4" />
+              <span className="sm:hidden">📊</span>
+              <span className="hidden sm:inline">Dashboard Logs</span>
             </TabsTrigger>
             <TabsTrigger value="roles" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <Users className="w-4 h-4" />
@@ -1116,129 +1116,6 @@ export default function StaffDashboard() {
                   </div>
                 </CardContent>
               </Card>
-            </div>
-          </TabsContent>
-              
-              {/* Additional Mascot Features */}
-              <div className="space-y-4">
-                <Card className="bg-white/70 backdrop-blur-sm border-pink-200">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-gray-900">
-                      <Sparkles className="h-5 w-5 text-pink-500" />
-                      Funzionalità Avanzate
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <Button 
-                      variant="outline" 
-                      className="w-full justify-start text-sm"
-                      onClick={async () => {
-                        try {
-                          const response = await fetch('/api/mascot/analyze-action', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ 
-                              action: 'moderation_review', 
-                              severity: 'medium' 
-                            })
-                          });
-                          const data = await response.json();
-                          toast({
-                            title: "🎯 Analisi Mascotte",
-                            description: data.analysis?.message || "Analisi completata",
-                          });
-                        } catch (error) {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile ottenere l'analisi",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                    >
-                      🔍 Analizza Moderazione
-                    </Button>
-                    
-                    <Button 
-                      variant="outline" 
-                      className="w-full justify-start text-sm"
-                      onClick={async () => {
-                        try {
-                          const response = await fetch('/api/mascot/history?limit=10');
-                          const data = await response.json();
-                          toast({
-                            title: "📚 Cronologia Interazioni",
-                            description: `Trovate ${data.count || 0} interazioni recenti`,
-                          });
-                        } catch (error) {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile recuperare la cronologia",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                    >
-                      📚 Visualizza Cronologia
-                    </Button>
-                    
-                    <Button 
-                      variant="outline" 
-                      className="w-full justify-start text-sm"
-                      onClick={async () => {
-                        try {
-                          const response = await fetch('/api/mascot/history', {
-                            method: 'DELETE'
-                          });
-                          if (response.ok) {
-                            toast({
-                              title: "🧹 Cronologia Pulita",
-                              description: "Tutte le interazioni sono state cancellate",
-                            });
-                          }
-                        } catch (error) {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile pulire la cronologia",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                    >
-                      🧹 Pulisci Cronologia
-                    </Button>
-                  </CardContent>
-                </Card>
-
-                <Card className="bg-white/70 backdrop-blur-sm border-purple-200">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-gray-900">
-                      <Brain className="h-5 w-5 text-purple-500" />
-                      Statistiche Mascotte
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Interazioni oggi:</span>
-                        <span className="font-medium">12</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Consigli dati:</span>
-                        <span className="font-medium">8</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Barzellette raccontate:</span>
-                        <span className="font-medium">3</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Supporto fornito:</span>
-                        <span className="font-medium">5</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
             </div>
           </TabsContent>
 
