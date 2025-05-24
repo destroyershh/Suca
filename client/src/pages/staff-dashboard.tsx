@@ -22,6 +22,7 @@ export default function StaffDashboard() {
   const [activeTab, setActiveTab] = useState("analytics");
   const [selectedPeriod, setSelectedPeriod] = useState("week");
   const [userRole, setUserRole] = useState("admin"); // mod, admin, owner
+  const [selectedUser, setSelectedUser] = useState<any>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -696,16 +697,17 @@ export default function StaffDashboard() {
                             <div className="flex space-x-2">
                               <Button
                                 size="sm"
-                                variant="outline"
+                                variant={selectedUser?.id === member.id ? "default" : "outline"}
+                                className={selectedUser?.id === member.id ? "bg-blue-500 hover:bg-blue-600" : ""}
                                 onClick={() => {
-                                  navigator.clipboard.writeText(member.id);
+                                  setSelectedUser(member);
                                   toast({
-                                    title: "📋 ID Copiato",
-                                    description: `ID di ${member.username} copiato negli appunti!`,
+                                    title: "👤 Utente Selezionato",
+                                    description: `${member.displayName} (@${member.username}) selezionato per moderazione`,
                                   });
                                 }}
                               >
-                                Copia ID
+                                {selectedUser?.id === member.id ? "✓ Selezionato" : "Seleziona"}
                               </Button>
                               <Button
                                 size="sm"
@@ -853,107 +855,116 @@ export default function StaffDashboard() {
 
                     <div className="grid grid-cols-1 gap-3">
                       <Button 
-                        onClick={async () => {
-                          const response = await fetch('/api/moderation/all-members');
-                          const data = await response.json();
-                          if (data.members && data.members.length > 0) {
-                            const targetUser = data.members[0];
-                            banUserMutation.mutate({ userId: targetUser.id, reason: `Ban moderazione per ${targetUser.username}` });
-                          } else {
+                        onClick={() => {
+                          if (!selectedUser) {
                             toast({
-                              title: "❌ Errore",
-                              description: "Nessun membro reale trovato!",
+                              title: "❌ Nessun utente selezionato",
+                              description: "Seleziona prima un utente dalla lista sopra!",
                               variant: "destructive"
                             });
+                            return;
                           }
+                          banUserMutation.mutate({ 
+                            userId: selectedUser.id, 
+                            reason: `Ban moderazione per ${selectedUser.username} via Dashboard Staff` 
+                          });
                         }}
                         variant="outline" 
                         className="justify-start h-12 hover:bg-red-50 hover:border-red-300"
+                        disabled={!selectedUser}
                       >
                         <Users className="w-4 h-4 mr-3 text-red-500" />
-                        Ban Utente
+                        Ban {selectedUser ? selectedUser.displayName : "Utente"}
                       </Button>
                       <Button 
-                        onClick={async () => {
-                          const response = await fetch('/api/moderation/all-members');
-                          const data = await response.json();
-                          if (data.members && data.members.length > 0) {
-                            const targetUser = data.members[0];
-                            timeoutUserMutation.mutate({ userId: targetUser.id, duration: 5, reason: `Timeout per ${targetUser.username}` });
-                          } else {
+                        onClick={() => {
+                          if (!selectedUser) {
                             toast({
-                              title: "❌ Errore",
-                              description: "Nessun membro trovato nel server!",
+                              title: "❌ Nessun utente selezionato",
+                              description: "Seleziona prima un utente dalla lista sopra!",
                               variant: "destructive"
                             });
+                            return;
                           }
+                          timeoutUserMutation.mutate({ 
+                            userId: selectedUser.id, 
+                            duration: 5, 
+                            reason: `Timeout per ${selectedUser.username}` 
+                          });
                         }}
                         variant="outline" 
                         className="justify-start h-12 hover:bg-yellow-50 hover:border-yellow-300"
+                        disabled={!selectedUser}
                       >
                         <MessageCircle className="w-4 h-4 mr-3 text-yellow-500" />
-                        Timeout Utente (5 min)
+                        Timeout {selectedUser ? selectedUser.displayName : "Utente"} (5 min)
                       </Button>
-                    <Button 
-                      onClick={async () => {
-                        const response = await fetch('/api/moderation/piolo-id');
-                        const data = await response.json();
-                        if (data.found) {
-                          kickUserMutation.mutate({ userId: data.id, reason: "Test espulsione dal server" });
-                        } else {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile trovare Piolo nel server!",
-                            variant: "destructive"
+                      <Button 
+                        onClick={() => {
+                          if (!selectedUser) {
+                            toast({
+                              title: "❌ Nessun utente selezionato",
+                              description: "Seleziona prima un utente dalla lista sopra!",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          kickUserMutation.mutate({ 
+                            userId: selectedUser.id, 
+                            reason: `Espulsione per ${selectedUser.username} via Dashboard Staff` 
                           });
-                        }
-                      }}
-                      variant="outline" 
-                      className="justify-start h-12 hover:bg-orange-50 hover:border-orange-300"
-                    >
-                      <Shield className="w-4 h-4 mr-3 text-orange-500" />
-                      Espelli Piolo
-                    </Button>
-                    <Button 
-                      onClick={async () => {
-                        const response = await fetch('/api/moderation/piolo-id');
-                        const data = await response.json();
-                        if (data.found) {
-                          warnUserMutation.mutate({ userId: data.id, reason: "Avvertimento di test - Dashboard Staff" });
-                        } else {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile trovare Piolo nel server!",
-                            variant: "destructive"
+                        }}
+                        variant="outline" 
+                        className="justify-start h-12 hover:bg-orange-50 hover:border-orange-300"
+                        disabled={!selectedUser}
+                      >
+                        <Shield className="w-4 h-4 mr-3 text-orange-500" />
+                        Espelli {selectedUser ? selectedUser.displayName : "Utente"}
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          if (!selectedUser) {
+                            toast({
+                              title: "❌ Nessun utente selezionato",
+                              description: "Seleziona prima un utente dalla lista sopra!",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          warnUserMutation.mutate({ 
+                            userId: selectedUser.id, 
+                            reason: `Avvertimento per ${selectedUser.username} - Dashboard Staff` 
                           });
-                        }
-                      }}
-                      variant="outline" 
-                      className="justify-start h-12 hover:bg-blue-50 hover:border-blue-300"
-                    >
-                      <Activity className="w-4 h-4 mr-3 text-blue-500" />
-                      Avverti Piolo
-                    </Button>
-                    <Button 
-                      onClick={async () => {
-                        const response = await fetch('/api/moderation/piolo-id');
-                        const data = await response.json();
-                        if (data.found) {
-                          muteUserMutation.mutate({ userId: data.id, reason: "Test silenziamento utente" });
-                        } else {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile trovare Piolo nel server!",
-                            variant: "destructive"
+                        }}
+                        variant="outline" 
+                        className="justify-start h-12 hover:bg-blue-50 hover:border-blue-300"
+                        disabled={!selectedUser}
+                      >
+                        <Activity className="w-4 h-4 mr-3 text-blue-500" />
+                        Avverti {selectedUser ? selectedUser.displayName : "Utente"}
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          if (!selectedUser) {
+                            toast({
+                              title: "❌ Nessun utente selezionato",
+                              description: "Seleziona prima un utente dalla lista sopra!",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          muteUserMutation.mutate({ 
+                            userId: selectedUser.id, 
+                            reason: `Silenziamento per ${selectedUser.username}` 
                           });
-                        }
-                      }}
-                      variant="outline" 
-                      className="justify-start h-12 hover:bg-purple-50 hover:border-purple-300"
-                    >
-                      <Bell className="w-4 h-4 mr-3 text-purple-500" />
-                      Silenzia Piolo
-                    </Button>
+                        }}
+                        variant="outline" 
+                        className="justify-start h-12 hover:bg-purple-50 hover:border-purple-300"
+                        disabled={!selectedUser}
+                      >
+                        <Bell className="w-4 h-4 mr-3 text-purple-500" />
+                        Silenzia {selectedUser ? selectedUser.displayName : "Utente"}
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
