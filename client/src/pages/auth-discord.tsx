@@ -51,49 +51,27 @@ export default function AuthDiscord() {
     try {
       setIsAuthenticating(true);
       
-      // Usa autenticazione semplificata invece di OAuth2 completo
-      const userId = prompt("🌸 Inserisci il tuo Discord User ID per accedere:\n\nPuoi trovarlo in Discord: Impostazioni Utente → Avanzate → Modalità Sviluppatore → Clicca tasto destro sul tuo nome → Copia ID\n\nOppure usa uno di questi ID di test:\n• 688396827019837557 (Piolo)\n• 1081506400926179518 (EGOR)");
-      
-      if (!userId) {
-        setIsAuthenticating(false);
-        return;
-      }
-      
-      // Verifica che l'utente esista nel server Discord
-      const response = await fetch(`/api/auth/check-role/${userId}`);
+      const response = await fetch('/api/auth/discord');
       const data = await response.json();
       
-      if (data.error) {
-        throw new Error(data.error);
+      if (data.authUrl) {
+        // Invia notifica WebSocket
+        sendMessage({
+          type: 'dashboard_request',
+          message: 'Avvio autenticazione Discord',
+          timestamp: new Date().toISOString()
+        });
+        
+        // Reindirizza a Discord
+        window.location.href = data.authUrl;
+      } else {
+        throw new Error('URL di autenticazione non ricevuto');
       }
-      
-      // Simula autenticazione riuscita
-      const mockUser = {
-        id: userId,
-        username: data.username || 'Unknown',
-        avatar: null,
-        discriminator: '0000'
-      };
-      
-      setAuthUser(mockUser);
-      
-      // Invia notifica WebSocket
-      sendMessage({
-        type: 'user_authenticated',
-        user: mockUser,
-        timestamp: new Date().toISOString()
-      });
-      
-      toast({
-        title: "✅ Autenticazione Riuscita",
-        description: `Benvenuto ${data.username}! Livello accesso: ${data.accessLevel}`,
-      });
-      
-    } catch (error: any) {
+    } catch (error) {
       console.error('Errore autenticazione:', error);
       toast({
         title: "❌ Errore Autenticazione",
-        description: error.message || "Utente non trovato nel server Discord",
+        description: "Impossibile avviare l'autenticazione con Discord",
         variant: "destructive"
       });
     } finally {
@@ -231,13 +209,12 @@ export default function AuthDiscord() {
                 </ul>
               </div>
 
-              <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
-                <h4 className="font-semibold text-green-800 dark:text-green-200 mb-1">
-                  ✅ Sistema Semplificato Attivo
+              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">
+                  🔐 OAuth2 Discord Attivo
                 </h4>
-                <p className="text-green-700 dark:text-green-300">
-                  Usa l'autenticazione semplificata con il tuo Discord User ID per accedere immediatamente alle dashboard!
-                  Il sistema verificherà automaticamente i tuoi ruoli nel server Discord.
+                <p className="text-blue-700 dark:text-blue-300">
+                  Sistema di autenticazione completo con Discord. Assicurati di aver aggiunto l'URL di callback nelle impostazioni della tua applicazione Discord per il funzionamento completo.
                 </p>
               </div>
             </div>
