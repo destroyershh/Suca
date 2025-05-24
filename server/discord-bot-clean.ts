@@ -128,6 +128,15 @@ export class KyotaroBot {
       const member = interaction.member as any;
       if (!member) return;
 
+      // Risposta immediata Discord per evitare timeout
+      await interaction.reply({ 
+        content: "🔄 Verificando la tua identità...", 
+        ephemeral: true 
+      });
+
+      // Genera token unico per questa verifica
+      const verifyToken = Math.random().toString(36).substring(2, 15);
+      
       // Determina i ruoli dell'utente
       const roles = member.roles.cache.map((role: any) => role.name);
       const isOwner = member.permissions.has('Administrator') || 
@@ -144,24 +153,59 @@ export class KyotaroBot {
         role.toLowerCase().includes('mod') || role.toLowerCase().includes('moderator')
       );
 
+      const userInfo = {
+        id: member.id,
+        username: member.user.username,
+        displayName: member.displayName || member.user.displayName,
+        roles: roles,
+        isOwner: isOwner,
+        isAdmin: isAdmin,
+        isMod: isMod,
+        verifyToken: verifyToken,
+        timestamp: new Date().toISOString()
+      };
+
+      // Invia dati tramite WebSocket alla dashboard  
+      setTimeout(async () => {
+        try {
+          const routesModule = await import('./routes');
+          if (routesModule.broadcastToClients) {
+            routesModule.broadcastToClients({
+              type: 'USER_VERIFIED',
+              data: userInfo
+            });
+            console.log('📡 Dati inviati via WebSocket:', userInfo.username);
+          }
+        } catch (err) {
+          console.log('📡 WebSocket non disponibile');
+        }
+      }, 100);
+
       const dashboardType = (isOwner || isAdmin || isMod) ? 'Staff' : 'Utente';
       const dashboardUrl = (isOwner || isAdmin || isMod) ? '/staff-dashboard' : '/user-dashboard';
 
       const verifyEmbed = new EmbedBuilder()
         .setColor(0x00FF94)
         .setTitle("✅ Verifica Completata!")
-        .setDescription(`Ciao **${member.displayName || member.user.username}**! La tua identità è stata verificata.`)
+        .setDescription(`Ciao **${userInfo.displayName || userInfo.username}**! La tua identità è stata verificata con successo.`)
         .addFields(
+          { name: "🎭 Ruoli", value: roles.length > 0 ? roles.join(', ') : 'Nessun ruolo specifico', inline: true },
           { name: "🔑 Accesso", value: dashboardType, inline: true },
-          { name: "🌐 Dashboard", value: `https://dashboardkyotaro.replit.app${dashboardUrl}`, inline: false }
+          { name: "🌐 Dashboard", value: `Vai su https://dashboardkyotaro.replit.app/auth`, inline: false }
         )
+        .setFooter({ text: `Token: ${verifyToken} • La dashboard si aprirà automaticamente` })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [verifyEmbed], ephemeral: true });
+      await interaction.editReply({ embeds: [verifyEmbed] });
       
-      console.log(`🔐 Utente verificato: ${member.user.username} (${dashboardType})`);
+      console.log(`🔐 Utente verificato: ${userInfo.username} (${dashboardType}) - Token: ${verifyToken}`);
     } catch (error) {
       console.error('Errore verify command:', error);
+      try {
+        await interaction.editReply({ content: "❌ Errore durante la verifica. Riprova!" });
+      } catch (e) {
+        console.error('Errore risposta:', e);
+      }
     }
   }
 

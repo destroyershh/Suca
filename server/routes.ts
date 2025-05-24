@@ -15,7 +15,7 @@ let botInstance: KyotaroBot | null = null;
 const wsClients = new Set<WebSocket>();
 
 // Funzione per broadcast a tutti i client WebSocket
-function broadcastToClients(data: any) {
+export function broadcastToClients(data: any) {
   const message = JSON.stringify(data);
   wsClients.forEach(client => {
     if (client.readyState === WebSocket.OPEN) {
