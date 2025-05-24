@@ -20,9 +20,10 @@ export class ModerationTools {
     const member = await guild.members.fetch(userId);
     if (!member) throw new Error("Membro non trovato nel server");
 
-    // Check if bot has permission to ban
+    // Check if bot has permission to ban (Administrator or specific BanMembers permission)
     const botMember = guild.members.me;
-    if (!botMember?.permissions.has(PermissionFlagsBits.BanMembers)) {
+    if (!botMember?.permissions.has(PermissionFlagsBits.Administrator) && 
+        !botMember?.permissions.has(PermissionFlagsBits.BanMembers)) {
       throw new Error("Il bot non ha i permessi per bannare utenti");
     }
 
@@ -61,9 +62,10 @@ export class ModerationTools {
     const member = await guild.members.fetch(userId);
     if (!member) throw new Error("Membro non trovato nel server");
 
-    // Check permissions
+    // Check permissions (Administrator or specific ModerateMembers permission)
     const botMember = guild.members.me;
-    if (!botMember?.permissions.has(PermissionFlagsBits.ModerateMembers)) {
+    if (!botMember?.permissions.has(PermissionFlagsBits.Administrator) && 
+        !botMember?.permissions.has(PermissionFlagsBits.ModerateMembers)) {
       throw new Error("Il bot non ha i permessi per mettere utenti in timeout");
     }
 
@@ -104,9 +106,10 @@ export class ModerationTools {
     const member = await guild.members.fetch(userId);
     if (!member) throw new Error("Membro non trovato nel server");
 
-    // Check permissions
+    // Check permissions (Administrator or specific KickMembers permission)
     const botMember = guild.members.me;
-    if (!botMember?.permissions.has(PermissionFlagsBits.KickMembers)) {
+    if (!botMember?.permissions.has(PermissionFlagsBits.Administrator) && 
+        !botMember?.permissions.has(PermissionFlagsBits.KickMembers)) {
       throw new Error("Il bot non ha i permessi per espellere utenti");
     }
 
