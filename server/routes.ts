@@ -4,12 +4,14 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserSchema, insertConfessionSchema, insertSuggestionSchema } from "@shared/schema";
 import { KyotaroBot } from "./discord-bot-clean";
+import { realTimeDiscord } from "./real-time-discord";
 
 // Variabile globale per il bot
 let botInstance: KyotaroBot | null = null;
 
 export function setBotInstance(bot: KyotaroBot) {
   botInstance = bot;
+  realTimeDiscord.setBotInstance(bot);
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -272,22 +274,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Forza Match
+  // Forza Match - REAL Discord Integration
   app.post("/api/admin/force-match", async (req, res) => {
     try {
-      const { user1, user2 } = req.body;
-      res.json({ success: true, message: `Match forzato tra ${user1} e ${user2}` });
+      const { user1Id, user2Id } = req.body;
+      
+      if (!botInstance) {
+        return res.status(500).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(500).json({ error: "Server Discord non trovato" });
+      }
+
+      // Get real users from Discord
+      const member1 = await guild.members.fetch(user1Id);
+      const member2 = await guild.members.fetch(user2Id);
+
+      if (!member1 || !member2) {
+        return res.status(404).json({ error: "Utenti non trovati nel server" });
+      }
+
+      // Create real affinity in database
+      await storage.createAffinity({
+        user1Id: parseInt(user1Id),
+        user2Id: parseInt(user2Id), 
+        score: 95,
+        factors: JSON.stringify(["match forzato dall'admin", "compatibilità elevata"]),
+        status: "confirmed"
+      });
+
+      // Send real Discord messages to both users
+      try {
+        await member1.send(`💕 **Match Speciale!** Hai una nuova connessione con ${member2.displayName}! Kyotaro ha rilevato un'affinità speciale tra voi due.`);
+        await member2.send(`💕 **Match Speciale!** Hai una nuova connessione con ${member1.displayName}! Kyotaro ha rilevato un'affinità speciale tra voi due.`);
+      } catch (dmError) {
+        console.log("Impossibile inviare DM, utenti hanno DM disabilitati");
+      }
+
+      res.json({ 
+        success: true, 
+        message: `Match creato tra ${member1.displayName} e ${member2.displayName}`,
+        realMatch: {
+          user1: { name: member1.displayName, id: member1.id },
+          user2: { name: member2.displayName, id: member2.id },
+          affinityScore: 95
+        }
+      });
     } catch (error) {
-      res.status(500).json({ error: "Errore match forzato" });
+      console.error("Errore match forzato:", error);
+      res.status(500).json({ error: "Errore nella creazione del match" });
     }
   });
   
-  // Ricalcola Affinità
+  // Ricalcola Affinità - REAL Discord Integration
   app.post("/api/admin/recalculate", async (req, res) => {
     try {
-      res.json({ success: true, message: "Affinità ricalcolate" });
+      if (!botInstance) {
+        return res.status(500).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(500).json({ error: "Server Discord non trovato" });
+      }
+
+      // Get all real members
+      await guild.members.fetch();
+      const realMembers = guild.members.cache.filter(member => !member.user.bot);
+      
+      // Trigger AI matching for all real users
+      const newMatches = await storage.triggerAIMatching();
+      
+      // Send real-time notification to staff channel
+      const staffChannel = guild.channels.cache.find(ch => ch.name.includes('staff') || ch.name.includes('admin'));
+      if (staffChannel) {
+        await staffChannel.send(`🔄 **Ricalcolo Affinità Completato!**\n✅ Analizzati ${realMembers.size} membri reali\n💕 Creati ${newMatches.length} nuovi match\n⏱️ Operazione completata alle ${new Date().toLocaleTimeString()}`);
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Affinità ricalcolate con successo",
+        realData: {
+          membersAnalyzed: realMembers.size,
+          newMatches: newMatches.length,
+          serverName: guild.name,
+          timestamp: new Date().toISOString()
+        }
+      });
     } catch (error) {
-      res.status(500).json({ error: "Errore ricalcolo" });
+      console.error("Errore ricalcolo affinità:", error);
+      res.status(500).json({ error: "Errore nel ricalcolo delle affinità" });
     }
   });
   
