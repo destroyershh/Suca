@@ -636,12 +636,44 @@ export default function StaffDashboard() {
                         Configura Permessi Bot
                       </Button>
                       
-                      {/* Istruzioni visive per i permessi */}
-                      <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                        <h5 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">⚡ Risoluzione Rapida Permessi</h5>
-                        <div className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
-                          <p><strong>Metodo 1:</strong> Clicca "Configura Permessi Bot" sopra per ottenere il link automatico</p>
-                          <p><strong>Metodo 2:</strong> Vai in Impostazioni Server → Ruoli → @Kyotaro → Attiva: Ban Members, Kick Members, Moderate Members</p>
+                      {/* Link Diretto di Invito Bot */}
+                      <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <h5 className="font-medium text-blue-800 dark:text-blue-200 mb-3">🔗 Link Diretto per Permessi Bot</h5>
+                        <div className="space-y-3">
+                          <div className="p-3 bg-white dark:bg-gray-800 rounded border text-sm font-mono break-all">
+                            https://discord.com/api/oauth2/authorize?client_id=1375508745479204866&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button
+                              size="sm"
+                              className="bg-blue-500 hover:bg-blue-600"
+                              onClick={() => {
+                                const link = "https://discord.com/api/oauth2/authorize?client_id=1375508745479204866&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048";
+                                navigator.clipboard.writeText(link);
+                                toast({
+                                  title: "📋 Link Copiato",
+                                  description: "Link di invito bot copiato! Incollalo nel browser per dare tutti i permessi al bot.",
+                                });
+                              }}
+                            >
+                              Copia Link
+                            </Button>
+                            <Button
+                              size="sm"
+                              className="bg-green-500 hover:bg-green-600"
+                              onClick={() => {
+                                const link = "https://discord.com/api/oauth2/authorize?client_id=1375508745479204866&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048";
+                                window.open(link, '_blank');
+                              }}
+                            >
+                              Apri Link
+                            </Button>
+                          </div>
+                          <div className="text-sm text-blue-700 dark:text-blue-300">
+                            <p><strong>1.</strong> Clicca "Apri Link" o copia/incolla il link sopra</p>
+                            <p><strong>2.</strong> Autorizza il bot con i permessi Administrator</p>
+                            <p><strong>3.</strong> Torna qui e prova il ban - ora funzionerà!</p>
+                          </div>
                         </div>
                       </div>
                     </div>
