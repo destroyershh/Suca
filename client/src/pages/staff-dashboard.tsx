@@ -1225,7 +1225,44 @@ export default function StaffDashboard() {
                           <h4 className="font-medium text-gray-900 dark:text-white">
                             {item.module}
                           </h4>
-                          <Button size="sm" variant="outline">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={async () => {
+                              try {
+                                const response = await fetch('/api/admin/permissions');
+                                const data = await response.json();
+                                
+                                if (data.modulePermissions) {
+                                  const moduleName = item.module.toLowerCase().replace(/\s+/g, '');
+                                  const moduleKey = moduleName === 'aimatching' ? 'matching' : 
+                                                   moduleName === 'gestione eventi' ? 'eventi' :
+                                                   moduleName === 'configurazione bot' ? 'permessi' :
+                                                   moduleName === 'backup e ripristino' ? 'backup' :
+                                                   moduleName.replace(/[^a-z]/g, '');
+                                  
+                                  const allowedRoles = data.modulePermissions[moduleKey] || item.roles;
+                                  
+                                  toast({
+                                    title: `⚙️ Configurazione ${item.module}`,
+                                    description: `Ruoli autorizzati: ${allowedRoles.join(', ')}\nServer: ${data.serverName || 'L\'angolo Segreto'}`,
+                                  });
+                                } else {
+                                  toast({
+                                    title: "❌ Errore",
+                                    description: "Impossibile caricare la configurazione permessi",
+                                    variant: "destructive"
+                                  });
+                                }
+                              } catch (error) {
+                                toast({
+                                  title: "❌ Errore connessione",
+                                  description: "Impossibile connettersi al server Discord",
+                                  variant: "destructive"
+                                });
+                              }
+                            }}
+                          >
                             ⚙️ Configura
                           </Button>
                         </div>
