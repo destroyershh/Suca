@@ -1675,13 +1675,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Determina i ruoli dell'utente
       const roles = member.roles.cache.map(role => role.name);
-      const isOwner = member.permissions.has('ADMINISTRATOR') || roles.some(role => 
-        role.toLowerCase().includes('owner') || role.toLowerCase().includes('proprietario')
-      );
-      const isAdmin = member.permissions.has('MANAGE_GUILD') || roles.some(role => 
+      console.log(`🔍 Analisi permessi per ${member.user.username}:`, {
+        hasAdministrator: member.permissions.has('Administrator'),
+        hasManageGuild: member.permissions.has('ManageGuild'), 
+        hasManageMessages: member.permissions.has('ManageMessages'),
+        roles: roles,
+        isGuildOwner: member.guild.ownerId === member.id
+      });
+      
+      const isOwner = member.permissions.has('Administrator') || 
+                     member.guild.ownerId === member.id ||
+                     roles.some(role => 
+                       role.toLowerCase().includes('owner') || 
+                       role.toLowerCase().includes('proprietario') ||
+                       role.toLowerCase().includes('admin')
+                     );
+      const isAdmin = member.permissions.has('ManageGuild') || roles.some(role => 
         role.toLowerCase().includes('admin')
       );
-      const isMod = member.permissions.has('MANAGE_MESSAGES') || roles.some(role => 
+      const isMod = member.permissions.has('ManageMessages') || roles.some(role => 
         role.toLowerCase().includes('mod') || role.toLowerCase().includes('moderator')
       );
 
