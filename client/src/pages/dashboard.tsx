@@ -218,18 +218,18 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6 space-y-8">
-        {/* Hero Section */}
-        <div className="bg-gradient-to-r from-romantic-pink/20 to-discord-blue/20 rounded-xl p-8 border border-romantic-blush/30">
-          <div className="flex items-center space-x-6">
-            <div className="w-20 h-20 bg-gradient-to-br from-romantic-pink to-romantic-pink-dark rounded-full flex items-center justify-center animate-pulse">
-              <Bot className="w-10 h-10 text-white" />
+      <div className="max-w-7xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-8">
+        {/* Hero Section - Mobile Optimized */}
+        <div className="bg-gradient-to-r from-romantic-pink/20 to-discord-blue/20 rounded-xl p-4 sm:p-8 border border-romantic-blush/30">
+          <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 text-center sm:text-left">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-romantic-pink to-romantic-pink-dark rounded-full flex items-center justify-center animate-pulse flex-shrink-0">
+              <Bot className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
             </div>
             <div>
-              <h2 className="text-3xl font-japanese font-bold text-white mb-2">
+              <h2 className="text-xl sm:text-3xl font-japanese font-bold text-white mb-2">
                 Benvenuto nel tuo Angolo Segreto! 🌸
               </h2>
-              <p className="text-gray-300 text-lg max-w-2xl">
+              <p className="text-gray-300 text-sm sm:text-lg max-w-2xl">
                 Sono Kyotaro, il tuo compagno discreto per costruire connessioni autentiche. 
                 Lascia che ti aiuti a superare la timidezza e trovare legami profondi.
               </p>
@@ -237,8 +237,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Stats Grid - Mobile Optimized */}
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           <StatCard
             title="Membri Attivi"
             value={stats?.memberCount || 0}

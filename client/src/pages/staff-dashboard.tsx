@@ -370,24 +370,28 @@ export default function StaffDashboard() {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-6 bg-white/50 dark:bg-gray-800/50">
-            <TabsTrigger value="analytics" className="flex items-center space-x-2">
+      {/* Navigation Tabs - Mobile Optimized */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 bg-white/50 dark:bg-gray-800/50 h-auto p-1 gap-1">
+            <TabsTrigger value="analytics" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <BarChart3 className="w-4 h-4" />
+              <span className="sm:hidden">📊</span>
               <span className="hidden sm:inline">Analytics</span>
             </TabsTrigger>
-            <TabsTrigger value="moderation" className="flex items-center space-x-2">
+            <TabsTrigger value="moderation" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <Shield className="w-4 h-4" />
+              <span className="sm:hidden">🛡️</span>
               <span className="hidden sm:inline">Moderazione</span>
             </TabsTrigger>
-            <TabsTrigger value="roles" className="flex items-center space-x-2">
+            <TabsTrigger value="roles" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <Users className="w-4 h-4" />
+              <span className="sm:hidden">👥</span>
               <span className="hidden sm:inline">Ruoli Discord</span>
             </TabsTrigger>
-            <TabsTrigger value="affinities" className="flex items-center space-x-2">
+            <TabsTrigger value="affinities" className="flex flex-col sm:flex-row items-center sm:space-x-2 p-2 text-xs sm:text-sm">
               <Brain className="w-4 h-4" />
+              <span className="sm:hidden">🧠</span>
               <span className="hidden sm:inline">Affinità</span>
             </TabsTrigger>
             
@@ -405,9 +409,9 @@ export default function StaffDashboard() {
             )}
           </TabsList>
 
-          {/* TAB 1: ANALYTICS */}
-          <TabsContent value="analytics" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* TAB 1: ANALYTICS - Mobile Optimized */}
+          <TabsContent value="analytics" className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-blue-200 dark:border-gray-600">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
