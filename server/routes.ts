@@ -358,14 +358,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const client = botInstance.getClient();
-      const guild = client.guilds.cache.first();
+      const guild = client.guilds.cache.get("1375524486090068048");
       
       if (!guild) {
-        return res.status(404).json({ error: "Server Discord non trovato" });
+        return res.status(404).json({ error: "Server Discord L'angolo Segreto non trovato" });
       }
       
-      // Simula analisi affinità con membri reali
-      const members = guild.members.cache.filter(m => !m.user.bot);
       // Get REAL affinities between REAL members only
       await guild.members.fetch();
       const realMembers = guild.members.cache.filter(member => !member.user.bot);
