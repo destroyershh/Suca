@@ -95,16 +95,20 @@ export function MascotWidget() {
     mutationFn: async () => {
       const response = await fetch('/api/mascot/daily-tip');
       if (!response.ok) throw new Error('Failed to get daily tip');
-      return response.json();
+      const data = await response.json();
+      console.log('🎭 Daily tip response:', data);
+      return data;
     },
     onSuccess: (data) => {
+      console.log('🎭 Daily tip success:', data);
       queryClient.invalidateQueries({ queryKey: ['/api/mascot/status'] });
       toast({
         title: "💡 Consiglio del Giorno",
-        description: data.tip?.message || "Ecco il tuo consiglio!",
+        description: data.tip?.message || data.message || "Ecco il tuo consiglio!",
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('🎭 Daily tip error:', error);
       toast({
         title: "❌ Errore",
         description: "Impossibile ottenere il consiglio",
