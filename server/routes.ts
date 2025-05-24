@@ -7,6 +7,7 @@ import { insertUserSchema, insertConfessionSchema, insertSuggestionSchema } from
 import { KyotaroBot } from "./discord-bot-clean";
 import { realTimeDiscord } from "./real-time-discord";
 import { moderationTools } from "./moderation-tools";
+import { mascotAssistant } from "./mascot-assistant";
 
 // Variabile globale per il bot
 let botInstance: KyotaroBot | null = null;
@@ -28,6 +29,7 @@ export function setBotInstance(bot: KyotaroBot) {
   botInstance = bot;
   realTimeDiscord.setBotInstance(bot);
   moderationTools.setBotInstance(bot);
+  mascotAssistant.setBotInstance(bot);
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -816,6 +818,202 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true, report });
     } catch (error) {
       res.status(500).json({ error: "Errore esportazione" });
+    }
+  });
+
+  // === MASCOT ASSISTANT API ENDPOINTS ===
+  // Get current mascot and recent interactions
+  app.get("/api/mascot/status", async (req, res) => {
+    try {
+      const currentMascot = mascotAssistant.getCurrentMascot();
+      const recentInteractions = mascotAssistant.getInteractionHistory(5);
+      
+      res.json({
+        success: true,
+        mascot: currentMascot,
+        recentInteractions,
+        lastUpdate: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error("Error fetching mascot status:", error);
+      res.status(500).json({ error: "Errore nel recupero dello stato mascotte" });
+    }
+  });
+
+  // Switch mascot personality
+  app.post("/api/mascot/switch", async (req, res) => {
+    try {
+      const { mascotName } = req.body;
+      
+      if (!mascotName) {
+        return res.status(400).json({ error: "Nome mascotte richiesto" });
+      }
+
+      const switched = mascotAssistant.switchMascot(mascotName);
+      
+      if (switched) {
+        const newMascot = mascotAssistant.getCurrentMascot();
+        const greeting = mascotAssistant.getGreeting();
+        
+        // Broadcast to WebSocket clients
+        broadcastToClients({
+          type: 'mascot_switched',
+          mascot: newMascot,
+          greeting: greeting,
+          timestamp: new Date().toISOString()
+        });
+
+        res.json({
+          success: true,
+          message: `Mascotte cambiata in ${newMascot.name}!`,
+          mascot: newMascot,
+          greeting: greeting
+        });
+      } else {
+        res.status(400).json({ error: "Mascotte non trovata" });
+      }
+    } catch (error) {
+      console.error("Error switching mascot:", error);
+      res.status(500).json({ error: "Errore nel cambio mascotte" });
+    }
+  });
+
+  // Get available mascots
+  app.get("/api/mascot/available", async (req, res) => {
+    try {
+      const availableMascots = mascotAssistant.getAvailableMascots();
+      
+      res.json({
+        success: true,
+        mascots: availableMascots
+      });
+    } catch (error) {
+      console.error("Error fetching available mascots:", error);
+      res.status(500).json({ error: "Errore nel recupero delle mascotte disponibili" });
+    }
+  });
+
+  // Get daily tip from mascot
+  app.get("/api/mascot/daily-tip", async (req, res) => {
+    try {
+      const dailyTip = mascotAssistant.getDailyTip();
+      
+      res.json({
+        success: true,
+        tip: dailyTip
+      });
+    } catch (error) {
+      console.error("Error getting daily tip:", error);
+      res.status(500).json({ error: "Errore nel recupero del consiglio giornaliero" });
+    }
+  });
+
+  // Get joke from mascot
+  app.get("/api/mascot/joke", async (req, res) => {
+    try {
+      const joke = mascotAssistant.getJoke();
+      
+      res.json({
+        success: true,
+        joke: joke
+      });
+    } catch (error) {
+      console.error("Error getting joke:", error);
+      res.status(500).json({ error: "Errore nel recupero della barzelletta" });
+    }
+  });
+
+  // Get contextual response from mascot
+  app.post("/api/mascot/contextual-response", async (req, res) => {
+    try {
+      const { context } = req.body;
+      
+      if (!context || !['stressed', 'confused', 'happy', 'bored'].includes(context)) {
+        return res.status(400).json({ error: "Contesto non valido. Usa: stressed, confused, happy, bored" });
+      }
+
+      const response = mascotAssistant.getContextualResponse(context);
+      
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: 'mascot_contextual_response',
+        response: response,
+        context: context,
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        response: response,
+        context: context
+      });
+    } catch (error) {
+      console.error("Error getting contextual response:", error);
+      res.status(500).json({ error: "Errore nel recupero della risposta contestuale" });
+    }
+  });
+
+  // Analyze moderation action and get mascot feedback
+  app.post("/api/mascot/analyze-action", async (req, res) => {
+    try {
+      const { action, severity = 'medium' } = req.body;
+      
+      if (!action) {
+        return res.status(400).json({ error: "Azione richiesta" });
+      }
+
+      const analysis = mascotAssistant.analyzeModerationAction(action, severity);
+      
+      // Broadcast to WebSocket clients
+      broadcastToClients({
+        type: 'mascot_moderation_feedback',
+        analysis: analysis,
+        action: action,
+        severity: severity,
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        analysis: analysis,
+        action: action,
+        severity: severity
+      });
+    } catch (error) {
+      console.error("Error analyzing moderation action:", error);
+      res.status(500).json({ error: "Errore nell'analisi dell'azione di moderazione" });
+    }
+  });
+
+  // Get interaction history
+  app.get("/api/mascot/history", async (req, res) => {
+    try {
+      const { limit = 20 } = req.query;
+      const history = mascotAssistant.getInteractionHistory(parseInt(limit as string));
+      
+      res.json({
+        success: true,
+        history: history,
+        count: history.length
+      });
+    } catch (error) {
+      console.error("Error getting interaction history:", error);
+      res.status(500).json({ error: "Errore nel recupero della cronologia interazioni" });
+    }
+  });
+
+  // Clear interaction history
+  app.delete("/api/mascot/history", async (req, res) => {
+    try {
+      mascotAssistant.clearHistory();
+      
+      res.json({
+        success: true,
+        message: "Cronologia interazioni cancellata"
+      });
+    } catch (error) {
+      console.error("Error clearing history:", error);
+      res.status(500).json({ error: "Errore nella cancellazione della cronologia" });
     }
   });
   
