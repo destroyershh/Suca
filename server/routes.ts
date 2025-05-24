@@ -5,6 +5,7 @@ import { z } from "zod";
 import { insertUserSchema, insertConfessionSchema, insertSuggestionSchema } from "@shared/schema";
 import { KyotaroBot } from "./discord-bot-clean";
 import { realTimeDiscord } from "./real-time-discord";
+import { moderationTools } from "./moderation-tools";
 
 // Variabile globale per il bot
 let botInstance: KyotaroBot | null = null;
@@ -12,6 +13,7 @@ let botInstance: KyotaroBot | null = null;
 export function setBotInstance(bot: KyotaroBot) {
   botInstance = bot;
   realTimeDiscord.setBotInstance(bot);
+  moderationTools.setBotInstance(bot);
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1088,6 +1090,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error closing channel:", error);
       res.status(500).json({ error: "Errore nella chiusura del canale" });
+    }
+  });
+
+  // === MODERATION TOOLS ENDPOINTS ===
+  
+  // BAN USER
+  app.post("/api/moderation/ban", async (req, res) => {
+    try {
+      const { userId, reason, moderatorId } = req.body;
+      const result = await moderationTools.banUser(userId, reason, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore ban utente:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // TIMEOUT USER
+  app.post("/api/moderation/timeout", async (req, res) => {
+    try {
+      const { userId, duration, reason, moderatorId } = req.body;
+      const result = await moderationTools.timeoutUser(userId, duration, reason, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore timeout utente:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // KICK USER
+  app.post("/api/moderation/kick", async (req, res) => {
+    try {
+      const { userId, reason, moderatorId } = req.body;
+      const result = await moderationTools.kickUser(userId, reason, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore kick utente:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // WARN USER
+  app.post("/api/moderation/warn", async (req, res) => {
+    try {
+      const { userId, reason, moderatorId } = req.body;
+      const result = await moderationTools.warnUser(userId, reason, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore warn utente:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // MUTE USER
+  app.post("/api/moderation/mute", async (req, res) => {
+    try {
+      const { userId, reason, moderatorId } = req.body;
+      const result = await moderationTools.muteUser(userId, reason, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore mute utente:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // UNMUTE USER
+  app.post("/api/moderation/unmute", async (req, res) => {
+    try {
+      const { userId, moderatorId } = req.body;
+      const result = await moderationTools.unmuteUser(userId, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore unmute utente:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // DELETE MESSAGES
+  app.post("/api/moderation/delete-messages", async (req, res) => {
+    try {
+      const { channelId, amount, moderatorId } = req.body;
+      const result = await moderationTools.deleteMessages(channelId, amount, moderatorId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore eliminazione messaggi:", error);
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // GET USER INFO
+  app.get("/api/moderation/user/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const result = await moderationTools.getUserInfo(userId);
+      res.json(result);
+    } catch (error) {
+      console.error("Errore info utente:", error);
+      res.status(500).json({ success: false, error: error.message });
     }
   });
 

@@ -176,6 +176,82 @@ export default function StaffDashboard() {
     },
   });
 
+  // === MODERATION MUTATIONS ===
+  const banUserMutation = useMutation({
+    mutationFn: ({ userId, reason }: { userId: string; reason: string }) => 
+      fetch('/api/moderation/ban', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, reason, moderatorId: "staff_dashboard" }) 
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "🔨 Utente Bannato",
+        description: "L'utente è stato bannato dal server Discord!",
+      });
+    }
+  });
+
+  const timeoutUserMutation = useMutation({
+    mutationFn: ({ userId, duration, reason }: { userId: string; duration: number; reason: string }) => 
+      fetch('/api/moderation/timeout', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, duration, reason, moderatorId: "staff_dashboard" }) 
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "⏰ Timeout Applicato",
+        description: "L'utente è stato messo in timeout!",
+      });
+    }
+  });
+
+  const kickUserMutation = useMutation({
+    mutationFn: ({ userId, reason }: { userId: string; reason: string }) => 
+      fetch('/api/moderation/kick', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, reason, moderatorId: "staff_dashboard" }) 
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "👢 Utente Espulso",
+        description: "L'utente è stato espulso dal server!",
+      });
+    }
+  });
+
+  const warnUserMutation = useMutation({
+    mutationFn: ({ userId, reason }: { userId: string; reason: string }) => 
+      fetch('/api/moderation/warn', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, reason, moderatorId: "staff_dashboard" }) 
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "⚠️ Avvertimento Inviato",
+        description: "L'utente ha ricevuto un avvertimento!",
+      });
+    }
+  });
+
+  const muteUserMutation = useMutation({
+    mutationFn: ({ userId, reason }: { userId: string; reason: string }) => 
+      fetch('/api/moderation/mute', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, reason, moderatorId: "staff_dashboard" }) 
+      }).then(res => res.json()),
+    onSuccess: () => {
+      toast({
+        title: "🔇 Utente Silenziato",
+        description: "L'utente è stato silenziato!",
+      });
+    }
+  });
+
   if (statsLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-blue-900 flex items-center justify-center">
@@ -456,25 +532,45 @@ export default function StaffDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 gap-3">
-                    <Button variant="outline" className="justify-start h-12">
-                      <Users className="w-4 h-4 mr-3" />
-                      Gestione Utenti
+                    <Button 
+                      onClick={() => banUserMutation.mutate({ userId: "piolo_id", reason: "Violazione regole server" })}
+                      variant="outline" 
+                      className="justify-start h-12 hover:bg-red-50 hover:border-red-300"
+                    >
+                      <Users className="w-4 h-4 mr-3 text-red-500" />
+                      Banna Utente
                     </Button>
-                    <Button variant="outline" className="justify-start h-12">
-                      <MessageCircle className="w-4 h-4 mr-3" />
-                      Monitor Canali
+                    <Button 
+                      onClick={() => timeoutUserMutation.mutate({ userId: "piolo_id", duration: 10, reason: "Timeout temporaneo" })}
+                      variant="outline" 
+                      className="justify-start h-12 hover:bg-yellow-50 hover:border-yellow-300"
+                    >
+                      <MessageCircle className="w-4 h-4 mr-3 text-yellow-500" />
+                      Timeout (10 min)
                     </Button>
-                    <Button variant="outline" className="justify-start h-12">
-                      <Shield className="w-4 h-4 mr-3" />
-                      Blacklist
+                    <Button 
+                      onClick={() => kickUserMutation.mutate({ userId: "piolo_id", reason: "Espulsione dal server" })}
+                      variant="outline" 
+                      className="justify-start h-12 hover:bg-orange-50 hover:border-orange-300"
+                    >
+                      <Shield className="w-4 h-4 mr-3 text-orange-500" />
+                      Espelli Utente
                     </Button>
-                    <Button variant="outline" className="justify-start h-12">
-                      <Activity className="w-4 h-4 mr-3" />
-                      Log Attività
+                    <Button 
+                      onClick={() => warnUserMutation.mutate({ userId: "piolo_id", reason: "Avvertimento ufficiale" })}
+                      variant="outline" 
+                      className="justify-start h-12 hover:bg-blue-50 hover:border-blue-300"
+                    >
+                      <Activity className="w-4 h-4 mr-3 text-blue-500" />
+                      Avverti Utente
                     </Button>
-                    <Button variant="outline" className="justify-start h-12">
-                      <Bell className="w-4 h-4 mr-3" />
-                      Notifiche Staff
+                    <Button 
+                      onClick={() => muteUserMutation.mutate({ userId: "piolo_id", reason: "Silenziamento utente" })}
+                      variant="outline" 
+                      className="justify-start h-12 hover:bg-purple-50 hover:border-purple-300"
+                    >
+                      <Bell className="w-4 h-4 mr-3 text-purple-500" />
+                      Silenzia Utente
                     </Button>
                   </div>
                 </CardContent>
