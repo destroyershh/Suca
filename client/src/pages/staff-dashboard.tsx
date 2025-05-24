@@ -533,44 +533,104 @@ export default function StaffDashboard() {
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 gap-3">
                     <Button 
-                      onClick={() => banUserMutation.mutate({ userId: "piolo_id", reason: "Violazione regole server" })}
+                      onClick={async () => {
+                        const response = await fetch('/api/moderation/piolo-id');
+                        const data = await response.json();
+                        if (data.found) {
+                          banUserMutation.mutate({ userId: data.id, reason: "Test moderazione - Ban utente reale" });
+                        } else {
+                          toast({
+                            title: "❌ Errore",
+                            description: "Impossibile trovare Piolo nel server!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
                       variant="outline" 
                       className="justify-start h-12 hover:bg-red-50 hover:border-red-300"
                     >
                       <Users className="w-4 h-4 mr-3 text-red-500" />
-                      Banna Utente
+                      Banna Piolo (Test Reale)
                     </Button>
                     <Button 
-                      onClick={() => timeoutUserMutation.mutate({ userId: "piolo_id", duration: 10, reason: "Timeout temporaneo" })}
+                      onClick={async () => {
+                        const response = await fetch('/api/moderation/piolo-id');
+                        const data = await response.json();
+                        if (data.found) {
+                          timeoutUserMutation.mutate({ userId: data.id, duration: 5, reason: "Test timeout - 5 minuti" });
+                        } else {
+                          toast({
+                            title: "❌ Errore",
+                            description: "Impossibile trovare Piolo nel server!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
                       variant="outline" 
                       className="justify-start h-12 hover:bg-yellow-50 hover:border-yellow-300"
                     >
                       <MessageCircle className="w-4 h-4 mr-3 text-yellow-500" />
-                      Timeout (10 min)
+                      Timeout Piolo (5 min)
                     </Button>
                     <Button 
-                      onClick={() => kickUserMutation.mutate({ userId: "piolo_id", reason: "Espulsione dal server" })}
+                      onClick={async () => {
+                        const response = await fetch('/api/moderation/piolo-id');
+                        const data = await response.json();
+                        if (data.found) {
+                          kickUserMutation.mutate({ userId: data.id, reason: "Test espulsione dal server" });
+                        } else {
+                          toast({
+                            title: "❌ Errore",
+                            description: "Impossibile trovare Piolo nel server!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
                       variant="outline" 
                       className="justify-start h-12 hover:bg-orange-50 hover:border-orange-300"
                     >
                       <Shield className="w-4 h-4 mr-3 text-orange-500" />
-                      Espelli Utente
+                      Espelli Piolo
                     </Button>
                     <Button 
-                      onClick={() => warnUserMutation.mutate({ userId: "piolo_id", reason: "Avvertimento ufficiale" })}
+                      onClick={async () => {
+                        const response = await fetch('/api/moderation/piolo-id');
+                        const data = await response.json();
+                        if (data.found) {
+                          warnUserMutation.mutate({ userId: data.id, reason: "Avvertimento di test - Dashboard Staff" });
+                        } else {
+                          toast({
+                            title: "❌ Errore",
+                            description: "Impossibile trovare Piolo nel server!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
                       variant="outline" 
                       className="justify-start h-12 hover:bg-blue-50 hover:border-blue-300"
                     >
                       <Activity className="w-4 h-4 mr-3 text-blue-500" />
-                      Avverti Utente
+                      Avverti Piolo
                     </Button>
                     <Button 
-                      onClick={() => muteUserMutation.mutate({ userId: "piolo_id", reason: "Silenziamento utente" })}
+                      onClick={async () => {
+                        const response = await fetch('/api/moderation/piolo-id');
+                        const data = await response.json();
+                        if (data.found) {
+                          muteUserMutation.mutate({ userId: data.id, reason: "Test silenziamento utente" });
+                        } else {
+                          toast({
+                            title: "❌ Errore",
+                            description: "Impossibile trovare Piolo nel server!",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
                       variant="outline" 
                       className="justify-start h-12 hover:bg-purple-50 hover:border-purple-300"
                     >
                       <Bell className="w-4 h-4 mr-3 text-purple-500" />
-                      Silenzia Utente
+                      Silenzia Piolo
                     </Button>
                   </div>
                 </CardContent>

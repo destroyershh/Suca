@@ -1101,7 +1101,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId, reason, moderatorId } = req.body;
       const result = await moderationTools.banUser(userId, reason, moderatorId);
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Errore ban utente:", error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -1185,9 +1185,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = req.params;
       const result = await moderationTools.getUserInfo(userId);
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Errore info utente:", error);
       res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // GET PIOLO'S REAL DISCORD ID
+  app.get("/api/moderation/piolo-id", async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      await guild.members.fetch();
+      const pioloMember = guild.members.cache.find(member => 
+        !member.user.bot && (
+          member.user.username.toLowerCase().includes('piolo') || 
+          (member.displayName && member.displayName.toLowerCase().includes('piolo'))
+        )
+      );
+
+      if (pioloMember) {
+        res.json({ 
+          id: pioloMember.id, 
+          username: pioloMember.user.username,
+          displayName: pioloMember.displayName || pioloMember.user.username,
+          found: true 
+        });
+      } else {
+        res.json({ found: false, message: "Piolo non trovato nel server" });
+      }
+    } catch (error: any) {
+      console.error("Errore ricerca Piolo:", error);
+      res.status(500).json({ error: error.message });
     }
   });
 
