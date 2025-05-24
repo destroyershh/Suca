@@ -17,6 +17,114 @@ export function setBotInstance(bot: KyotaroBot) {
 export async function registerRoutes(app: Express): Promise<Server> {
   // === API DASHBOARD REAL-TIME ===
   
+  // === USER DASHBOARD REAL-TIME FUNCTIONS ===
+  
+  // Find Soulmate - REAL Discord Integration
+  app.post("/api/user/find-soulmate", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const result = await realTimeDiscord.findSoulmate(userId || "default_user_id");
+      res.json(result);
+    } catch (error) {
+      console.error("Errore find soulmate:", error);
+      res.status(500).json({ error: "Errore nella ricerca anima gemella" });
+    }
+  });
+
+  // Create Emotional Playlist - REAL Discord Integration  
+  app.post("/api/user/emotional-playlist", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const result = await realTimeDiscord.createEmotionalPlaylist(userId || "default_user_id");
+      res.json(result);
+    } catch (error) {
+      console.error("Errore playlist emotiva:", error);
+      res.status(500).json({ error: "Errore nella creazione playlist" });
+    }
+  });
+
+  // Get AI Suggestions - REAL Discord Integration
+  app.post("/api/user/ai-suggestions", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const result = await realTimeDiscord.getAISuggestions(userId || "default_user_id");
+      res.json(result);
+    } catch (error) {
+      console.error("Errore AI suggestions:", error);
+      res.status(500).json({ error: "Errore nei suggerimenti AI" });
+    }
+  });
+
+  // Start Matching - REAL Discord Integration
+  app.post("/api/user/start-matching", async (req, res) => {
+    try {
+      const { userId } = req.body;
+      const result = await realTimeDiscord.startMatching(userId || "default_user_id");
+      res.json(result);
+    } catch (error) {
+      console.error("Errore start matching:", error);
+      res.status(500).json({ error: "Errore nell'avvio matching" });
+    }
+  });
+
+  // === STAFF DASHBOARD REAL-TIME FUNCTIONS ===
+
+  // Modalità Stealth - REAL Discord Function
+  app.post("/api/admin/stealth-mode", async (req, res) => {
+    try {
+      const result = await realTimeDiscord.enableStealthMode();
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Errore modalità stealth:", error);
+      res.status(500).json({ error: "Errore modalità stealth" });
+    }
+  });
+
+  // Backup Sistema - REAL Discord Function
+  app.post("/api/admin/backup", async (req, res) => {
+    try {
+      const result = await realTimeDiscord.backupSystem();
+      res.json(result);
+    } catch (error) {
+      console.error("Errore backup:", error);
+      res.status(500).json({ error: "Errore backup" });
+    }
+  });
+
+  // Riavvio Bot - REAL Discord Function
+  app.post("/api/admin/restart-bot", async (req, res) => {
+    try {
+      const result = await realTimeDiscord.restartBot();
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Errore riavvio bot:", error);
+      res.status(500).json({ error: "Errore riavvio bot" });
+    }
+  });
+
+  // Ottimizza Database - REAL Discord Function
+  app.post("/api/admin/optimize-db", async (req, res) => {
+    try {
+      const result = await realTimeDiscord.optimizeDatabase();
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Errore ottimizzazione:", error);
+      res.status(500).json({ error: "Errore ottimizzazione" });
+    }
+  });
+
+  // Create Private Channel - REAL Discord Function
+  app.post("/api/admin/create-private-channel", async (req, res) => {
+    try {
+      const { user1Id, user2Id, channelName } = req.body;
+      const result = await realTimeDiscord.createPrivateChannel(user1Id, user2Id, channelName || `privato-${Date.now()}`);
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Errore creazione canale:", error);
+      res.status(500).json({ error: "Errore creazione canale privato" });
+    }
+  });
+  
   // Get real dashboard stats from Discord
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
