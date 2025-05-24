@@ -1283,6 +1283,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Ottieni il client ID del bot
       const clientId = botInstance.getClient().user?.id;
+      console.log("🤖 Client ID del bot:", clientId);
       
       // Link di invito con TUTTI i permessi di moderazione
       const inviteUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands&guild_id=1375524486090068048`;
