@@ -569,24 +569,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await guild.channels.create({
             name: "staff-logs-dashboard",
             type: 0, // GUILD_TEXT
-            topic: "📊 Log automatici delle azioni Dashboard Staff",
-            permissionOverwrites: [
-              {
-                id: guild.roles.everyone.id,
-                deny: ["ViewChannel"],
-              },
-              // Permetti agli owner
-              ...guild.roles.cache
-                .filter(role => role.name.toLowerCase().includes('owner'))
-                .map(role => ({
-                  id: role.id,
-                  allow: ["ViewChannel", "SendMessages"],
-                }))
-            ]
+            topic: "📊 Log automatici delle azioni Dashboard Staff"
           });
           createdChannels.push("#staff-logs-dashboard");
-        } catch (err) {
-          console.log("Staff channel creation failed:", err.message);
+        } catch (err: any) {
+          console.log("Staff channel creation failed:", err?.message || err);
         }
       }
 
@@ -597,28 +584,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await guild.channels.create({
             name: "users-logs-dashboard", 
             type: 0, // GUILD_TEXT
-            topic: "👥 Log automatici delle azioni Dashboard Utenti",
-            permissionOverwrites: [
-              {
-                id: guild.roles.everyone.id,
-                deny: ["ViewChannel"],
-              },
-              // Permetti a staff e owner
-              ...guild.roles.cache
-                .filter(role => 
-                  role.name.toLowerCase().includes('owner') || 
-                  role.name.toLowerCase().includes('admin') ||
-                  role.name.toLowerCase().includes('staff')
-                )
-                .map(role => ({
-                  id: role.id,
-                  allow: ["ViewChannel", "SendMessages"],
-                }))
-            ]
+            topic: "👥 Log automatici delle azioni Dashboard Utenti"
           });
           createdChannels.push("#users-logs-dashboard");
-        } catch (err) {
-          console.log("User channel creation failed:", err.message);
+        } catch (err: any) {
+          console.log("User channel creation failed:", err?.message || err);
         }
       }
 
