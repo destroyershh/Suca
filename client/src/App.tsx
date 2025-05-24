@@ -13,10 +13,11 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={RoleAuth} />
+      <Route path="/" component={VerifyDashboard} />
       <Route path="/user-dashboard" component={UserDashboard} />
       <Route path="/staff-dashboard" component={StaffDashboard} />
-      <Route path="/auth" component={RoleAuth} />
+      <Route path="/auth" component={VerifyDashboard} />
+      <Route path="/role-auth" component={RoleAuth} />
       <Route path="/oauth-help" component={OAuthHelper} />
       <Route component={NotFound} />
     </Switch>

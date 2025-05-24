@@ -158,7 +158,7 @@ export default function VerifyDashboard() {
           <CardHeader className="text-center pb-4">
             <div className="flex justify-center mb-4">
               <div className="p-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full">
-                <Discord className="h-8 w-8 text-white" />
+                <MessageCircle className="h-8 w-8 text-white" />
               </div>
             </div>
             <CardTitle className="text-2xl text-gray-900 mb-2">
