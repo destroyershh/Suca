@@ -1605,6 +1605,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint per logout/pulizia sessione
+  app.post('/api/auth/logout', (req, res) => {
+    // Pulisce eventuali sessioni o cache di autenticazione
+    res.clearCookie('auth_token');
+    res.json({ success: true, message: 'Logout completato' });
+  });
+
   // Endpoint di debug per verificare URL OAuth2
   app.get('/api/auth/discord/debug', (req, res) => {
     const currentHost = req.get('host') || 'localhost:3000';

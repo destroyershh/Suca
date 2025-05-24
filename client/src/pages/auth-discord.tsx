@@ -90,6 +90,27 @@ export default function AuthDiscord() {
     }
   };
 
+  const clearAuthAndRetry = async () => {
+    // Pulisce i login esistenti
+    localStorage.removeItem('auth_token');
+    sessionStorage.clear();
+    
+    // Pulisce anche dal server
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (e) {
+      console.log('Logout server non necessario');
+    }
+    
+    // Rimuove parametri URL
+    window.history.replaceState({}, document.title, '/auth');
+    
+    toast({
+      title: "🧹 Cache pulita",
+      description: "Login precedenti rimossi. Riprova l'autenticazione.",
+    });
+  };
+
   const initiateDiscordAuth = () => {
     const clientId = '1375518167832723476';
     const redirectUri = encodeURIComponent(`${window.location.origin}/auth`);
