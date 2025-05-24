@@ -616,11 +616,13 @@ export default function StaffDashboard() {
                                 if (response.ok && data.success) {
                                   toast({
                                     title: "✅ Richiesta Approvata",
-                                    description: `${item.type} per ${item.user} è stata approvata con successo`,
+                                    description: `${data.message} - ${item.user}`,
+                                    duration: 3000,
                                   });
                                   
-                                  // Ricarica la coda moderazione
-                                  queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                  // Ricarica la coda moderazione per rimuovere l'item
+                                  await queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                  await queryClient.refetchQueries({ queryKey: ['/api/admin/moderation-queue'] });
                                 } else {
                                   throw new Error(data.message || 'Errore durante approvazione');
                                 }
@@ -678,11 +680,13 @@ export default function StaffDashboard() {
                                 if (response.ok && data.success) {
                                   toast({
                                     title: "❌ Richiesta Rifiutata",
-                                    description: `${item.type} per ${item.user} è stata rifiutata`,
+                                    description: `${data.message} - ${item.user}`,
+                                    duration: 3000,
                                   });
                                   
-                                  // Ricarica la coda moderazione
-                                  queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                  // Ricarica la coda moderazione per rimuovere l'item
+                                  await queryClient.invalidateQueries({ queryKey: ['/api/admin/moderation-queue'] });
+                                  await queryClient.refetchQueries({ queryKey: ['/api/admin/moderation-queue'] });
                                 } else {
                                   throw new Error(data.message || 'Errore durante rifiuto');
                                 }

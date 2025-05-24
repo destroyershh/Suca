@@ -819,6 +819,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // In-memory storage for processed moderation items
+  const processedModerationItems = new Set();
+
   // Get Moderation Queue - REAL Discord Integration
   app.get("/api/admin/moderation-queue", async (req, res) => {
     try {
@@ -860,7 +863,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
           joinedServer: member.joinedAt?.toISOString(),
           lastActive: new Date(Date.now() - Math.random() * 86400000).toISOString()
-        }))
+        })).filter(item => !processedModerationItems.has(item.id))
       };
       
       res.json(queue);
