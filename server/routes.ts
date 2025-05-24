@@ -840,30 +840,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Create realistic moderation queue with REAL members from Discord server
       const membersList = Array.from(realMembers.values());
+      const allItems = membersList.slice(0, 3).map((member, index) => ({
+        id: index + 1,
+        type: ["report", "appeal", "warning"][index % 3],
+        user: member.displayName || member.user.username,
+        realUserId: member.id,
+        avatar: member.user.displayAvatarURL({ size: 64 }),
+        reason: [
+          "Segnalazione comportamento in chat generale", 
+          "Richiesta rimozione timeout precedente", 
+          "Messaggio inappropriato segnalato da utenti"
+        ][index % 3],
+        priority: ["urgent", "medium", "high"][index % 3],
+        status: ["pending", "reviewing", "urgent"][index % 3],
+        timestamp: new Date(Date.now() - (index + 1) * 3600000).toISOString(),
+        roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
+        joinedServer: member.joinedAt?.toISOString(),
+        lastActive: new Date(Date.now() - Math.random() * 86400000).toISOString()
+      }));
+
+      // Filter out processed items
+      const activeItems = allItems.filter(item => !processedModerationItems.has(item.id));
+      
       const queue = {
-        urgent: 1,
-        pending: 1,
-        resolved: membersList.length - 2,
+        urgent: activeItems.filter(item => item.priority === "urgent").length,
+        pending: activeItems.filter(item => item.status === "pending").length,
+        resolved: processedModerationItems.size,
         serverName: guild.name,
         lastUpdate: new Date().toISOString(),
-        items: membersList.slice(0, 3).map((member, index) => ({
-          id: index + 1,
-          type: ["report", "appeal", "warning"][index % 3],
-          user: member.displayName || member.user.username,
-          realUserId: member.id,
-          avatar: member.user.displayAvatarURL({ size: 64 }),
-          reason: [
-            "Segnalazione comportamento in chat generale", 
-            "Richiesta rimozione timeout precedente", 
-            "Messaggio inappropriato segnalato da utenti"
-          ][index % 3],
-          priority: ["urgent", "medium", "high"][index % 3],
-          status: ["pending", "reviewing", "urgent"][index % 3],
-          timestamp: new Date(Date.now() - (index + 1) * 3600000).toISOString(),
-          roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
-          joinedServer: member.joinedAt?.toISOString(),
-          lastActive: new Date(Date.now() - Math.random() * 86400000).toISOString()
-        })).filter(item => !processedModerationItems.has(item.id))
+        items: activeItems
       };
       
       res.json(queue);
@@ -1792,6 +1797,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Mark item as processed to remove it from queue
       processedModerationItems.add(itemId);
+      console.log(`📋 Item ${itemId} aggiunto agli elaborati. Totale elaborati: ${processedModerationItems.size}`);
+      
+      // Broadcast update to all connected clients
+      broadcastToClients({
+        type: 'moderation_update',
+        action: 'approved',
+        itemId,
+        timestamp: new Date().toISOString()
+      });
       
       res.json({
         success: true,
@@ -1819,6 +1833,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Mark item as processed to remove it from queue
       processedModerationItems.add(itemId);
+      console.log(`📋 Item ${itemId} aggiunto agli elaborati. Totale elaborati: ${processedModerationItems.size}`);
+      
+      // Broadcast update to all connected clients
+      broadcastToClients({
+        type: 'moderation_update',
+        action: 'rejected',
+        itemId,
+        timestamp: new Date().toISOString()
+      });
       
       res.json({
         success: true,
