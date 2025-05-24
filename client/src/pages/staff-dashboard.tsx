@@ -531,47 +531,73 @@ export default function StaffDashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 gap-3">
-                    <Button 
-                      onClick={async () => {
-                        const response = await fetch('/api/moderation/piolo-id');
-                        const data = await response.json();
-                        if (data.found) {
-                          banUserMutation.mutate({ userId: data.id, reason: "Test moderazione - Ban utente reale" });
-                        } else {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile trovare Piolo nel server!",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                      variant="outline" 
-                      className="justify-start h-12 hover:bg-red-50 hover:border-red-300"
-                    >
-                      <Users className="w-4 h-4 mr-3 text-red-500" />
-                      Banna Piolo (Test Reale)
-                    </Button>
-                    <Button 
-                      onClick={async () => {
-                        const response = await fetch('/api/moderation/piolo-id');
-                        const data = await response.json();
-                        if (data.found) {
-                          timeoutUserMutation.mutate({ userId: data.id, duration: 5, reason: "Test timeout - 5 minuti" });
-                        } else {
-                          toast({
-                            title: "❌ Errore",
-                            description: "Impossibile trovare Piolo nel server!",
-                            variant: "destructive"
-                          });
-                        }
-                      }}
-                      variant="outline" 
-                      className="justify-start h-12 hover:bg-yellow-50 hover:border-yellow-300"
-                    >
-                      <MessageCircle className="w-4 h-4 mr-3 text-yellow-500" />
-                      Timeout Piolo (5 min)
-                    </Button>
+                  <div className="space-y-4">
+                    {/* Selettore Utente Dinamico */}
+                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <h4 className="font-medium text-gray-900 dark:text-white mb-3">🎯 Seleziona Utente per Moderazione</h4>
+                      <Button 
+                        onClick={async () => {
+                          const response = await fetch('/api/moderation/all-members');
+                          const data = await response.json();
+                          if (data.members && data.members.length > 0) {
+                            const membersList = data.members.map(m => `${m.username} (${m.displayName})`).join('\n');
+                            toast({
+                              title: "👥 Membri Trovati",
+                              description: `${data.count} membri reali nel server: ${data.serverName}`,
+                            });
+                            console.log("MEMBRI REALI:", data.members);
+                          }
+                        }}
+                        className="w-full bg-blue-500 hover:bg-blue-600"
+                      >
+                        <Users className="w-4 h-4 mr-2" />
+                        Mostra Tutti i Membri ({allMembers?.count || 0})
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3">
+                      <Button 
+                        onClick={async () => {
+                          const response = await fetch('/api/moderation/all-members');
+                          const data = await response.json();
+                          if (data.members && data.members.length > 0) {
+                            const targetUser = data.members[0];
+                            banUserMutation.mutate({ userId: targetUser.id, reason: `Ban moderazione per ${targetUser.username}` });
+                          } else {
+                            toast({
+                              title: "❌ Errore",
+                              description: "Nessun membro reale trovato!",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        variant="outline" 
+                        className="justify-start h-12 hover:bg-red-50 hover:border-red-300"
+                      >
+                        <Users className="w-4 h-4 mr-3 text-red-500" />
+                        Ban Utente
+                      </Button>
+                      <Button 
+                        onClick={async () => {
+                          const response = await fetch('/api/moderation/all-members');
+                          const data = await response.json();
+                          if (data.members && data.members.length > 0) {
+                            const targetUser = data.members[0];
+                            timeoutUserMutation.mutate({ userId: targetUser.id, duration: 5, reason: `Timeout per ${targetUser.username}` });
+                          } else {
+                            toast({
+                              title: "❌ Errore",
+                              description: "Nessun membro trovato nel server!",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        variant="outline" 
+                        className="justify-start h-12 hover:bg-yellow-50 hover:border-yellow-300"
+                      >
+                        <MessageCircle className="w-4 h-4 mr-3 text-yellow-500" />
+                        Timeout Utente (5 min)
+                      </Button>
                     <Button 
                       onClick={async () => {
                         const response = await fetch('/api/moderation/piolo-id');

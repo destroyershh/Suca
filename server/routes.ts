@@ -592,21 +592,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const client = botInstance.getClient();
-      const guild = client.guilds.cache.first();
-      
-      if (!guild) {
-        return res.status(404).json({ error: "Server Discord non trovato" });
-      }
       
       // Get REAL member from YOUR Discord server
-      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
-      if (!guild) {
+      const targetGuild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!targetGuild) {
         return res.status(404).json({ error: "Server Discord L'angolo Segreto non trovato" });
       }
 
-      await guild.members.fetch();
-      const realMembers = guild.members.cache.filter(member => !member.user.bot);
-      const member = guild.members.cache.get(userId) || realMembers.first();
+      await targetGuild.members.fetch();
+      const realMembers = targetGuild.members.cache.filter(member => !member.user.bot);
+      const member = targetGuild.members.cache.get(userId) || realMembers.first();
       
       if (!member) {
         return res.status(404).json({ error: "Nessun membro reale trovato nel server" });
@@ -1191,8 +1186,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET PIOLO'S REAL DISCORD ID
-  app.get("/api/moderation/piolo-id", async (req, res) => {
+  // GET ALL REAL SERVER MEMBERS WITH IDs
+  app.get("/api/moderation/all-members", async (req, res) => {
     try {
       if (!botInstance) {
         return res.status(503).json({ error: "Bot non disponibile" });
@@ -1203,26 +1198,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Server Discord non trovato" });
       }
 
+      // Fetch ALL members from the server
       await guild.members.fetch();
-      const pioloMember = guild.members.cache.find(member => 
+      const allRealMembers = guild.members.cache
+        .filter(member => !member.user.bot)
+        .map(member => ({
+          id: member.id,
+          username: member.user.username,
+          displayName: member.displayName || member.user.username,
+          avatar: member.user.displayAvatarURL({ size: 128 }),
+          joinedAt: member.joinedAt,
+          roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
+          isOnline: member.presence?.status === "online"
+        }));
+
+      res.json({ 
+        members: allRealMembers,
+        count: allRealMembers.length,
+        serverName: guild.name
+      });
+    } catch (error: any) {
+      console.error("Errore recupero membri:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // GET SPECIFIC USER BY NAME OR ID
+  app.get("/api/moderation/find-user/:identifier", async (req, res) => {
+    try {
+      const { identifier } = req.params;
+      
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      await guild.members.fetch();
+      const foundMember = guild.members.cache.find(member => 
         !member.user.bot && (
-          member.user.username.toLowerCase().includes('piolo') || 
-          (member.displayName && member.displayName.toLowerCase().includes('piolo'))
+          member.id === identifier ||
+          member.user.username.toLowerCase().includes(identifier.toLowerCase()) ||
+          (member.displayName && member.displayName.toLowerCase().includes(identifier.toLowerCase()))
         )
       );
 
-      if (pioloMember) {
+      if (foundMember) {
         res.json({ 
-          id: pioloMember.id, 
-          username: pioloMember.user.username,
-          displayName: pioloMember.displayName || pioloMember.user.username,
+          id: foundMember.id, 
+          username: foundMember.user.username,
+          displayName: foundMember.displayName || foundMember.user.username,
+          avatar: foundMember.user.displayAvatarURL({ size: 128 }),
+          roles: foundMember.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
           found: true 
         });
       } else {
-        res.json({ found: false, message: "Piolo non trovato nel server" });
+        res.json({ found: false, message: `Utente "${identifier}" non trovato nel server` });
       }
     } catch (error: any) {
-      console.error("Errore ricerca Piolo:", error);
+      console.error("Errore ricerca utente:", error);
       res.status(500).json({ error: error.message });
     }
   });

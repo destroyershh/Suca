@@ -29,7 +29,32 @@ export class KyotaroBot {
           this.guildId = guild.id;
           await this.registerCommands();
           console.log(`🌸 Comandi registrati per il server: ${guild.name}`);
+          
+          // Monitor all existing members automatically
+          await this.monitorAllMembers();
         }
+      }
+    });
+
+    // Auto-detect new members joining
+    this.client.on("guildMemberAdd", async (member) => {
+      if (member.guild.id === this.guildId && !member.user.bot) {
+        console.log(`🆕 NUOVO MEMBRO REALE: ${member.user.username} (ID: ${member.id})`);
+        await this.processNewMember(member);
+      }
+    });
+
+    // Auto-detect members leaving
+    this.client.on("guildMemberRemove", async (member) => {
+      if (member.guild.id === this.guildId && !member.user.bot) {
+        console.log(`👋 Membro rimosso: ${member.user.username} (ID: ${member.id})`);
+      }
+    });
+
+    // Auto-detect member updates (nickname, roles, etc.)
+    this.client.on("guildMemberUpdate", async (oldMember, newMember) => {
+      if (newMember.guild.id === this.guildId && !newMember.user.bot) {
+        console.log(`🔄 Membro aggiornato: ${newMember.user.username} → ${newMember.displayName}`);
       }
     });
 
@@ -263,6 +288,102 @@ export class KyotaroBot {
       await this.client.login(process.env.DISCORD_BOT_TOKEN);
     } catch (error) {
       console.error("❌ Errore durante l'avvio del bot:", error);
+    }
+  }
+
+  // === AUTOMATIC MEMBER MONITORING FUNCTIONS ===
+  
+  async monitorAllMembers() {
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId);
+      if (!guild) {
+        console.error("❌ Server non trovato per monitoraggio");
+        return;
+      }
+
+      // Fetch ALL members automatically
+      console.log("🔍 Recuperando TUTTI i membri del server...");
+      await guild.members.fetch();
+      
+      const allRealMembers = guild.members.cache.filter(member => !member.user.bot);
+      console.log(`📊 MEMBRI REALI TROVATI: ${allRealMembers.size}`);
+      
+      allRealMembers.forEach(member => {
+        console.log(`   👤 ${member.user.username} (${member.displayName || 'No nickname'}) - ID: ${member.id}`);
+      });
+
+      return allRealMembers;
+    } catch (error) {
+      console.error("❌ Errore monitoraggio membri:", error);
+    }
+  }
+
+  async processNewMember(member: any) {
+    try {
+      console.log(`🆕 Processando nuovo membro: ${member.user.username}`);
+      
+      // Auto-add to moderation queue for review
+      const memberData = {
+        id: member.id,
+        username: member.user.username,
+        displayName: member.displayName || member.user.username,
+        avatar: member.user.displayAvatarURL({ size: 128 }),
+        joinedAt: member.joinedAt,
+        roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
+        status: 'new'
+      };
+
+      console.log("💾 Dati nuovo membro:", memberData);
+      
+      // Send welcome message automatically
+      await this.sendAutoWelcome(member);
+      
+    } catch (error) {
+      console.error("❌ Errore processamento nuovo membro:", error);
+    }
+  }
+
+  async sendAutoWelcome(member: any) {
+    try {
+      const guild = member.guild;
+      const welcomeChannel = guild.channels.cache.find(channel => 
+        channel.name.includes('general') || 
+        channel.name.includes('benvenut') ||
+        channel.name.includes('chat')
+      );
+
+      if (welcomeChannel && welcomeChannel.isTextBased()) {
+        await welcomeChannel.send(`🌸 Benvenuto/a ${member}, nel nostro angolo segreto! Speriamo tu possa trovare connessioni speciali qui! ✨`);
+        console.log(`📨 Messaggio di benvenuto inviato a ${member.user.username}`);
+      }
+    } catch (error) {
+      console.error("❌ Errore invio benvenuto:", error);
+    }
+  }
+
+  // Get all current members with their IDs
+  async getAllMembersWithIds() {
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId);
+      if (!guild) return [];
+
+      await guild.members.fetch();
+      const realMembers = guild.members.cache
+        .filter(member => !member.user.bot)
+        .map(member => ({
+          id: member.id,
+          username: member.user.username,
+          displayName: member.displayName || member.user.username,
+          avatar: member.user.displayAvatarURL({ size: 128 }),
+          roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
+          isOnline: member.presence?.status === "online",
+          joinedAt: member.joinedAt
+        }));
+
+      return realMembers;
+    } catch (error) {
+      console.error("❌ Errore recupero membri con ID:", error);
+      return [];
     }
   }
 
