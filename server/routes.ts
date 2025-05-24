@@ -1647,7 +1647,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Gestisci il callback OAuth2 sia su /auth che su /api/auth/discord/callback
   const handleOAuthCallback = async (req: any, res: any) => {
-    console.log('🔐 OAuth2 Callback ricevuto:', { code: !!req.query.code, state: req.query.state });
+    console.log('🔐 OAuth2 Callback ricevuto - URL completo:', req.url);
+    console.log('🔐 Query params completi:', req.query);
+    console.log('🔐 Headers ricevuti:', req.headers);
     
     const { code, state } = req.query;
     
