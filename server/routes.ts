@@ -616,9 +616,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         interests: ["anime", "musica", "arte", "gaming", "lettura"],
         joinedAt: member.joinedAt?.toISOString(),
         status: member.presence?.status || "offline",
-        roles: member.roles.cache.map(role => role.name).filter(name => name !== "@everyone"),
+        roles: member.roles.cache.map((role: any) => role.name).filter((name: string) => name !== "@everyone"),
         isRealMember: true,
-        serverName: guild.name
+        serverName: targetGuild.name
       };
       
       res.json(profile);

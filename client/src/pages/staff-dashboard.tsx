@@ -152,6 +152,12 @@ export default function StaffDashboard() {
     enabled: userRole === "owner"
   });
 
+  // Query per tutti i membri del server
+  const { data: allMembers } = useQuery({
+    queryKey: ["/api/moderation/all-members"],
+    refetchInterval: 10000, // Aggiorna ogni 10 secondi per nuovi membri
+  });
+
   // ===== MUTATIONS =====
 
   const simulateAffinityMutation = useMutation({
@@ -658,6 +664,7 @@ export default function StaffDashboard() {
                       <Bell className="w-4 h-4 mr-3 text-purple-500" />
                       Silenzia Piolo
                     </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
