@@ -1674,7 +1674,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Exchange code for access token
-      const redirectUri = `${req.protocol}://${req.get('host')}/auth`;
+      const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/discord/callback`;
       console.log('🔗 Redirect URI usato:', redirectUri);
       
       const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
