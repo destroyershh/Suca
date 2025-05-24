@@ -94,6 +94,8 @@ export class KyotaroBot {
   private async registerCommands() {
     if (!this.client.user || !this.guildId) return;
 
+    console.log('🔧 Registrazione comandi slash in corso...');
+
     const commands: ApplicationCommandData[] = [
       {
         name: "auth",
@@ -116,6 +118,7 @@ export class KyotaroBot {
         Routes.applicationGuildCommands(this.client.user.id, this.guildId),
         { body: commands }
       );
+      console.log(`✅ ${commands.length} comandi slash registrati con successo!`);
     } catch (error) {
       console.error("❌ Errore registrazione comandi:", error);
     }
