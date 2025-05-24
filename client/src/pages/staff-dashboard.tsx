@@ -676,6 +676,42 @@ export default function StaffDashboard() {
                             <p><strong>3.</strong> Torna qui e prova il ban - sarà immediato!</p>
                           </div>
                         </div>
+                        
+                        {/* Verifica Permessi in Tempo Reale */}
+                        <Button
+                          className="w-full mt-3 bg-orange-500 hover:bg-orange-600"
+                          onClick={async () => {
+                            try {
+                              const response = await fetch('/api/moderation/setup-bot-permissions');
+                              const data = await response.json();
+                              
+                              toast({
+                                title: data.success ? "✅ Permessi OK!" : "❌ Permessi Mancanti",
+                                description: data.success 
+                                  ? "Il bot ha tutti i permessi necessari! Ora il ban dovrebbe funzionare."
+                                  : "Permessi mancanti. Vai in Impostazioni Server → Ruoli → @Kyotaro → Attiva tutti i permessi.",
+                                variant: data.success ? "default" : "destructive"
+                              });
+                              
+                              if (!data.success) {
+                                setTimeout(() => {
+                                  toast({
+                                    title: "🛠️ Come Risolvere Manualmente",
+                                    description: "1. Vai in Impostazioni Server Discord\n2. Clicca 'Ruoli'\n3. Trova '@Kyotaro'\n4. Scorri giù e attiva TUTTI i permessi\n5. Salva e riprova",
+                                  });
+                                }, 2000);
+                              }
+                            } catch (error) {
+                              toast({
+                                title: "❌ Errore",
+                                description: "Impossibile verificare i permessi",
+                                variant: "destructive"
+                              });
+                            }
+                          }}
+                        >
+                          🔍 Verifica Permessi Attuali
+                        </Button>
                       </div>
                     </div>
 
