@@ -1,0 +1,15 @@
+ Ho notato un problema con l'interfaccia di modifica del bot, ad esempio quando tento di usare una funzione come l'Editor Testo (content_messages_view).
+Attualmente, quando attivo la funzione di modifica, il bot mi presenta un messaggio embed predefinito con istruzioni generiche su come scrivere il nuovo testo e taggare il bot in chat.
+Il problema è che questo approccio non è molto intuitivo per un menu di modifica. Non mi viene offerta una scelta chiara delle diverse azioni di modifica disponibili (es. "Vuoi modificare la tua bio?", "Vuoi modificare i tuoi interessi?", "Vuoi modificare le tue preferenze di match?").
+Inoltre, se l'obiettivo è modificare un testo specifico, non c'è un campo di input diretto o un'interfaccia interattiva che mi permetta di inserire il nuovo testo o selezionare l'opzione desiderata direttamente dall'embed o tramite pulsanti. Sono costretto a uscire dall'embed, scrivere in chat e ri-taggare il bot, il che rende il processo frammentato e meno user-friendly.
+Suggerimento per il miglioramento:
+Sarebbe molto più efficace se, dopo aver attivato la funzione di modifica, il bot presentasse:
+ * Un menu interattivo con pulsanti o select-menu: Per permettere agli utenti di scegliere l'azione di modifica desiderata (es. "Modifica Bio", "Modifica Interessi", "Modifica Preferenze Match").
+ * Un campo di input diretto (Modals di Discord): Una volta selezionata l'azione, il bot dovrebbe aprire una finestra pop-up (modal) dove l'utente può inserire direttamente il nuovo testo o selezionare le opzioni in modo guidato. Questo manterrebbe l'interazione all'interno di un unico flusso, rendendola molto più fluida e chiara.
+ * Conferma/Annulla interattiva: Pulsanti "Conferma" e "Annulla" all'interno del modal o dell'embed per finalizzare o scartare le modifiche.
+Spero che questo feedback possa essere utile per migliorare l'esperienza utente. Il potenziale del bot è fantastico, e un'interfaccia più fluida lo renderebbe ancora migliore!"
+Punti chiave che ho sottolineato:
+ * Il problema: L'embed è statico e non offre scelte/interazione. L'utente deve uscire per digitare.
+ * Mancanza di chiarezza: Non è chiaro quale azione di modifica si sta compiendo (Bio? Interessi? Altro?).
+ * Soluzione: Utilizzare componenti interattivi di Discord (pulsanti, select-menu, Modals) per guidare l'utente attraverso il processo di modifica. Questo è il modo moderno e corretto di gestire tali interazioni su Discord.
+ 

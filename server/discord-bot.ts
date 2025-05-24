@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBits, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
+import { Client, GatewayIntentBits, EmbedBuilder, ChannelType, PermissionFlagsBits, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { storage } from "./storage";
 import { personalizationManager } from "./personalization";
 import { bugDetectionSystem, withBugDetection } from "./bug-detection";
@@ -11479,6 +11479,143 @@ export class KyotaroBot {
     }
   }
 
+  // === SISTEMA GESTIONE PERMESSI INTELLIGENTE ===
+  
+  private async checkBotPermissions(guild: any): Promise<{ hasRolePermissions: boolean; hasChannelPermissions: boolean; missingPermissions: string[] }> {
+    try {
+      const botMember = await guild.members.fetch(this.client.user.id);
+      const permissions = botMember.permissions;
+      
+      const missingPermissions: string[] = [];
+      const hasRolePermissions = permissions.has(PermissionFlagsBits.ManageRoles);
+      const hasChannelPermissions = permissions.has(PermissionFlagsBits.ManageChannels);
+      
+      if (!hasRolePermissions) missingPermissions.push('Gestione Ruoli');
+      if (!hasChannelPermissions) missingPermissions.push('Gestione Canali');
+      
+      return { hasRolePermissions, hasChannelPermissions, missingPermissions };
+    } catch (error) {
+      console.error('Errore controllo permessi:', error);
+      return { hasRolePermissions: false, hasChannelPermissions: false, missingPermissions: ['Errore controllo permessi'] };
+    }
+  }
+
+  // === INTERFACCIA MODERNA CON MODAL INTERATTIVI ===
+  
+  private createEditProfileModal(): ModalBuilder {
+    const modal = new ModalBuilder()
+      .setCustomId('edit_profile_modal')
+      .setTitle('🌸 Modifica il tuo Profilo');
+
+    const bioInput = new TextInputBuilder()
+      .setCustomId('bio_input')
+      .setLabel('La tua Bio Romantica')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('Scrivi qualcosa di carino su di te...')
+      .setRequired(false)
+      .setMaxLength(500);
+
+    const interestsInput = new TextInputBuilder()
+      .setCustomId('interests_input')
+      .setLabel('I tuoi Interessi')
+      .setStyle(TextInputStyle.Short)
+      .setPlaceholder('es. anime, musica, lettura, cucina...')
+      .setRequired(false)
+      .setMaxLength(200);
+
+    const bioRow = new ActionRowBuilder<TextInputBuilder>().addComponents(bioInput);
+    const interestsRow = new ActionRowBuilder<TextInputBuilder>().addComponents(interestsInput);
+
+    modal.addComponents(bioRow, interestsRow);
+    return modal;
+  }
+
+  private createEditPreferencesModal(): ModalBuilder {
+    const modal = new ModalBuilder()
+      .setCustomId('edit_preferences_modal')
+      .setTitle('💕 Preferenze di Match');
+
+    const ageInput = new TextInputBuilder()
+      .setCustomId('age_range_input')
+      .setLabel('Fascia di Età Preferita')
+      .setStyle(TextInputStyle.Short)
+      .setPlaceholder('es. 18-25')
+      .setRequired(false)
+      .setMaxLength(10);
+
+    const personalityInput = new TextInputBuilder()
+      .setCustomId('personality_input')
+      .setLabel('Tipo di Personalità che cerchi')
+      .setStyle(TextInputStyle.Paragraph)
+      .setPlaceholder('Descrivi il tipo di persona che vorresti conoscere...')
+      .setRequired(false)
+      .setMaxLength(300);
+
+    const ageRow = new ActionRowBuilder<TextInputBuilder>().addComponents(ageInput);
+    const personalityRow = new ActionRowBuilder<TextInputBuilder>().addComponents(personalityInput);
+
+    modal.addComponents(ageRow, personalityRow);
+    return modal;
+  }
+
+  private createModernEditMenu(userId: string): { embed: EmbedBuilder; components: ActionRowBuilder<ButtonBuilder>[] } {
+    const embed = new EmbedBuilder()
+      .setTitle('🌸 Centro di Personalizzazione Kyotaro')
+      .setDescription('Scegli cosa vuoi modificare del tuo profilo romantico:')
+      .addFields([
+        {
+          name: '📝 Profilo Base',
+          value: 'Bio, interessi e informazioni personali',
+          inline: true
+        },
+        {
+          name: '💕 Preferenze Match',
+          value: 'Criteri per trovare la persona perfetta',
+          inline: true
+        },
+        {
+          name: '🎨 Personalizzazione Bot',
+          value: 'Tono, tema e comportamento del bot',
+          inline: true
+        }
+      ])
+      .setColor(0xFF69B4)
+      .setFooter({ text: 'Usa i pulsanti qui sotto per iniziare!' });
+
+    const row1 = new ActionRowBuilder<ButtonBuilder>()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId(`edit_profile_${userId}`)
+          .setLabel('📝 Modifica Profilo')
+          .setStyle(ButtonStyle.Primary)
+          .setEmoji('🌸'),
+        new ButtonBuilder()
+          .setCustomId(`edit_preferences_${userId}`)
+          .setLabel('💕 Preferenze Match')
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji('💖'),
+        new ButtonBuilder()
+          .setCustomId(`edit_bot_settings_${userId}`)
+          .setLabel('🎨 Personalizza Bot')
+          .setStyle(ButtonStyle.Success)
+          .setEmoji('⚙️')
+      );
+
+    const row2 = new ActionRowBuilder<ButtonBuilder>()
+      .addComponents(
+        new ButtonBuilder()
+          .setCustomId(`view_profile_${userId}`)
+          .setLabel('👀 Visualizza Profilo')
+          .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+          .setCustomId(`reset_profile_${userId}`)
+          .setLabel('🔄 Reset Completo')
+          .setStyle(ButtonStyle.Danger)
+      );
+
+    return { embed, components: [row1, row2] };
+  }
+
   // === SISTEMA FEEDBACK AUTOMATICO ===
   
   private async trackAdvancedInteractionWithFeedback(message: any): Promise<void> {
@@ -11515,6 +11652,19 @@ export class KyotaroBot {
 
   private async updateUserRoleWithFeedback(userId: string, username: string, score: number, channel: any): Promise<void> {
     try {
+      // Controlla permessi bot prima di tentare aggiornamento
+      const permissions = await this.checkBotPermissions(channel.guild);
+      
+      if (!permissions.hasRolePermissions) {
+        const permissionMessage = `🔒 **${username}**, il bot non ha i permessi per gestire i ruoli su questo server.
+        
+**Permessi mancanti:** ${permissions.missingPermissions.join(', ')}
+**Soluzione:** Un amministratore deve concedere al bot il permesso "Gestione Ruoli".`;
+        
+        await channel.send(permissionMessage);
+        return;
+      }
+
       const currentRole = await storage.getUserRole(userId) || 'Osservatore Silente';
       const newRole = this.calculateNewRole(currentRole, score);
       
@@ -11531,7 +11681,7 @@ Le tue interazioni sono sempre più coinvolgenti! 🌸`;
           await channel.send(successMessage);
           console.log(`✅ ${username} promosso a: ${newRole} con conferma inviata`);
           
-        } catch (roleError) {
+        } catch (roleError: any) {
           // ❌ FEEDBACK DI ERRORE SPECIFICO
           let errorMessage = `⚠️ **${username}**, c'è stato un problema nell'aggiornare il tuo ruolo.`;
           
@@ -11568,6 +11718,130 @@ Le tue interazioni sono sempre più coinvolgenti! 🌸`;
         type: 'role_update_general_error',
         userId,
         username
+      });
+    }
+  }
+
+  // === GESTIONE MODAL INTERATTIVI ===
+  
+  private async handleModalSubmit(interaction: any): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const username = interaction.user.username;
+
+      if (interaction.customId === 'edit_profile_modal') {
+        const bio = interaction.fields.getTextInputValue('bio_input');
+        const interests = interaction.fields.getTextInputValue('interests_input');
+
+        // Salva i dati nel profilo utente
+        await storage.updateUserProfile(userId, { bio, interests });
+
+        const embed = new EmbedBuilder()
+          .setTitle('✅ Profilo Aggiornato!')
+          .setDescription(`**${username}**, il tuo profilo è stato aggiornato con successo!`)
+          .addFields([
+            { name: '📝 Bio', value: bio || 'Non specificata', inline: false },
+            { name: '🎯 Interessi', value: interests || 'Non specificati', inline: false }
+          ])
+          .setColor(0x00FF00)
+          .setTimestamp();
+
+        await interaction.reply({ embeds: [embed], ephemeral: true });
+
+      } else if (interaction.customId === 'edit_preferences_modal') {
+        const ageRange = interaction.fields.getTextInputValue('age_range_input');
+        const personality = interaction.fields.getTextInputValue('personality_input');
+
+        // Salva le preferenze di match
+        await storage.updateUserPreferences(userId, { ageRange, personality });
+
+        const embed = new EmbedBuilder()
+          .setTitle('💕 Preferenze Match Aggiornate!')
+          .setDescription(`**${username}**, le tue preferenze per i match sono state salvate!`)
+          .addFields([
+            { name: '📅 Fascia di Età', value: ageRange || 'Non specificata', inline: false },
+            { name: '💖 Personalità Ricercata', value: personality || 'Non specificata', inline: false }
+          ])
+          .setColor(0xFF69B4)
+          .setTimestamp();
+
+        await interaction.reply({ embeds: [embed], ephemeral: true });
+      }
+
+    } catch (error) {
+      console.error('Errore gestione modal:', error);
+      await interaction.reply({ 
+        content: '❌ Si è verificato un errore durante il salvataggio. Riprova più tardi.',
+        ephemeral: true 
+      });
+      
+      bugDetectionSystem.captureError(error as Error, {
+        type: 'modal_submit_error',
+        modalId: interaction.customId,
+        userId: interaction.user.id
+      });
+    }
+  }
+
+  // === GESTIONE PULSANTI MODERNI ===
+  
+  private async handleModernButtonInteraction(interaction: any): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const customId = interaction.customId;
+
+      if (customId.startsWith('edit_profile_')) {
+        const modal = this.createEditProfileModal();
+        await interaction.showModal(modal);
+
+      } else if (customId.startsWith('edit_preferences_')) {
+        const modal = this.createEditPreferencesModal();
+        await interaction.showModal(modal);
+
+      } else if (customId.startsWith('edit_bot_settings_')) {
+        // Mostra menu personalizzazione bot
+        const { embed, components } = await this.createPersonalizationMenu(userId);
+        await interaction.reply({ embeds: [embed], components, ephemeral: true });
+
+      } else if (customId.startsWith('view_profile_')) {
+        // Mostra profilo utente
+        const profile = await storage.getUserProfile(userId);
+        const embed = new EmbedBuilder()
+          .setTitle(`👤 Profilo di ${interaction.user.username}`)
+          .addFields([
+            { name: '📝 Bio', value: profile?.bio || 'Non specificata', inline: false },
+            { name: '🎯 Interessi', value: profile?.interests || 'Non specificati', inline: false },
+            { name: '💕 Preferenze Match', value: profile?.preferences || 'Non specificate', inline: false }
+          ])
+          .setColor(0x0099FF)
+          .setThumbnail(interaction.user.displayAvatarURL());
+
+        await interaction.reply({ embeds: [embed], ephemeral: true });
+
+      } else if (customId.startsWith('reset_profile_')) {
+        // Reset profilo utente
+        await storage.resetUserProfile(userId);
+        await interaction.reply({ 
+          content: '🔄 **Profilo resettato!** Tutte le tue impostazioni sono state ripristinate ai valori predefiniti.',
+          ephemeral: true 
+        });
+
+      } else {
+        // Gestione pulsanti esistenti
+        await this.handleButtonInteraction(interaction);
+      }
+
+    } catch (error) {
+      console.error('Errore gestione pulsante moderno:', error);
+      await interaction.reply({ 
+        content: '❌ Si è verificato un errore. Riprova più tardi.',
+        ephemeral: true 
+      });
+      
+      bugDetectionSystem.captureError(error as Error, {
+        type: 'modern_button_error',
+        customId: interaction.customId,
+        userId: interaction.user.id
       });
     }
   }
