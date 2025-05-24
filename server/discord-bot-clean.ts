@@ -158,12 +158,18 @@ export class KyotaroBot {
       timestamp: new Date().toISOString()
     };
 
-    // Invia dati tramite WebSocket alla dashboard
-    const { broadcastToClients } = await import('./routes');
-    broadcastToClients({
-      type: 'USER_VERIFIED',
-      data: userInfo
-    });
+    // Invia dati tramite WebSocket alla dashboard  
+    try {
+      const routesModule = await import('./routes');
+      if (routesModule.broadcastToClients) {
+        routesModule.broadcastToClients({
+          type: 'USER_VERIFIED',
+          data: userInfo
+        });
+      }
+    } catch (err) {
+      console.log('📡 WebSocket non disponibile, continuando...');
+    }
 
     const dashboardType = (isOwner || isAdmin || isMod) ? 'Staff' : 'Utente';
     const dashboardUrl = (isOwner || isAdmin || isMod) ? '/staff-dashboard' : '/user-dashboard';
