@@ -1034,13 +1034,90 @@ export default function StaffDashboard() {
             </div>
           </TabsContent>
 
-          {/* TAB 3: MASCOT ASSISTANT */}
-          <TabsContent value="mascot" className="space-y-4 sm:space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Main Mascot Widget */}
-              <div className="lg:col-span-2">
-                <MascotWidget />
-              </div>
+          {/* TAB 3: DASHBOARD LOGS */}
+          <TabsContent value="logs" className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Dashboard Logs System */}
+              <Card className="bg-white/70 backdrop-blur-sm border-blue-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-gray-900">
+                    <Activity className="h-5 w-5 text-blue-500" />
+                    Sistema Logging Dashboard
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <h4 className="font-semibold text-blue-900 mb-2">📊 Canali Discord Automatici</h4>
+                      <p className="text-blue-700 text-sm mb-3">
+                        Il sistema registra automaticamente tutte le azioni delle dashboard nei canali Discord dedicati:
+                      </p>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                          <span className="text-sm font-medium">#staff-logs-dashboard</span>
+                          <span className="text-xs text-gray-500">- Azioni staff</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="text-sm font-medium">#users-logs-dashboard</span>
+                          <span className="text-xs text-gray-500">- Azioni utenti</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="text-2xl font-bold text-blue-600">100%</div>
+                        <div className="text-xs text-gray-600">Azioni Tracciate</div>
+                      </div>
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="text-2xl font-bold text-green-600">Real-time</div>
+                        <div className="text-xs text-gray-600">Invio Logs</div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Logging Statistics */}
+              <Card className="bg-white/70 backdrop-blur-sm border-green-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-gray-900">
+                    <Sparkles className="h-5 w-5 text-green-500" />
+                    Statistiche Logging
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                      <h4 className="font-semibold text-green-900 mb-2">📈 Attività Recente</h4>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <span className="text-green-700 font-medium">Azioni Staff:</span>
+                          <div className="text-green-600">Moderate automaticamente</div>
+                        </div>
+                        <div>
+                          <span className="text-green-700 font-medium">Azioni Utenti:</span>
+                          <div className="text-green-600">Tracciate in tempo reale</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                      <h4 className="font-semibold text-blue-900 mb-2">🔧 Funzionalità Attive</h4>
+                      <div className="space-y-1 text-sm text-blue-700">
+                        <div>✅ Log accessi dashboard</div>
+                        <div>✅ Log azioni moderazione</div>
+                        <div>✅ Log modifiche permessi</div>
+                        <div>✅ Timestamp automatici</div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
               
               {/* Additional Mascot Features */}
               <div className="space-y-4">
