@@ -1477,6 +1477,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // === ENDPOINT VERIFICA AUTENTICAZIONE OAUTH2 ===
+  app.get('/api/auth/verify', async (req, res) => {
+    try {
+      // Verifica se l'utente è autenticato tramite session o cookie
+      const authHeader = req.headers.authorization;
+      const sessionData = req.session;
+      
+      // Per ora, implementiamo una verifica base senza session store
+      // In un ambiente di produzione, useresti Redis o database per le sessioni
+      
+      if (!authHeader && !sessionData?.user) {
+        return res.status(401).json({ 
+          authenticated: false, 
+          message: 'Autenticazione richiesta' 
+        });
+      }
+
+      // Se c'è una sessione utente attiva
+      if (sessionData?.user) {
+        const user = sessionData.user;
+        return res.json({
+          authenticated: true,
+          user: {
+            id: user.id,
+            username: user.username,
+            avatar: user.avatar,
+            isStaff: user.isStaff || false
+          },
+          isStaff: user.isStaff || false
+        });
+      }
+
+      // Fallback per verificare tramite Discord API (se hai token)
+      // Questo richiederà il token di accesso dall'OAuth2
+      res.status(401).json({ 
+        authenticated: false, 
+        message: 'Sessione scaduta, riautenticazione necessaria' 
+      });
+
+    } catch (error) {
+      console.error('Errore verifica auth:', error);
+      res.status(500).json({ 
+        authenticated: false, 
+        error: 'Errore interno di autenticazione' 
+      });
+    }
+  });
+
   // Endpoint di debug per verificare URL OAuth2
   app.get('/api/auth/discord/debug', (req, res) => {
     const exactUrl = 'https://dashboardkyotaro.replit.app/api/auth/discord/callback';

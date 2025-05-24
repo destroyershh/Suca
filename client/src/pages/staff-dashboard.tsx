@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,8 +22,45 @@ export default function StaffDashboard() {
   const [activeTab, setActiveTab] = useState("analytics");
   const [selectedPeriod, setSelectedPeriod] = useState("week");
   const [userRole, setUserRole] = useState("admin"); // mod, admin, owner
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // === CONTROLLO AUTENTICAZIONE OAUTH2 STAFF ===
+  useEffect(() => {
+    const checkStaffAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/verify', {
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          toast({
+            title: "🔐 Accesso Staff Negato",
+            description: "Devi autenticarti con Discord come Staff per accedere.",
+            variant: "destructive",
+          });
+          setLocation('/auth');
+          return;
+        }
+
+        const data = await response.json();
+        if (!data.authenticated || !data.isStaff) {
+          toast({
+            title: "🛡️ Permessi Insufficienti",
+            description: "Non hai i permessi necessari per accedere alla dashboard staff.",
+            variant: "destructive",
+          });
+          setLocation('/auth');
+        }
+      } catch (error) {
+        console.error('Staff auth check failed:', error);
+        setLocation('/auth');
+      }
+    };
+
+    checkStaffAuth();
+  }, [setLocation, toast]);
 
   // === MUTAZIONI PER PULSANTI FUNZIONALI ===
   

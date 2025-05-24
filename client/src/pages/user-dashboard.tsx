@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import {
   BarChart3, User, Sparkles, Brain, MapPin, Clock,
   Target, Star, Music, Coffee, Book, Gamepad2,
   Bell, Lock, Image, Palette, Globe, Filter,
-  Bot, RefreshCw, Plus, Trash2, Edit, Send
+  Bot, RefreshCw, Plus, Trash2, Edit, Send, Shield
 } from "lucide-react";
 
 interface EmotionalSpectrum {
@@ -50,8 +51,40 @@ interface SharedMoment {
 export default function UserDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedTheme, setSelectedTheme] = useState("sakura");
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // === CONTROLLO AUTENTICAZIONE OAUTH2 ===
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/verify', {
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          toast({
+            title: "🔐 Accesso Negato",
+            description: "Devi autenticarti con Discord per accedere alla dashboard.",
+            variant: "destructive",
+          });
+          setLocation('/auth');
+          return;
+        }
+
+        const data = await response.json();
+        if (!data.authenticated) {
+          setLocation('/auth');
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        setLocation('/auth');
+      }
+    };
+
+    checkAuth();
+  }, [setLocation, toast]);
 
   // ===== DATI UTENTE =====
   

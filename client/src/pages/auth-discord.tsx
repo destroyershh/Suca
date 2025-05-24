@@ -1,243 +1,161 @@
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import { useWebSocket, sendDashboardRequest } from '@/lib/websocket';
-import { Badge } from '@/components/ui/badge';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Loader2, Heart } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AuthDiscord() {
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [authUser, setAuthUser] = useState<any>(null);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { isConnected, lastMessage, sendMessage } = useWebSocket();
+  const [isLoading, setIsLoading] = useState(false);
+  const [authData, setAuthData] = useState<any>(null);
 
-  // Gestisci messaggi WebSocket in tempo reale
   useEffect(() => {
-    if (lastMessage) {
-      switch (lastMessage.type) {
-        case 'welcome':
-          toast({
-            title: "🌸 Connessione Stabilita",
-            description: lastMessage.message,
-          });
-          break;
-          
-        case 'user_authenticated':
-          setAuthUser(lastMessage.user);
-          toast({
-            title: "✅ Autenticazione Riuscita",
-            description: `Benvenuto ${lastMessage.user?.username}! 🌸`,
-          });
-          break;
-          
-        case 'dashboard_update':
-          toast({
-            title: "📊 Dashboard Aggiornata",
-            description: "Dati sincronizzati in tempo reale!",
-          });
-          break;
-      }
+    // Check for Discord OAuth callback
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    
+    if (code) {
+      handleDiscordCallback(code, state);
     }
-  }, [lastMessage, toast]);
+  }, []);
 
-  // Ottieni URL di autenticazione Discord
-  const { data: authData, refetch: getAuthUrl } = useQuery({
-    queryKey: ['/api/auth/discord'],
-    enabled: false
-  });
-
-  const handleDiscordAuth = async () => {
+  const handleDiscordCallback = async (code: string, state: string | null) => {
+    setIsLoading(true);
     try {
-      setIsAuthenticating(true);
-      
-      const response = await fetch('/api/auth/discord');
-      const data = await response.json();
-      
-      if (data.authUrl) {
-        // Invia notifica WebSocket
-        sendMessage({
-          type: 'dashboard_request',
-          message: 'Avvio autenticazione Discord OAuth2',
-          timestamp: new Date().toISOString()
-        });
-        
-        // Reindirizza a Discord
-        window.location.href = data.authUrl;
-      } else {
-        throw new Error('URL di autenticazione non ricevuto');
+      const response = await fetch('/api/auth/discord/callback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code, state }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Errore durante l\'autenticazione');
       }
-    } catch (error) {
-      console.error('Errore autenticazione:', error);
+
+      const data = await response.json();
+      setAuthData(data);
+
       toast({
-        title: "❌ Errore Autenticazione",
-        description: "Impossibile avviare l'autenticazione con Discord",
-        variant: "destructive"
+        title: "✅ Autenticazione riuscita!",
+        description: `Benvenuto ${data.user.username}! Reindirizzamento in corso...`,
+      });
+
+      // Redirect based on user roles
+      setTimeout(() => {
+        if (data.user.isStaff) {
+          setLocation('/staff');
+        } else {
+          setLocation('/user');
+        }
+      }, 2000);
+
+    } catch (error) {
+      console.error('Auth error:', error);
+      toast({
+        title: "❌ Errore di autenticazione",
+        description: "Si è verificato un errore durante l'accesso. Riprova.",
+        variant: "destructive",
       });
     } finally {
-      setIsAuthenticating(false);
+      setIsLoading(false);
     }
   };
 
-  const testWebSocket = () => {
-    sendMessage({
-      type: 'dashboard_request',
-      message: 'Test comunicazione WebSocket',
-      data: { testValue: Math.random() },
-      timestamp: new Date().toISOString()
-    });
+  const initiateDiscordAuth = () => {
+    const clientId = '1375518167832723476';
+    const redirectUri = encodeURIComponent(`${window.location.origin}/auth`);
+    const scope = encodeURIComponent('identify guilds');
+    const state = Math.random().toString(36).substring(7);
     
-    toast({
-      title: "📡 Test WebSocket",
-      description: "Messaggio inviato al server!",
-    });
+    const authUrl = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}&state=${state}`;
+    
+    window.location.href = authUrl;
   };
 
-  const testServerConnection = async () => {
-    try {
-      const response = await fetch('/api/websocket/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: 'Test da pagina auth Discord! 🌸',
-          type: 'auth_page_test'
-        })
-      });
-      
-      const result = await response.json();
-      
-      toast({
-        title: "🔧 Test Server",
-        description: `${result.message} (${result.activeClients} client connessi)`,
-      });
-    } catch (error) {
-      toast({
-        title: "❌ Errore Test",
-        description: "Impossibile comunicare con il server",
-        variant: "destructive"
-      });
-    }
-  };
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-purple-50 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-pink-600 mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              {authData ? 'Reindirizzamento in corso...' : 'Autenticazione in corso...'}
+            </h3>
+            <p className="text-gray-600 text-center">
+              {authData ? `Benvenuto ${authData.user.username}!` : 'Verifica dei tuoi permessi Discord...'}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 dark:from-gray-900 dark:to-purple-900 p-4">
-      <div className="max-w-2xl mx-auto pt-20">
-        <Card className="border-pink-200 dark:border-purple-700 shadow-xl">
-          <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
-              🌸 Autenticazione Discord
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-purple-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md mx-auto">
+        <div className="text-center mb-8">
+          <div className="flex justify-center mb-6">
+            <div className="w-20 h-20 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+              <Heart className="h-10 w-10 text-white" />
+            </div>
+          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            🌸 Kyotaro
+          </h1>
+          <p className="text-lg text-gray-600">
+            Sistema di Autenticazione
+          </p>
+        </div>
+
+        <Card className="border-2 border-pink-200 shadow-xl">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-xl text-gray-900">
+              🔐 Accesso Richiesto
             </CardTitle>
-            <CardDescription className="text-lg">
-              Sistema di login integrato per Kyotaro Bot
+            <CardDescription className="text-base">
+              Accedi con Discord per utilizzare le dashboard di Kyotaro
             </CardDescription>
           </CardHeader>
-          
           <CardContent className="space-y-6">
-            {/* Stato WebSocket */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <span className="font-medium">Connessione Real-Time:</span>
-              <Badge variant={isConnected ? "default" : "destructive"}>
-                {isConnected ? "🟢 Connesso" : "🔴 Disconnesso"}
-              </Badge>
-            </div>
-
-            {/* Utente autenticato */}
-            {authUser && (
-              <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg">
-                <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">
-                  ✅ Utente Autenticato
-                </h3>
-                <div className="flex items-center gap-3">
-                  {authUser.avatar && (
-                    <img 
-                      src={`https://cdn.discordapp.com/avatars/${authUser.id}/${authUser.avatar}.png`}
-                      alt="Avatar"
-                      className="w-10 h-10 rounded-full"
-                    />
-                  )}
-                  <div>
-                    <p className="font-medium">{authUser.username}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      ID: {authUser.id}
-                    </p>
-                  </div>
+            <div className="bg-gradient-to-r from-pink-50 to-purple-50 p-4 rounded-lg border border-pink-100">
+              <h3 className="font-semibold text-gray-900 mb-2 text-sm">✨ Cosa succede dopo:</h3>
+              <div className="space-y-1 text-gray-700 text-sm">
+                <div className="flex items-start gap-2">
+                  <span className="text-pink-500 font-bold mt-0.5">1.</span>
+                  <span>Autorizzazione sicura con Discord</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-pink-500 font-bold mt-0.5">2.</span>
+                  <span>Verifica automatica ruoli server</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="text-pink-500 font-bold mt-0.5">3.</span>
+                  <span>Reindirizzamento alla dashboard</span>
                 </div>
               </div>
-            )}
+            </div>
 
-            {/* Bottoni di azione */}
-            <div className="grid grid-cols-1 gap-4">
-              <Button 
-                onClick={handleDiscordAuth}
-                disabled={isAuthenticating}
-                className="w-full bg-[#5865F2] hover:bg-[#4752C4] text-white py-3 text-lg"
+            <div className="text-center">
+              <Button
+                onClick={initiateDiscordAuth}
+                size="lg"
+                className="w-full bg-[#5865F2] hover:bg-[#4752C4] text-white py-3 text-base font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
               >
-                {isAuthenticating ? "🔄 Connettendo..." : "🔐 Autenticati con Discord"}
+                <svg className="w-5 h-5 mr-3" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/>
+                </svg>
+                Accedi con Discord
               </Button>
-
-              <div className="grid grid-cols-2 gap-2">
-                <Button 
-                  onClick={testWebSocket}
-                  variant="outline"
-                  disabled={!isConnected}
-                  className="border-pink-300 dark:border-purple-600"
-                >
-                  📡 Test WebSocket
-                </Button>
-
-                <Button 
-                  onClick={testServerConnection}
-                  variant="outline"
-                  className="border-pink-300 dark:border-purple-600"
-                >
-                  🔧 Test Server
-                </Button>
-              </div>
             </div>
 
-            {/* Info sistema */}
-            <div className="space-y-3 text-sm">
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
-                <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">
-                  ℹ️ Informazioni Sistema
-                </h4>
-                <ul className="text-blue-700 dark:text-blue-300 space-y-1">
-                  <li>• Client ID Bot: 1375518167832723476</li>
-                  <li>• Server Target: L'angolo Segreto (1375524486090068048)</li>
-                  <li>• WebSocket: {isConnected ? "Attivo" : "Inattivo"}</li>
-                  <li>• Sistema OAuth2: Configurato</li>
-                </ul>
-              </div>
-
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
-                <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-1">
-                  🔐 OAuth2 Discord Attivo
-                </h4>
-                <p className="text-blue-700 dark:text-blue-300">
-                  Sistema di autenticazione completo con Discord. Assicurati di aver aggiunto l'URL di callback nelle impostazioni della tua applicazione Discord per il funzionamento completo.
-                </p>
-              </div>
-            </div>
-
-            {/* Link dashboard */}
-            <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-              <div className="grid grid-cols-2 gap-3">
-                <Button 
-                  onClick={() => window.location.href = '/user'}
-                  variant="outline"
-                  className="border-pink-300 dark:border-purple-600"
-                >
-                  👤 Dashboard Utente
-                </Button>
-                
-                <Button 
-                  onClick={() => window.location.href = '/staff'}
-                  variant="outline" 
-                  className="border-blue-300 dark:border-blue-600"
-                >
-                  🛡️ Dashboard Staff
-                </Button>
-              </div>
+            <div className="text-xs text-gray-500 text-center space-y-1">
+              <p>🔒 Sicuro e protetto con OAuth2</p>
+              <p>Non salviamo le tue credenziali</p>
             </div>
           </CardContent>
         </Card>
