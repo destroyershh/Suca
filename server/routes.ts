@@ -1480,7 +1480,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API per OAuth2 Discord
   app.get('/api/auth/discord', (req, res) => {
     const clientId = '1375518167832723476';
-    const redirectUri = encodeURIComponent(`${req.protocol}://${req.get('host')}/api/auth/discord/callback`);
+    // Usa URL fisso per il deployment
+    const redirectUri = encodeURIComponent('https://dashboardkyotaro.replit.app/api/auth/discord/callback');
     const scope = encodeURIComponent('identify guilds');
     const state = Math.random().toString(36).substring(7);
     
@@ -1488,7 +1489,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     res.json({ 
       authUrl: discordAuthUrl,
-      message: 'Usa questo URL per autenticarti con Discord' 
+      message: 'Usa questo URL per autenticarti con Discord',
+      redirectUri: 'https://dashboardkyotaro.replit.app/api/auth/discord/callback'
     });
   });
 
@@ -1522,7 +1524,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           client_secret: clientSecret,
           grant_type: 'authorization_code',
           code: code as string,
-          redirect_uri: `${req.protocol}://${req.get('host')}/api/auth/discord/callback`,
+          redirect_uri: 'https://dashboardkyotaro.replit.app/api/auth/discord/callback',
         }),
       });
 
