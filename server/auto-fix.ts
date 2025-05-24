@@ -312,12 +312,22 @@ class AutoFixSystem {
       };
       
       console.log('💾 Stato salvato:', preRestartState);
+      console.log('🧹 Pulizia sistema pre-riavvio...');
       
-      // Processo di riavvio (exit con codice 0 per restart automatico)
+      // Forza garbage collection prima del riavvio
+      if (global.gc) {
+        global.gc();
+        console.log('✅ Garbage collection completata');
+      }
+      
+      // Processo di riavvio con hard restart
+      console.log('🚀 Eseguendo riavvio completo del processo...');
+      
+      // Hard restart del processo Node.js
       setTimeout(() => {
-        console.log('🚀 Riavvio server...');
-        process.exit(0);
-      }, 2000);
+        console.log('💥 RIAVVIO IMMEDIATO DEL SERVER');
+        process.exit(1); // Exit code 1 per forzare restart del workflow
+      }, 1000);
       
       return true;
       

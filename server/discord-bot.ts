@@ -11377,6 +11377,107 @@ export class KyotaroBot {
       await this.sendErrorMessage(interaction, 'Errore durante la generazione del report bug.');
     }
   }
+
+  // === GESTORI PULSANTI AUTO-FIX ===
+  
+  private async handleAutoFixRestart(interaction: any): Promise<void> {
+    try {
+      const embed = new EmbedBuilder()
+        .setTitle('🔄 Riavvio Server in Corso...')
+        .setColor(0xff6b35)
+        .setDescription('⚡ **Il server si sta riavviando automaticamente**\n\nTutti gli errori rilevati verranno risolti e il sistema sarà ottimizzato.')
+        .addFields([
+          {
+            name: '⏱️ Tempo Stimato',
+            value: '30-60 secondi',
+            inline: true
+          },
+          {
+            name: '🔧 Operazioni',
+            value: '• Salvataggio stato\n• Pulizia memoria\n• Riavvio processo\n• Ricarica configurazioni',
+            inline: true
+          }
+        ])
+        .setTimestamp();
+
+      await interaction.update({ embeds: [embed], components: [] });
+
+      // Avvia riavvio automatico
+      const restartSuccess = await autoFixSystem.restartServer();
+      
+      if (!restartSuccess) {
+        const errorEmbed = new EmbedBuilder()
+          .setTitle('❌ Errore Riavvio')
+          .setColor(0xff0000)
+          .setDescription('Impossibile riavviare automaticamente il server.')
+          .setTimestamp();
+
+        await interaction.editReply({ embeds: [errorEmbed] });
+      }
+
+    } catch (error) {
+      bugDetectionSystem.captureError(error as Error, { type: 'auto_restart_error' });
+      await this.sendErrorMessage(interaction, 'Errore durante il riavvio automatico.');
+    }
+  }
+
+  private async handleAutoFixReport(interaction: any): Promise<void> {
+    try {
+      const report = autoFixSystem.generateFixReport();
+      
+      const embed = new EmbedBuilder()
+        .setTitle('📋 Report Auto-Fix Completo')
+        .setColor(0x3498db)
+        .setDescription(report)
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+
+    } catch (error) {
+      bugDetectionSystem.captureError(error as Error, { type: 'auto_fix_report_error' });
+      await this.sendErrorMessage(interaction, 'Errore nel generare il report auto-fix.');
+    }
+  }
+
+  private async handleAutoFixStats(interaction: any): Promise<void> {
+    try {
+      const stats = autoFixSystem.getSystemStats();
+      
+      const embed = new EmbedBuilder()
+        .setTitle('📊 Statistiche Sistema Auto-Fix')
+        .setColor(0x9b59b6)
+        .setDescription('📈 **Statistiche complete del sistema di auto-riparazione**')
+        .addFields([
+          {
+            name: '🔧 Fix Totali Eseguiti',
+            value: stats.totalFixes.toString(),
+            inline: true
+          },
+          {
+            name: '✅ Tasso di Successo',
+            value: `${stats.successRate.toFixed(1)}%`,
+            inline: true
+          },
+          {
+            name: '🐛 Errori Risolti',
+            value: stats.totalErrorsFixed.toString(),
+            inline: true
+          },
+          {
+            name: '⏰ Ultimo Fix',
+            value: stats.lastFixTime ? new Date(stats.lastFixTime).toLocaleString() : 'Mai',
+            inline: false
+          }
+        ])
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [embed], ephemeral: true });
+
+    } catch (error) {
+      bugDetectionSystem.captureError(error as Error, { type: 'auto_fix_stats_error' });
+      await this.sendErrorMessage(interaction, 'Errore nel generare le statistiche auto-fix.');
+    }
+  }
 }
 
 // Export singleton instance
