@@ -1,0 +1,619 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Shield, Users, MessageCircle, Calendar, TrendingUp, Settings, 
+  BarChart3, Brain, Sparkles, PieChart, Activity,
+  Eye, Download, Zap, Bell, Lock, 
+  Bot, RefreshCw, Plus, Trash2, Edit, Send
+} from "lucide-react";
+
+export default function StaffDashboard() {
+  const [activeTab, setActiveTab] = useState("analytics");
+  const [selectedPeriod, setSelectedPeriod] = useState("week");
+  const [userRole, setUserRole] = useState("admin"); // mod, admin, owner
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // ===== DATI STAFF =====
+
+  const { data: serverStats, isLoading: statsLoading } = useQuery({
+    queryKey: ["/api/admin/stats", selectedPeriod],
+  });
+
+  const { data: connectionFlow, isLoading: flowLoading } = useQuery({
+    queryKey: ["/api/admin/connection-flow", selectedPeriod],
+  });
+
+  const { data: allAffinities, isLoading: affinitiesLoading } = useQuery({
+    queryKey: ["/api/admin/affinities"],
+  });
+
+  const { data: moderationQueue, isLoading: moderationLoading } = useQuery({
+    queryKey: ["/api/admin/moderation-queue"],
+  });
+
+  const { data: permissionsConfig, isLoading: permissionsLoading } = useQuery({
+    queryKey: ["/api/admin/permissions"],
+    enabled: userRole === "owner"
+  });
+
+  // ===== MUTATIONS =====
+
+  const simulateAffinityMutation = useMutation({
+    mutationFn: (data: { user1: string; user2: string }) => 
+      apiRequest("POST", "/api/admin/simulate-affinity", data),
+    onSuccess: () => {
+      toast({
+        title: "🧬 Simulazione Completata",
+        description: "Analisi di affinità generata con successo!",
+      });
+    },
+  });
+
+  const updatePermissionsMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("PUT", "/api/admin/permissions", data),
+    onSuccess: () => {
+      toast({
+        title: "⚙️ Permessi Aggiornati",
+        description: "Configurazione modulare salvata!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/permissions"] });
+    },
+  });
+
+  if (statsLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-blue-900 flex items-center justify-center">
+        <div className="text-center">
+          <Bot className="w-16 h-16 text-blue-500 mx-auto mb-4 animate-pulse" />
+          <p className="text-gray-700 dark:text-gray-300 text-lg">Caricamento pannello staff...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-blue-900">
+      {/* Header Staff */}
+      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-b border-blue-200 dark:border-gray-700 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
+                <Shield className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  🛡️ Pannello Staff Kyotaro
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                  Centro di controllo amministrativo
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-3">
+              <Select value={userRole} onValueChange={setUserRole}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mod">🛡️ Mod</SelectItem>
+                  <SelectItem value="admin">⚡ Admin</SelectItem>
+                  <SelectItem value="owner">👑 Owner</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day">Oggi</SelectItem>
+                  <SelectItem value="week">Settimana</SelectItem>
+                  <SelectItem value="month">Mese</SelectItem>
+                  <SelectItem value="year">Anno</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="max-w-7xl mx-auto px-6 py-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-5 bg-white/50 dark:bg-gray-800/50">
+            <TabsTrigger value="analytics" className="flex items-center space-x-2">
+              <BarChart3 className="w-4 h-4" />
+              <span className="hidden sm:inline">Analytics</span>
+            </TabsTrigger>
+            <TabsTrigger value="moderation" className="flex items-center space-x-2">
+              <Shield className="w-4 h-4" />
+              <span className="hidden sm:inline">Moderazione</span>
+            </TabsTrigger>
+            <TabsTrigger value="affinities" className="flex items-center space-x-2">
+              <Brain className="w-4 h-4" />
+              <span className="hidden sm:inline">Affinità</span>
+            </TabsTrigger>
+            
+            {userRole === "owner" && (
+              <>
+                <TabsTrigger value="permissions" className="flex items-center space-x-2">
+                  <Settings className="w-4 h-4" />
+                  <span className="hidden sm:inline">Permessi</span>
+                </TabsTrigger>
+                <TabsTrigger value="advanced" className="flex items-center space-x-2">
+                  <Zap className="w-4 h-4" />
+                  <span className="hidden sm:inline">Avanzate</span>
+                </TabsTrigger>
+              </>
+            )}
+          </TabsList>
+
+          {/* TAB 1: ANALYTICS */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-blue-200 dark:border-gray-600">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Utenti Totali
+                  </CardTitle>
+                  <Users className="h-4 w-4 text-blue-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {serverStats?.totalUsers || 1247}
+                  </div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    +23 questa settimana
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-green-200 dark:border-gray-600">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Match Totali
+                  </CardTitle>
+                  <Users className="h-4 w-4 text-green-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {serverStats?.totalMatches || 856}
+                  </div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    +47 oggi
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-purple-200 dark:border-gray-600">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Successo AI
+                  </CardTitle>
+                  <Brain className="h-4 w-4 text-purple-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {serverStats?.aiSuccessRate || 87}%
+                  </div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    +2% dal mese scorso
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-yellow-200 dark:border-gray-600">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Canali Attivi
+                  </CardTitle>
+                  <MessageCircle className="h-4 w-4 text-yellow-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {serverStats?.activeChannels || 156}
+                  </div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    89 privati, 67 eventi
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Grafici Analytics */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-blue-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <TrendingUp className="w-5 h-5 text-blue-500 mr-3" />
+                    Crescita Utenti
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-64 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <BarChart3 className="w-16 h-16 text-blue-400 mx-auto mb-4" />
+                      <p className="text-gray-600 dark:text-gray-400">Grafico crescita utenti</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-500">
+                        Tendenza: +15% {selectedPeriod === 'day' ? 'giornaliera' : selectedPeriod === 'week' ? 'settimanale' : selectedPeriod === 'month' ? 'mensile' : 'annuale'}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-pink-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <PieChart className="w-5 h-5 text-pink-500 mr-3" />
+                    Distribuzione Spettro Emotivo
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {[
+                      { emotion: "Romanticismo", percentage: 28, color: "bg-red-500" },
+                      { emotion: "Gioia", percentage: 22, color: "bg-yellow-500" },
+                      { emotion: "Curiosità", percentage: 18, color: "bg-blue-500" },
+                      { emotion: "Riflessione", percentage: 15, color: "bg-purple-500" },
+                      { emotion: "Creatività", percentage: 12, color: "bg-green-500" },
+                      { emotion: "Timidezza", percentage: 5, color: "bg-pink-500" }
+                    ].map((item, index) => (
+                      <div key={index} className="flex items-center space-x-3">
+                        <div className={`w-4 h-4 rounded ${item.color}`}></div>
+                        <span className="text-sm flex-1 text-gray-700 dark:text-gray-300">
+                          {item.emotion}
+                        </span>
+                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                          {item.percentage}%
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* TAB 2: MODERAZIONE */}
+          <TabsContent value="moderation" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-red-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between text-gray-900 dark:text-white">
+                    <div className="flex items-center">
+                      <Shield className="w-5 h-5 text-red-500 mr-3" />
+                      Coda Moderazione
+                    </div>
+                    <Badge variant="destructive">
+                      {moderationQueue?.urgent?.length || 3}
+                    </Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    {[
+                      { id: 1, type: "Confessione", severity: "alta", user: "Utente#1234", reason: "Contenuto inappropriato" },
+                      { id: 2, type: "Messaggio", severity: "media", user: "Utente#5678", reason: "Spam ripetuto" },
+                      { id: 3, type: "Canale", severity: "bassa", user: "Utente#9012", reason: "Inattività prolungata" }
+                    ].map((item) => (
+                      <div key={item.id} className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center space-x-2">
+                            <Badge 
+                              variant={item.severity === 'alta' ? 'destructive' : item.severity === 'media' ? 'default' : 'secondary'}
+                            >
+                              {item.severity}
+                            </Badge>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">
+                              {item.type}
+                            </span>
+                          </div>
+                          <span className="text-xs text-gray-600 dark:text-gray-400">
+                            {item.user}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                          {item.reason}
+                        </p>
+                        <div className="flex space-x-2">
+                          <Button size="sm" variant="outline" className="border-green-300 text-green-700 hover:bg-green-50">
+                            ✅ Approva
+                          </Button>
+                          <Button size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                            ❌ Rifiuta
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-gray-600 hover:text-gray-700">
+                            👁️ Dettagli
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-blue-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <Eye className="w-5 h-5 text-blue-500 mr-3" />
+                    Strumenti Moderazione
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 gap-3">
+                    <Button variant="outline" className="justify-start h-12">
+                      <Users className="w-4 h-4 mr-3" />
+                      Gestione Utenti
+                    </Button>
+                    <Button variant="outline" className="justify-start h-12">
+                      <MessageCircle className="w-4 h-4 mr-3" />
+                      Monitor Canali
+                    </Button>
+                    <Button variant="outline" className="justify-start h-12">
+                      <Shield className="w-4 h-4 mr-3" />
+                      Blacklist
+                    </Button>
+                    <Button variant="outline" className="justify-start h-12">
+                      <Activity className="w-4 h-4 mr-3" />
+                      Log Attività
+                    </Button>
+                    <Button variant="outline" className="justify-start h-12">
+                      <Bell className="w-4 h-4 mr-3" />
+                      Notifiche Staff
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* TAB 3: GESTIONE AFFINITÀ */}
+          <TabsContent value="affinities" className="space-y-6">
+            <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-pink-200 dark:border-gray-600">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between text-gray-900 dark:text-white">
+                  <div className="flex items-center">
+                    <Brain className="w-5 h-5 text-pink-500 mr-3" />
+                    Simulazione Affinità AI
+                  </div>
+                  <Button 
+                    onClick={() => simulateAffinityMutation.mutate({ user1: "user1", user2: "user2" })}
+                    className="bg-pink-500 hover:bg-pink-600"
+                  >
+                    <Zap className="w-4 h-4 mr-2" />
+                    Nuova Simulazione
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                      Primo Utente
+                    </label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleziona utente..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="user1">Utente #1234</SelectItem>
+                        <SelectItem value="user2">Utente #5678</SelectItem>
+                        <SelectItem value="user3">Utente #9012</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+                      Secondo Utente
+                    </label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleziona utente..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="user1">Utente #1234</SelectItem>
+                        <SelectItem value="user2">Utente #5678</SelectItem>
+                        <SelectItem value="user3">Utente #9012</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Risultato Simulazione */}
+                <div className="p-6 bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-900/20 dark:to-purple-900/20 rounded-lg border border-pink-200 dark:border-pink-800">
+                  <h4 className="font-medium text-gray-900 dark:text-white mb-4">
+                    🧬 Risultato Analisi Affinità
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-green-500 mb-2">87/100</div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Punteggio Totale</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-blue-500 mb-2">💕</div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Livello: Ottima</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-3xl font-bold text-purple-500 mb-2">92%</div>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Potenziale</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-700 dark:text-gray-300">Sentiment Match</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">84%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-700 dark:text-gray-300">Pattern Sync</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">78%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm text-gray-700 dark:text-gray-300">Interessi Comuni</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-white">anime, musica</span>
+                    </div>
+                  </div>
+
+                  <div className="flex space-x-3 mt-4">
+                    <Button size="sm" className="bg-red-500 hover:bg-red-600">
+                      💖 Forza Match
+                    </Button>
+                    <Button size="sm" variant="outline">
+                      🔄 Ricalcola
+                    </Button>
+                    <Button size="sm" variant="outline">
+                      📥 Esporta Report
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* TAB OWNER - PERMESSI */}
+          {userRole === "owner" && (
+            <TabsContent value="permissions" className="space-y-6">
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-yellow-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <Settings className="w-5 h-5 text-yellow-500 mr-3" />
+                    Gestione Permessi Modulare
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {[
+                      { module: "AI Matching", roles: ["Owner", "Admin"], description: "Controllo algoritmi di matching" },
+                      { module: "Moderazione", roles: ["Owner", "Admin", "Mod"], description: "Gestione contenuti e utenti" },
+                      { module: "Analytics", roles: ["Owner", "Admin"], description: "Accesso a statistiche avanzate" },
+                      { module: "Gestione Eventi", roles: ["Owner", "Admin", "Event Manager"], description: "Creazione e gestione eventi" },
+                      { module: "Configurazione Bot", roles: ["Owner"], description: "Impostazioni globali del bot" },
+                      { module: "Backup e Ripristino", roles: ["Owner"], description: "Gestione backup dati" }
+                    ].map((item, index) => (
+                      <div key={index} className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-medium text-gray-900 dark:text-white">
+                            {item.module}
+                          </h4>
+                          <Button size="sm" variant="outline">
+                            ⚙️ Configura
+                          </Button>
+                        </div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                          {item.description}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {item.roles.map((role, roleIndex) => (
+                            <Badge key={roleIndex} variant="outline" className="border-yellow-400 text-yellow-700">
+                              {role}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+
+          {/* TAB OWNER - FUNZIONI AVANZATE */}
+          {userRole === "owner" && (
+            <TabsContent value="advanced" className="space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-red-200 dark:border-gray-600">
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                      <Eye className="w-5 h-5 text-red-500 mr-3" />
+                      Modalità Stealth
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+                      <div>
+                        <h4 className="font-medium text-gray-900 dark:text-white">
+                          🥷 Modalità Stealth
+                        </h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          Le tue azioni non verranno registrate nei log pubblici
+                        </p>
+                      </div>
+                      <Button variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
+                        🔴 Attiva
+                      </Button>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Download className="w-4 h-4 mr-3" />
+                        Backup Completo Sistema
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start">
+                        <RefreshCw className="w-4 h-4 mr-3" />
+                        Riavvio Bot
+                      </Button>
+                      <Button variant="outline" className="w-full justify-start">
+                        <Zap className="w-4 h-4 mr-3" />
+                        Ottimizza Database
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-green-200 dark:border-gray-600">
+                  <CardHeader>
+                    <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                      <TrendingUp className="w-5 h-5 text-green-500 mr-3" />
+                      Analisi del Flusso di Connessione
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-blue-500 mb-2">
+                          {connectionFlow?.matchesSuggested || 234}
+                        </div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">Match Suggeriti</p>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-green-500 mb-2">
+                          {connectionFlow?.privateChannelsCreated || 89}
+                        </div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">Canali Privati Creati</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex space-x-3">
+                      <Button className="flex-1 bg-green-500 hover:bg-green-600">
+                        <Download className="w-4 h-4 mr-2" />
+                        📥 Scarica Report
+                      </Button>
+                      <Button variant="outline" className="flex-1 border-green-300 text-green-700 hover:bg-green-50">
+                        <Zap className="w-4 h-4 mr-2" />
+                        ⚡ Ottimizza
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          )}
+        </Tabs>
+      </div>
+    </div>
+  );
+}

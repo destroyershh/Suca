@@ -12533,6 +12533,238 @@ Le tue interazioni sono sempre più coinvolgenti! 🌸`;
     }
   }
 
+  // === COMANDI DASHBOARD ===
+  
+  @slash({ 
+    description: "🌸 Accedi alla tua dashboard personale di Kyotaro",
+    name: "dashboard_user"
+  })
+  async dashboardUser(interaction: CommandInteraction): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const guildId = interaction.guildId;
+      
+      // Verifica che l'utente sia nel server
+      if (!guildId) {
+        await interaction.reply({
+          content: '❌ Questo comando può essere usato solo in un server Discord.',
+          ephemeral: true
+        });
+        return;
+      }
+
+      const embed = new EmbedBuilder()
+        .setColor(0xFF69B4)
+        .setTitle('🌸 Dashboard Personale Kyotaro')
+        .setDescription('Accedi al tuo angolo segreto per gestire profilo, match e momenti speciali!')
+        .addFields([
+          {
+            name: '💕 Cosa puoi fare:',
+            value: '• Gestire il tuo profilo romantico\n• Visualizzare il tuo spettro emozionale\n• Controllare i tuoi match attivi\n• Creare momenti condivisi\n• Vedere i tuoi obiettivi e badge',
+            inline: false
+          },
+          {
+            name: '🔗 Link Dashboard:',
+            value: '[🌸 Apri Dashboard Utente](https://dashboard.kyotaro.app/user)',
+            inline: false
+          }
+        ])
+        .setFooter({ text: 'Kyotaro • Dashboard Utente' })
+        .setTimestamp();
+
+      await interaction.reply({ 
+        embeds: [embed], 
+        ephemeral: true 
+      });
+      
+      console.log(`🌸 ${interaction.user.tag} ha richiesto accesso alla dashboard utente`);
+      
+    } catch (error) {
+      console.error('Errore comando dashboard_user:', error);
+      await interaction.reply({ 
+        content: '❌ Errore durante l\'accesso alla dashboard.',
+        ephemeral: true 
+      });
+    }
+  }
+
+  @slash({ 
+    description: "🛡️ Accedi al pannello staff (Solo per Moderatori/Admin/Owner)",
+    name: "dashboard_staff"
+  })
+  async dashboardStaff(interaction: CommandInteraction): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const guildId = interaction.guildId;
+      
+      if (!guildId) {
+        await interaction.reply({
+          content: '❌ Questo comando può essere usato solo in un server Discord.',
+          ephemeral: true
+        });
+        return;
+      }
+
+      const member = await interaction.guild?.members.fetch(userId);
+      
+      // Verifica ruoli staff
+      const hasStaffRole = member?.roles.cache.some(role => 
+        ['owner', 'admin', 'administrator', 'mod', 'moderator', 'staff'].some(staffRole => 
+          role.name.toLowerCase().includes(staffRole)
+        )
+      ) || member?.permissions.has(PermissionFlagsBits.Administrator) || 
+           interaction.guild?.ownerId === userId;
+
+      if (!hasStaffRole) {
+        await interaction.reply({
+          content: '🚫 **Accesso Negato**\n\nSolo i membri dello staff possono accedere al pannello amministrativo.\n\n**Ruoli autorizzati:** Owner, Admin, Moderator',
+          ephemeral: true
+        });
+        return;
+      }
+
+      // Determina il livello di accesso
+      let accessLevel = 'mod';
+      if (interaction.guild?.ownerId === userId) {
+        accessLevel = 'owner';
+      } else if (member?.permissions.has(PermissionFlagsBits.Administrator) || 
+                 member?.roles.cache.some(role => role.name.toLowerCase().includes('admin'))) {
+        accessLevel = 'admin';
+      }
+
+      const embed = new EmbedBuilder()
+        .setColor(0x4169E1)
+        .setTitle('🛡️ Pannello Staff Kyotaro')
+        .setDescription('Accesso autorizzato al centro di controllo amministrativo!')
+        .addFields([
+          {
+            name: '👑 Livello di Accesso:',
+            value: accessLevel === 'owner' ? '👑 **Owner** - Accesso completo' :
+                   accessLevel === 'admin' ? '⚡ **Admin** - Gestione avanzata' :
+                   '🛡️ **Moderator** - Controllo moderazione',
+            inline: false
+          },
+          {
+            name: '🔧 Funzionalità Disponibili:',
+            value: accessLevel === 'owner' ? 
+              '• Analytics completi\n• Gestione permessi modulari\n• Modalità stealth\n• Backup e configurazione\n• Simulazione affinità AI' :
+              accessLevel === 'admin' ?
+              '• Analytics server\n• Gestione moderazione\n• Simulazione affinità\n• Monitor utenti' :
+              '• Coda moderazione\n• Gestione contenuti\n• Log attività',
+            inline: false
+          },
+          {
+            name: '🔗 Link Pannello:',
+            value: '[🛡️ Apri Pannello Staff](https://dashboard.kyotaro.app/staff)',
+            inline: false
+          }
+        ])
+        .setFooter({ text: `Kyotaro • Pannello Staff • ${accessLevel.toUpperCase()}` })
+        .setTimestamp();
+
+      await interaction.reply({ 
+        embeds: [embed], 
+        ephemeral: true 
+      });
+      
+      console.log(`🛡️ ${interaction.user.tag} (${accessLevel}) ha richiesto accesso al pannello staff`);
+      
+    } catch (error) {
+      console.error('Errore comando dashboard_staff:', error);
+      await interaction.reply({ 
+        content: '❌ Errore durante l\'accesso al pannello staff.',
+        ephemeral: true 
+      });
+    }
+  }
+
+  @slash({ 
+    description: "🔍 Verifica il tuo livello di accesso alle dashboard",
+    name: "dashboard_accesso"
+  })
+  async dashboardAccesso(interaction: CommandInteraction): Promise<void> {
+    try {
+      const userId = interaction.user.id;
+      const guildId = interaction.guildId;
+      
+      if (!guildId) {
+        await interaction.reply({
+          content: '❌ Questo comando può essere usato solo in un server Discord.',
+          ephemeral: true
+        });
+        return;
+      }
+
+      const member = await interaction.guild?.members.fetch(userId);
+      
+      // Verifica livelli di accesso
+      let userAccess = '👤 **Utente Standard**';
+      let staffAccess = '🚫 Non autorizzato';
+      let accessColor = 0xFF69B4; // Rosa per utenti standard
+      
+      const hasStaffRole = member?.roles.cache.some(role => 
+        ['owner', 'admin', 'administrator', 'mod', 'moderator', 'staff'].some(staffRole => 
+          role.name.toLowerCase().includes(staffRole)
+        )
+      ) || member?.permissions.has(PermissionFlagsBits.Administrator) || 
+           interaction.guild?.ownerId === userId;
+
+      if (hasStaffRole) {
+        if (interaction.guild?.ownerId === userId) {
+          staffAccess = '👑 **Owner** - Accesso completo';
+          accessColor = 0xFFD700; // Oro per owner
+        } else if (member?.permissions.has(PermissionFlagsBits.Administrator) || 
+                   member?.roles.cache.some(role => role.name.toLowerCase().includes('admin'))) {
+          staffAccess = '⚡ **Admin** - Gestione avanzata';
+          accessColor = 0x4169E1; // Blu per admin
+        } else {
+          staffAccess = '🛡️ **Moderator** - Controllo moderazione';
+          accessColor = 0x32CD32; // Verde per mod
+        }
+      }
+
+      const embed = new EmbedBuilder()
+        .setColor(accessColor)
+        .setTitle('🔍 Verifica Accesso Dashboard')
+        .setDescription(`Ecco i tuoi permessi di accesso alle dashboard di Kyotaro:`)
+        .addFields([
+          {
+            name: '🌸 Dashboard Utente:',
+            value: `${userAccess}\n✅ **Sempre accessibile**\n\`/dashboard_user\` per aprire`,
+            inline: false
+          },
+          {
+            name: '🛡️ Pannello Staff:',
+            value: `${staffAccess}\n${hasStaffRole ? '✅ **Autorizzato**' : '❌ **Non autorizzato**'}\n${hasStaffRole ? '`/dashboard_staff` per aprire' : 'Richiedi ruolo staff'}`,
+            inline: false
+          },
+          {
+            name: '📋 I tuoi Ruoli:',
+            value: member?.roles.cache
+              .filter(role => role.name !== '@everyone')
+              .map(role => `• ${role.name}`)
+              .slice(0, 10)
+              .join('\n') || 'Nessun ruolo speciale',
+            inline: false
+          }
+        ])
+        .setFooter({ text: 'Kyotaro • Verifica Accesso' })
+        .setTimestamp();
+
+      await interaction.reply({ 
+        embeds: [embed], 
+        ephemeral: true 
+      });
+      
+    } catch (error) {
+      console.error('Errore comando dashboard_accesso:', error);
+      await interaction.reply({ 
+        content: '❌ Errore durante la verifica dei permessi.',
+        ephemeral: true 
+      });
+    }
+  }
+
   // === FEEDBACK AUTOMATICO PER ALTRE AZIONI ===
   
   private async sendActionFeedback(channel: any, action: string, success: boolean, details?: string): Promise<void> {
