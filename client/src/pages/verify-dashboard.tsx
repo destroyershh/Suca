@@ -28,14 +28,16 @@ export default function VerifyDashboard() {
           // Salva nel localStorage
           localStorage.setItem('kyotaro_user', JSON.stringify(message.data));
           
-          // Reindirizza dopo 2 secondi
+          // Reindirizza immediatamente dopo la conferma visiva
           setTimeout(() => {
             if (message.data.isOwner || message.data.isAdmin || message.data.isMod) {
-              setLocation('/staff-dashboard');
+              console.log('🚀 Reindirizzamento a Staff Dashboard...');
+              window.location.href = '/staff-dashboard';
             } else {
-              setLocation('/user-dashboard');
+              console.log('🚀 Reindirizzamento a User Dashboard...');
+              window.location.href = '/user-dashboard';
             }
-          }, 2000);
+          }, 1500);
         }
       } catch (err) {
         console.error('Errore parsing WebSocket:', err);
