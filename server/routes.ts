@@ -1729,7 +1729,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(503).json({ error: 'Bot non disponibile' });
       }
       
-      console.log("✅ Bot instance disponibile, procedendo...")
+      console.log("✅ Bot instance disponibile, procedendo...");
 
       let result = {};
       
