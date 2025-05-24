@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import UserDashboard from "@/pages/user-dashboard";
 import StaffDashboard from "@/pages/staff-dashboard";
 import RoleAuth from "@/pages/role-auth";
+import VerifyDashboard from "@/pages/verify-dashboard";
 import OAuthHelper from "@/pages/oauth-helper";
 import NotFound from "@/pages/not-found";
 
