@@ -410,11 +410,7 @@ export default function StaffDashboard() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-3">
-                    {[
-                      { id: 1, type: "Confessione", severity: "alta", user: "Utente#1234", reason: "Contenuto inappropriato" },
-                      { id: 2, type: "Messaggio", severity: "media", user: "Utente#5678", reason: "Spam ripetuto" },
-                      { id: 3, type: "Canale", severity: "bassa", user: "Utente#9012", reason: "Inattività prolungata" }
-                    ].map((item) => (
+                    {moderationQueue?.items?.slice(0, 3).map((item) => (
                       <div key={item.id} className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center space-x-2">
