@@ -52,7 +52,7 @@ export class DashboardLogger {
           permissionOverwrites: [
             {
               id: guild.roles.everyone.id,
-              deny: ['ViewChannel'],
+              deny: [PermissionFlagsBits.ViewChannel],
             },
             // Permetti solo agli admin di vedere
             ...guild.roles.cache
@@ -61,7 +61,7 @@ export class DashboardLogger {
                             role.name.toLowerCase().includes('moderatore'))
               .map(role => ({
                 id: role.id,
-                allow: ['ViewChannel', 'SendMessages'],
+                allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages],
               }))
           ]
         });
@@ -78,7 +78,7 @@ export class DashboardLogger {
           permissionOverwrites: [
             {
               id: guild.roles.everyone.id,
-              deny: ['ViewChannel'],
+              deny: [PermissionFlagsBits.ViewChannel],
             },
             // Permetti solo agli staff di vedere
             ...guild.roles.cache
@@ -88,7 +88,7 @@ export class DashboardLogger {
                             role.name.toLowerCase().includes('staff'))
               .map(role => ({
                 id: role.id,
-                allow: ['ViewChannel', 'SendMessages'],
+                allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages],
               }))
           ]
         });

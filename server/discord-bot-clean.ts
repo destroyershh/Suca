@@ -24,6 +24,10 @@ export class KyotaroBot {
     this.client.on("ready", async () => {
       console.log(`🌸 Kyotaro Bot è online come ${this.client.user?.tag}!`);
       
+      // Inizializza il sistema di logging dashboard
+      dashboardLogger.setClient(this.client);
+      console.log('📝 Sistema Dashboard Logger inizializzato!');
+      
       if (this.client.guilds.cache.size > 0) {
         const guild = this.client.guilds.cache.first();
         if (guild) {

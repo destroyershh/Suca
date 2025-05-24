@@ -8,6 +8,7 @@ import { KyotaroBot } from "./discord-bot-clean";
 import { realTimeDiscord } from "./real-time-discord";
 import { moderationTools } from "./moderation-tools";
 import { mascotAssistant } from "./mascot-assistant";
+import { dashboardLogger } from "./dashboard-logger";
 
 // Variabile globale per il bot
 let botInstance: KyotaroBot | null = null;
