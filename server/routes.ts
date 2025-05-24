@@ -1729,25 +1729,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let result = {};
       
-      // Azioni specifiche basate sul tipo di richiesta moderazione
-      switch (type) {
-        case 'report':
-          // Approva il report - avvisa l'utente segnalato
-          result = await moderationTools.warnUser(userId, `Report approvato - ${itemId}`, 'SYSTEM_APPROVAL');
-          break;
-          
-        case 'appeal':
-          // Approva l'appeal - rimuovi mute se presente
-          result = await moderationTools.unmuteUser(userId, 'APPEAL_APPROVED');
-          break;
-          
-        case 'warning':
-          // Conferma il warning
-          result = await moderationTools.warnUser(userId, `Warning confermato - ${itemId}`, 'STAFF_APPROVED');
-          break;
-          
-        default:
-          result = { success: true, message: 'Azione approvata' };
+      const guild = botInstance.getClient().guilds.cache.get("1375524486090068048");
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      // Trova l'utente nel server Discord
+      const member = guild.members.cache.get(userId);
+      if (!member) {
+        console.log(`⚠️ Utente ${userId} non trovato nel server, simulando azione...`);
+        result = { 
+          success: true, 
+          message: `Azione ${type} simulata per utente non presente nel server`,
+          simulated: true 
+        };
+      } else {
+        // Azioni specifiche basate sul tipo di richiesta moderazione
+        switch (type) {
+          case 'report':
+            // Approva il report - invia DM all'utente se possibile
+            try {
+              await member.send(`⚠️ Il tuo comportamento è stato segnalato e confermato dallo staff di ${guild.name}. Ti invitiamo a rispettare le regole del server.`);
+              result = { success: true, message: 'Report confermato, utente avvisato' };
+            } catch {
+              result = { success: true, message: 'Report confermato (DM non inviabile)' };
+            }
+            break;
+            
+          case 'appeal':
+            // Approva l'appeal - rimuovi timeout se presente
+            if (member.isCommunicationDisabled()) {
+              await member.timeout(null, 'Appeal approvato dallo staff');
+              result = { success: true, message: 'Timeout rimosso, appeal approvato' };
+            } else {
+              result = { success: true, message: 'Appeal approvato (nessun timeout attivo)' };
+            }
+            break;
+            
+          case 'warning':
+            // Conferma il warning - invia DM
+            try {
+              await member.send(`⚠️ Hai ricevuto un warning ufficiale dal server ${guild.name}. Fai attenzione al tuo comportamento futuro.`);
+              result = { success: true, message: 'Warning confermato e notificato' };
+            } catch {
+              result = { success: true, message: 'Warning confermato (DM non inviabile)' };
+            }
+            break;
+            
+          default:
+            result = { success: true, message: 'Azione approvata' };
+        }
       }
 
       console.log(`✅ Moderazione approvata: ${type} per utente ${userId}`);

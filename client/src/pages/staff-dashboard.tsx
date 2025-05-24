@@ -582,7 +582,7 @@ export default function StaffDashboard() {
                                   body: JSON.stringify({ 
                                     itemId: item.id,
                                     type: item.type,
-                                    userId: item.userId || item.user,
+                                    userId: item.realUserId || item.userId || item.user,
                                     action: 'approve'
                                   })
                                 });
@@ -620,7 +620,7 @@ export default function StaffDashboard() {
                                   body: JSON.stringify({ 
                                     itemId: item.id,
                                     type: item.type,
-                                    userId: item.userId || item.user,
+                                    userId: item.realUserId || item.userId || item.user,
                                     action: 'reject'
                                   })
                                 });
