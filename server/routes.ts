@@ -1010,14 +1010,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get role distribution
+  // === DISCORD SERVER ROLE SYNC VISUALIZATION ===
   app.get("/api/roles", async (req, res) => {
     try {
-      const roles = await storage.getRoleDistribution();
-      res.json(roles);
+      if (!botInstance) {
+        return res.status(503).json({ error: "Bot non disponibile" });
+      }
+
+      const client = botInstance.getClient();
+      const guild = client.guilds.cache.get("1375524486090068048");
+      
+      if (!guild) {
+        return res.status(404).json({ error: "Server Discord non trovato" });
+      }
+
+      // Fetch all roles from Discord server in real-time
+      const discordRoles = guild.roles.cache
+        .filter(role => !role.managed && role.name !== '@everyone')
+        .map(role => ({
+          id: role.id,
+          name: role.name,
+          color: role.hexColor,
+          position: role.position,
+          permissions: role.permissions.bitfield.toString(),
+          memberCount: role.members.size,
+          mentionable: role.mentionable,
+          hoisted: role.hoist,
+          createdAt: role.createdAt.toISOString(),
+          isStaff: ['owner', 'admin', 'administrator', 'moderatore', 'mod'].some(staffRole => 
+            role.name.toLowerCase().includes(staffRole)
+          ),
+          members: role.members.map(member => ({
+            id: member.id,
+            username: member.user.username,
+            displayName: member.displayName,
+            avatar: member.user.displayAvatarURL({ size: 64 }),
+            joinedAt: member.joinedAt?.toISOString(),
+            status: member.presence?.status || 'offline'
+          })).slice(0, 10) // Limit to first 10 members for performance
+        }))
+        .sort((a, b) => b.position - a.position);
+
+      // Calculate comprehensive role statistics
+      const roleStats = {
+        totalRoles: discordRoles.length,
+        staffRoles: discordRoles.filter(role => role.isStaff).length,
+        userRoles: discordRoles.filter(role => !role.isStaff).length,
+        totalMembers: guild.memberCount,
+        rolesWithMembers: discordRoles.filter(role => role.memberCount > 0).length,
+        averageMembersPerRole: Math.round(
+          discordRoles.reduce((sum, role) => sum + role.memberCount, 0) / discordRoles.length
+        ),
+        mostPopularRole: discordRoles.reduce((max, role) => 
+          role.memberCount > max.memberCount ? role : max, discordRoles[0]
+        ),
+        colorDistribution: discordRoles.reduce((acc, role) => {
+          const colorKey = role.color === '#000000' ? 'Default' : role.color;
+          acc[colorKey] = (acc[colorKey] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>)
+      };
+
+      // Real-time server synchronization info
+      const syncInfo = {
+        serverName: guild.name,
+        serverIcon: guild.iconURL({ size: 128 }),
+        memberCount: guild.memberCount,
+        syncTimestamp: new Date().toISOString(),
+        onlineMembers: guild.members.cache.filter(m => 
+          m.presence?.status && m.presence.status !== 'offline'
+        ).size,
+        boostLevel: guild.premiumTier,
+        boostCount: guild.premiumSubscriptionCount
+      };
+
+      res.json({
+        roles: discordRoles,
+        stats: roleStats,
+        sync: syncInfo,
+        hierarchy: discordRoles.map(role => ({
+          name: role.name,
+          position: role.position,
+          members: role.memberCount,
+          color: role.color
+        }))
+      });
     } catch (error) {
-      console.error("Error fetching role distribution:", error);
-      res.status(500).json({ error: "Errore nel recupero della distribuzione dei ruoli" });
+      console.error("Error fetching Discord roles:", error);
+      res.status(500).json({ error: "Errore nel recupero dei ruoli Discord" });
     }
   });
 

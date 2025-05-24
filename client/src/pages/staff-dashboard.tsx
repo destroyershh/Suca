@@ -196,6 +196,12 @@ export default function StaffDashboard() {
     refetchInterval: 10000, // Aggiorna ogni 10 secondi per nuovi membri
   });
 
+  // === DISCORD ROLES SYNC QUERY ===
+  const { data: rolesData, isLoading: rolesLoading } = useQuery({
+    queryKey: ["/api/roles"],
+    refetchInterval: 5000, // Sync ogni 5 secondi per dati live
+  });
+
   // ===== MUTATIONS =====
 
   const simulateAffinityMutation = useMutation({
@@ -358,7 +364,7 @@ export default function StaffDashboard() {
       {/* Navigation Tabs */}
       <div className="max-w-7xl mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-5 bg-white/50 dark:bg-gray-800/50">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-6 bg-white/50 dark:bg-gray-800/50">
             <TabsTrigger value="analytics" className="flex items-center space-x-2">
               <BarChart3 className="w-4 h-4" />
               <span className="hidden sm:inline">Analytics</span>
@@ -366,6 +372,10 @@ export default function StaffDashboard() {
             <TabsTrigger value="moderation" className="flex items-center space-x-2">
               <Shield className="w-4 h-4" />
               <span className="hidden sm:inline">Moderazione</span>
+            </TabsTrigger>
+            <TabsTrigger value="roles" className="flex items-center space-x-2">
+              <Users className="w-4 h-4" />
+              <span className="hidden sm:inline">Ruoli Discord</span>
             </TabsTrigger>
             <TabsTrigger value="affinities" className="flex items-center space-x-2">
               <Brain className="w-4 h-4" />
@@ -863,7 +873,223 @@ export default function StaffDashboard() {
             </div>
           </TabsContent>
 
-          {/* TAB 3: GESTIONE AFFINITÀ */}
+          {/* TAB 3: DISCORD SERVER ROLE SYNC VISUALIZATION */}
+          <TabsContent value="roles" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Server Info Card */}
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-blue-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <Users className="w-5 h-5 text-blue-500 mr-3" />
+                    Sync Server Discord
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {rolesData?.sync && (
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-3">
+                        <img 
+                          src={rolesData.sync.serverIcon || "https://cdn.discordapp.com/embed/avatars/0.png"} 
+                          alt="Server" 
+                          className="w-12 h-12 rounded-full"
+                        />
+                        <div>
+                          <h4 className="font-medium text-gray-900 dark:text-white">
+                            {rolesData.sync.serverName}
+                          </h4>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            {rolesData.sync.memberCount} membri
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                          <div className="text-lg font-bold text-green-600">
+                            {rolesData.sync.onlineMembers}
+                          </div>
+                          <div className="text-xs text-green-700 dark:text-green-300">Online</div>
+                        </div>
+                        <div className="text-center p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                          <div className="text-lg font-bold text-purple-600">
+                            Lv.{rolesData.sync.boostLevel}
+                          </div>
+                          <div className="text-xs text-purple-700 dark:text-purple-300">Boost</div>
+                        </div>
+                      </div>
+                      
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        🔄 Sync: {new Date(rolesData.sync.syncTimestamp).toLocaleTimeString()}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <Button 
+                    onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/roles"] })}
+                    className="w-full bg-blue-500 hover:bg-blue-600"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Aggiorna Sync
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Role Statistics */}
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-indigo-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <BarChart3 className="w-5 h-5 text-indigo-500 mr-3" />
+                    Statistiche Ruoli
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {rolesData?.stats && (
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">Ruoli Totali</span>
+                        <span className="font-medium text-gray-900 dark:text-white">
+                          {rolesData.stats.totalRoles}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">Ruoli Staff</span>
+                        <span className="font-medium text-red-600">
+                          {rolesData.stats.staffRoles}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">Ruoli Utenti</span>
+                        <span className="font-medium text-blue-600">
+                          {rolesData.stats.userRoles}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">Media Membri/Ruolo</span>
+                        <span className="font-medium text-gray-900 dark:text-white">
+                          {rolesData.stats.averageMembersPerRole}
+                        </span>
+                      </div>
+                      
+                      {rolesData.stats.mostPopularRole && (
+                        <div className="p-3 bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">
+                            🏆 Ruolo Più Popolare
+                          </div>
+                          <div className="text-lg font-bold" style={{ color: rolesData.stats.mostPopularRole.color }}>
+                            {rolesData.stats.mostPopularRole.name}
+                          </div>
+                          <div className="text-sm text-gray-600 dark:text-gray-400">
+                            {rolesData.stats.mostPopularRole.memberCount} membri
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Color Distribution */}
+              <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-purple-200 dark:border-gray-600">
+                <CardHeader>
+                  <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                    <Palette className="w-5 h-5 text-purple-500 mr-3" />
+                    Distribuzione Colori
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {rolesData?.stats?.colorDistribution && (
+                    <div className="space-y-2">
+                      {Object.entries(rolesData.stats.colorDistribution).map(([color, count]) => (
+                        <div key={color} className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <div 
+                              className="w-4 h-4 rounded-full border border-gray-300"
+                              style={{ backgroundColor: color === 'Default' ? '#99AAB5' : color }}
+                            ></div>
+                            <span className="text-sm text-gray-700 dark:text-gray-300">
+                              {color === 'Default' ? 'Predefinito' : color}
+                            </span>
+                          </div>
+                          <span className="font-medium text-gray-900 dark:text-white">
+                            {count}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Role Hierarchy */}
+            <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-blue-200 dark:border-gray-600">
+              <CardHeader>
+                <CardTitle className="flex items-center text-gray-900 dark:text-white">
+                  <TrendingUp className="w-5 h-5 text-blue-500 mr-3" />
+                  Gerarchia Ruoli Discord (Live)
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {rolesData?.roles?.map((role: any, index: number) => (
+                    <div 
+                      key={role.id} 
+                      className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <div className="text-sm font-medium text-gray-500 dark:text-gray-400 w-8">
+                          #{index + 1}
+                        </div>
+                        <div 
+                          className="w-4 h-4 rounded-full border border-gray-300"
+                          style={{ backgroundColor: role.color === '#000000' ? '#99AAB5' : role.color }}
+                        ></div>
+                        <div>
+                          <div className="font-medium text-gray-900 dark:text-white">
+                            {role.name}
+                            {role.isStaff && <Badge className="ml-2 bg-red-500 text-white">Staff</Badge>}
+                          </div>
+                          <div className="text-sm text-gray-600 dark:text-gray-400">
+                            Posizione: {role.position} • Membri: {role.memberCount}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center space-x-2">
+                        {role.hoisted && <Badge variant="outline">Separato</Badge>}
+                        {role.mentionable && <Badge variant="outline">Menzionabile</Badge>}
+                        
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            // Show role members in a toast
+                            if (role.members && role.members.length > 0) {
+                              const memberList = role.members.slice(0, 5).map((m: any) => m.username).join(', ');
+                              toast({
+                                title: `👥 Membri di ${role.name}`,
+                                description: `${memberList}${role.members.length > 5 ? ` e altri ${role.members.length - 5}...` : ''}`,
+                              });
+                            } else {
+                              toast({
+                                title: `📭 ${role.name}`,
+                                description: "Nessun membro ha questo ruolo",
+                                variant: "destructive"
+                              });
+                            }
+                          }}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* TAB 4: GESTIONE AFFINITÀ */}
           <TabsContent value="affinities" className="space-y-6">
             <Card className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border-pink-200 dark:border-gray-600">
               <CardHeader>
