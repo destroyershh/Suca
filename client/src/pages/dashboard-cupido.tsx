@@ -99,7 +99,7 @@ export default function DashboardCupido() {
 
   // 🎯 Mutation per attivazione scintilla automatica
   const attivaScintillaMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/admin/attiva-scintilla', 'POST', data),
+    mutationFn: (data: any) => apiRequest('POST', '/api/admin/attiva-scintilla', data),
     onSuccess: () => {
       toast({
         title: "✨ Scintilla Automatica Attivata!",
@@ -118,7 +118,7 @@ export default function DashboardCupido() {
 
   // 🌟 Mutation per boost matchmaking
   const boostMatchmakingMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/admin/boost-matchmaking', 'POST', data),
+    mutationFn: (data: any) => apiRequest('POST', '/api/admin/boost-matchmaking', data),
     onSuccess: () => {
       toast({
         title: "🚀 Matchmaking Potenziato!",
@@ -137,7 +137,7 @@ export default function DashboardCupido() {
 
   // 🔄 Mutation per reset stagioni amore
   const resetStagioniMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('/api/admin/reset-stagioni', 'POST', data),
+    mutationFn: (data: any) => apiRequest('POST', '/api/admin/reset-stagioni', data),
     onSuccess: () => {
       toast({
         title: "🍃 Stagioni dell'Amore Reset!",
