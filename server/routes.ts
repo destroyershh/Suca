@@ -198,8 +198,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       if (canaleGenerale && canaleGenerale.isTextBased()) {
-        const messaggio = `🍃 **Reset delle Stagioni dell'Amore Completato!**\n\n🌸 Tutti i profili romantici sono stati rinnovati per un nuovo inizio.\n\n✨ ${resetCount} anime hanno ricevuto una nuova stagione del cuore!\n\n*È tempo di riscoprire l'amore con occhi nuovi...* 💘`;
-        await canaleGenerale.send({ content: messaggio });
+        const embedReset = {
+          title: "🍃 Reset delle Stagioni dell'Amore Completato!",
+          description: "🌸 Tutti i profili romantici sono stati rinnovati per un nuovo inizio.\n\n*È tempo di riscoprire l'amore con occhi nuovi...* 💘",
+          color: 0x90EE90,
+          fields: [
+            {
+              name: "✨ Anime Rinnovate",
+              value: `**${resetCount}** anime hanno ricevuto una nuova stagione del cuore!`,
+              inline: false
+            }
+          ],
+          footer: { text: "Kyotaro AI • Rinnovo Stagioni del Cuore" },
+          timestamp: new Date().toISOString()
+        };
+        await canaleGenerale.send({ embeds: [embedReset] });
       }
 
       res.json({ 
@@ -1243,8 +1256,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Send real Discord messages to both users
       try {
-        await member1.send(`💕 **Match Speciale!** Hai una nuova connessione con ${member2.displayName}! Kyotaro ha rilevato un'affinità speciale tra voi due.`);
-        await member2.send(`💕 **Match Speciale!** Hai una nuova connessione con ${member1.displayName}! Kyotaro ha rilevato un'affinità speciale tra voi due.`);
+        const embedMatch1 = {
+          title: "💕 Match Speciale!",
+          description: `Hai una nuova connessione con **${member2.displayName}**!`,
+          color: 0xFF69B4,
+          fields: [
+            {
+              name: "✨ Affinità Rilevata",
+              value: "Kyotaro ha rilevato un'affinità speciale tra voi due",
+              inline: false
+            }
+          ],
+          footer: { text: "Kyotaro AI • Match System" },
+          timestamp: new Date().toISOString()
+        };
+        
+        const embedMatch2 = {
+          title: "💕 Match Speciale!",
+          description: `Hai una nuova connessione con **${member1.displayName}**!`,
+          color: 0xFF69B4,
+          fields: [
+            {
+              name: "✨ Affinità Rilevata",
+              value: "Kyotaro ha rilevato un'affinità speciale tra voi due",
+              inline: false
+            }
+          ],
+          footer: { text: "Kyotaro AI • Match System" },
+          timestamp: new Date().toISOString()
+        };
+        
+        await member1.send({ embeds: [embedMatch1] });
+        await member2.send({ embeds: [embedMatch2] });
       } catch (dmError) {
         console.log("Impossibile inviare DM, utenti hanno DM disabilitati");
       }
