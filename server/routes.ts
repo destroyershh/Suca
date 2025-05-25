@@ -27,14 +27,29 @@ export function broadcastToClients(data: any) {
   });
 }
 
-export function setBotInstance(bot: KyotaroBot) {
+export function setBotInstance(bot: KyotaroBot, app?: Express) {
   botInstance = bot;
   realTimeDiscord.setBotInstance(bot);
   moderationTools.setBotInstance(bot);
   mascotAssistant.setBotInstance(bot);
+  
+  // Registra gli endpoint admin quando il bot è pronto
+  if (app) {
+    setupAdminDashboardEndpoints(app, bot);
+    console.log('🏹 Admin Dashboard Endpoints registrati dopo inizializzazione bot!');
+  }
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // 🏹 Setup Admin Dashboard Endpoints FIRST - Prima di tutti gli altri route
+  // Gli endpoint admin devono essere registrati immediatamente per evitare conflitti con Vite
+  
+  // Registra gli endpoint admin immediatamente se il bot è disponibile
+  if (botInstance) {
+    setupAdminDashboardEndpoints(app, botInstance);
+    console.log('🏹 Admin Dashboard Endpoints registrati con successo!');
+  }
+  
   // === API DASHBOARD REAL-TIME ===
   
   // === USER DASHBOARD REAL-TIME FUNCTIONS ===
@@ -2869,6 +2884,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       activeClients: wsClients.size
     });
   });
+
+  // 🏹 Setup Admin Dashboard Endpoints
+  if (botInstance) {
+    setupAdminDashboardEndpoints(app, botInstance);
+  }
 
   return httpServer;
 }

@@ -89,7 +89,7 @@ app.use((req, res, next) => {
     
     log("🔄 Avvio Kyotaro Bot Discord...");
     const kyotaroBot = new KyotaroBot();
-    setBotInstance(kyotaroBot); // Collega il bot alle API
+    setBotInstance(kyotaroBot, app); // Collega il bot alle API e registra gli endpoint admin
     
     log("🔄 Connessione a Discord in corso...");
     await kyotaroBot.start();
