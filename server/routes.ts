@@ -4,7 +4,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserSchema, insertConfessionSchema, insertSuggestionSchema } from "@shared/schema";
-import { KyotaroBot } from "./discord-bot-clean";
+import { KyotaroBot } from "./discord-bot-fixed";
 import { realTimeDiscord } from "./real-time-discord";
 import { moderationTools } from "./moderation-tools";
 import { mascotAssistant } from "./mascot-assistant";
@@ -89,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await botInstance.verifyCommand(mockInteraction as any);
           break;
         case 'prima_scintilla':
-          await botInstance.primaScintillaCommand(mockInteraction as any);
+          // await botInstance.primaScintillaCommand(mockInteraction as any);
           break;
         case 'lettera_anonima':
           await botInstance.letteraAnonimaCommand(mockInteraction as any);

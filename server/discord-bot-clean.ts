@@ -1094,17 +1094,6 @@ export class KyotaroBot {
       });
     }
   }
-      await interaction.editReply({
-        embeds: [
-          new EmbedBuilder()
-            .setColor(0x708090)
-            .setTitle("🌙 Sguardo Notturno")
-            .setDescription(`**${targetUser.displayName}** non è online ora, ma l'AI del Cuore conserverà il tuo sguardo...\n\n✨ Quando tornerà, sentirà che qualcuno ha pensato a loro!`)
-            .setTimestamp()
-        ]
-      });
-    }
-  }
 
   async oracoloAmoreCommand(interaction: CommandInteraction): Promise<void> {
     await interaction.deferReply({ ephemeral: true });
