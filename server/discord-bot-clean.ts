@@ -1715,4 +1715,321 @@ export class KyotaroBot {
     
     return aure[aura as keyof typeof aure] || '🌟 Indefinita';
   }
+
+  // === COMANDI AGGIUNTIVI DALLA DOCUMENTAZIONE ===
+  
+  async ritualiQuotidianiCommand(interaction: CommandInteraction): Promise<void> {
+    const partner = interaction.options.get("partner")?.user;
+    const tipoRituale = interaction.options.get("tipo")?.value as string || "buongiorno";
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("🌅 Rituali Quotidiani")
+          .setDescription("Scegli qualcuno con cui creare rituali quotidiani di connessione!")
+          .addFields([
+            { name: "☀️ Buongiorno Sincronizzato", value: "Messaggi mattutini coordinati dall'AI", inline: true },
+            { name: "🌙 Riflessione Serale", value: "Domande serali per chiudere insieme la giornata", inline: true },
+            { name: "💫 Momenti Rubati", value: "Notifiche spontanee per pensieri condivisi", inline: true }
+          ])
+          .setFooter({ text: "Kyotaro AI • Rituali dell'Amore" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    const rituali = {
+      "buongiorno": {
+        nome: "☀️ Buongiorno Sincronizzato",
+        descrizione: "Ogni mattina riceverete messaggi coordinati per iniziare la giornata insieme",
+        colore: 0xFFD700
+      },
+      "riflessione": {
+        nome: "🌙 Riflessione Serale", 
+        descrizione: "Domande serali personalizzate per condividere pensieri della giornata",
+        colore: 0x4169E1
+      },
+      "momenti_rubati": {
+        nome: "💫 Momenti Rubati",
+        descrizione: "Notifiche spontanee quando l'AI percepisce il momento perfetto per connettervi",
+        colore: 0x9370DB
+      }
+    };
+
+    const rituale = rituali[tipoRituale as keyof typeof rituali] || rituali.buongiorno;
+
+    try {
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(rituale.colore)
+          .setTitle("🌅✨ Proposta di Rituale Quotidiano!")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** vuole creare un rituale quotidiano con te!`)
+          .addFields([
+            { name: "🎯 Rituale Proposto", value: rituale.nome, inline: false },
+            { name: "💭 Cosa significa", value: rituale.descrizione, inline: false },
+            { name: "💖 Perché è speciale", value: "Creerà micro-momenti di connessione nella vostra routine quotidiana", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Rituali dell'Amore" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(rituale.colore)
+          .setTitle("🌅✨ Rituale Quotidiano Proposto!")
+          .setDescription(`Hai proposto un rituale quotidiano a **${partner.displayName || partner.username}**!`)
+          .setFooter({ text: "Kyotaro AI • Rituali dell'Amore" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Proposta Non Consegnata")
+          .setDescription("Non sono riuscito a proporre il rituale. Prova a parlarne di persona!")
+          .setFooter({ text: "Kyotaro AI • Rituali dell'Amore" })
+          .setTimestamp()]
+      });
+    }
+  }
+
+  async progettoAmoreCommand(interaction: CommandInteraction): Promise<void> {
+    const partner = interaction.options.get("partner")?.user;
+    const tipProgetto = interaction.options.get("tipo")?.value as string || "storia_condivisa";
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("🎨 Progetto Amore")
+          .setDescription("Scegli qualcuno con cui creare un progetto condiviso a lungo termine!")
+          .addFields([
+            { name: "📖 Storia Condivisa", value: "Scrivete insieme una storia romantica", inline: true },
+            { name: "🎵 Playlist Evolutiva", value: "Playlist che cresce con la vostra relazione", inline: true },
+            { name: "🏠 Casa dei Sogni", value: "Progettate insieme il vostro futuro", inline: true }
+          ])
+          .setFooter({ text: "Kyotaro AI • Progetti dell'Amore" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    const progetti = {
+      "storia_condivisa": {
+        nome: "📖 Storia Condivisa",
+        descrizione: "Scriverete insieme una storia romantica, capitolo dopo capitolo"
+      },
+      "playlist_evolutiva": {
+        nome: "🎵 Playlist Evolutiva",
+        descrizione: "Una playlist che cresce e si evolve con i vostri momenti insieme"
+      },
+      "casa_sogni": {
+        nome: "🏠 Casa dei Sogni", 
+        descrizione: "Progettate insieme spazi, viaggi e momenti del vostro futuro ideale"
+      }
+    };
+
+    const progetto = progetti[tipProgetto as keyof typeof progetti] || progetti.storia_condivisa;
+
+    try {
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0xDC143C)
+          .setTitle("🎨✨ Invito a Progetto Amore!")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** ti ha invitato a creare insieme un progetto speciale!`)
+          .addFields([
+            { name: "🎯 Progetto Proposto", value: progetto.nome, inline: false },
+            { name: "💫 Cosa faremo", value: progetto.descrizione, inline: false },
+            { name: "🤝 Come funziona", value: "L'AI guiderà il progetto con prompts e milestone personalizzati", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Progetti dell'Amore" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xDC143C)
+          .setTitle("🎨✨ Progetto Amore Proposto!")
+          .setDescription(`Hai proposto un progetto speciale a **${partner.displayName || partner.username}**!`)
+          .setFooter({ text: "Kyotaro AI • Progetti dell'Amore" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Invito Non Consegnato")
+          .setDescription("Non sono riuscito a proporre il progetto. Prova a parlarne di persona!")
+          .setFooter({ text: "Kyotaro AI • Progetti dell'Amore" })
+          .setTimestamp()]
+      });
+    }
+  }
+
+  async mappaDelCuoreCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.deferReply({ ephemeral: true });
+
+    const userId = interaction.user.id;
+    const guild = interaction.guild;
+    const membri = guild?.members.cache.filter(m => !m.user.bot && m.id !== userId) || new Map();
+
+    const connessioni = Array.from(membri.values()).slice(0, 5).map(member => ({
+      nome: member.displayName || member.user.username,
+      compatibilita: Math.floor(Math.random() * 40) + 60,
+      tipo: ["Anima Affine", "Cuore Curioso", "Spirito Complementare", "Energia Magnetica"][Math.floor(Math.random() * 4)]
+    }));
+
+    await interaction.editReply({
+      embeds: [new EmbedBuilder()
+        .setColor(0xFF1493)
+        .setTitle("🗺️ Mappa del Cuore")
+        .setDescription("*L'AI del Cuore ha mappato le connessioni intorno a te...*")
+        .addFields([
+          ...connessioni.map(conn => ({
+            name: `💖 ${conn.nome}`,
+            value: `${conn.tipo} • Compatibilità: ${conn.compatibilita}%`,
+            inline: false
+          })),
+          {
+            name: "🧭 Navigazione del Cuore",
+            value: "Le connessioni più forti sono evidenziate. Usa altri comandi per esplorare queste relazioni!",
+            inline: false
+          }
+        ])
+        .setFooter({ text: "Kyotaro AI • Mappa del Cuore" })
+        .setTimestamp()]
+    });
+  }
+
+  async ponteSulSilenzioCommand(interaction: CommandInteraction): Promise<void> {
+    const partner = interaction.options.get("partner")?.user;
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("🌉 Ponte sul Silenzio")
+          .setDescription("Scegli qualcuno con cui superare momenti di distanza o incomprensione!")
+          .addFields([
+            { name: "💫 Come funziona", value: "L'AI analizza i pattern e suggerisce strategie di riconnessione", inline: false },
+            { name: "🎯 Obiettivo", value: "Trasformare il silenzio in comprensione", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Ponte sul Silenzio" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    const messaggi = [
+      "Ho notato che c'è stata un po' di distanza tra noi. Ci tieni a parlarne?",
+      "Che ne dici se facciamo qualcosa insieme, senza aspettative?",
+      "Mi piacerebbe capire meglio il tuo punto di vista"
+    ];
+
+    const messaggioScelto = messaggi[Math.floor(Math.random() * messaggi.length)];
+
+    try {
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0x87CEEB)
+          .setTitle("🌉✨ Ponte sul Silenzio")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** sta tendendo un ponte verso di te...`)
+          .addFields([
+            { name: "💖 Intenzione", value: "Vuole superare qualsiasi distanza e riconnettersi con te", inline: false },
+            { name: "💬 Messaggio del cuore", value: `"${messaggioScelto}"`, inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Ponte sul Silenzio" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0x87CEEB)
+          .setTitle("🌉✨ Ponte Costruito!")
+          .setDescription(`Hai teso un ponte verso **${partner.displayName || partner.username}**!`)
+          .setFooter({ text: "Kyotaro AI • Ponte sul Silenzio" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Ponte Non Costruito")
+          .setDescription("Non sono riuscito a recapitare il messaggio. A volte il ponte migliore è quello fatto di persona.")
+          .setFooter({ text: "Kyotaro AI • Ponte sul Silenzio" })
+          .setTimestamp()]
+      });
+    }
+  }
+
+  async secondaPossibilitaCommand(interaction: CommandInteraction): Promise<void> {
+    const partner = interaction.options.get("partner")?.user;
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("🌈 Seconda Possibilità")
+          .setDescription("Scegli qualcuno a cui vuoi dare o chiedere una seconda possibilità!")
+          .addFields([
+            { name: "💫 Quando usarlo", value: "Dopo incomprensioni, momenti difficili o quando vuoi ricominciare", inline: false },
+            { name: "🎯 Obiettivo", value: "Creare spazio per la crescita e il perdono reciproco", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Seconde Possibilità" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    try {
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0x98FB98)
+          .setTitle("🌈✨ Una Seconda Possibilità")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** crede nella possibilità di ricominciare con te...`)
+          .addFields([
+            { name: "💖 Messaggio del cuore", value: "Credo che meritiamo entrambi la possibilità di ricominciare e crescere insieme", inline: false },
+            { name: "🌱 Cosa significa", value: "Lasciare andare il passato e creare spazio per qualcosa di nuovo e bello", inline: false },
+            { name: "✨ L'invito", value: "Se anche tu senti che c'è qualcosa di speciale tra noi, diamoci una seconda possibilità", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Seconde Possibilità" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0x98FB98)
+          .setTitle("🌈✨ Seconda Possibilità Offerta!")
+          .setDescription(`Hai esteso una seconda possibilità a **${partner.displayName || partner.username}**!`)
+          .setFooter({ text: "Kyotaro AI • Seconde Possibilità" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Messaggio Non Consegnato")
+          .setDescription("Non sono riuscito a consegnare il messaggio, ma l'intenzione del tuo cuore rimane pura.")
+          .setFooter({ text: "Kyotaro AI • Seconde Possibilità" })
+          .setTimestamp()]
+      });
+    }
+  }
 }
