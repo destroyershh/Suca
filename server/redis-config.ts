@@ -4,6 +4,7 @@ import { createClient } from 'redis';
 class RedisManager {
   private client: any = null;
   private isConnected: boolean = false;
+  private hasLoggedStatus: boolean = false;
 
   async initialize(): Promise<void> {
     try {
@@ -11,37 +12,48 @@ class RedisManager {
         socket: {
           host: 'localhost',
           port: 6379,
-          connectTimeout: 5000
+          connectTimeout: 2000
         },
         database: 0
       });
 
       this.client.on('connect', () => {
-        console.log('🔴 Redis connesso con successo!');
+        if (!this.hasLoggedStatus) {
+          console.log('💾 Redis connesso - Funzionalità avanzate attive!');
+          this.hasLoggedStatus = true;
+        }
         this.isConnected = true;
       });
 
       this.client.on('error', (err: any) => {
-        console.log(`🔴 Redis errore: ${err.message} (modalità locale attiva)`);
+        if (!this.hasLoggedStatus) {
+          console.log('💾 Redis non disponibile - Modalità locale attivata automaticamente');
+          this.hasLoggedStatus = true;
+        }
         this.isConnected = false;
       });
 
       this.client.on('end', () => {
-        console.log('🔴 Redis disconnesso');
         this.isConnected = false;
       });
 
       // Connessione NON-BLOCCANTE per non fermare l'avvio del bot Discord
       this.client.connect().catch(() => {
-        console.log('🔴 Redis non disponibile, continuando in modalità locale');
+        if (!this.hasLoggedStatus) {
+          console.log('💾 Sistema operativo in modalità locale (Redis opzionale)');
+          this.hasLoggedStatus = true;
+        }
         this.isConnected = false;
       });
       
-      // Attendi solo 1 secondo per Redis, poi continua con il bot Discord
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Attendi solo 500ms per Redis, poi continua con il bot Discord
+      await new Promise(resolve => setTimeout(resolve, 500));
       
     } catch (error) {
-      console.log('🔴 Redis non disponibile, continuando in modalità locale');
+      if (!this.hasLoggedStatus) {
+        console.log('💾 Sistema operativo in modalità locale');
+        this.hasLoggedStatus = true;
+      }
       this.isConnected = false;
     }
   }
