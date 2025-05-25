@@ -626,9 +626,12 @@ export class KyotaroBot {
     }
 
     try {
+      console.log("🔄 Connessione a Discord in corso...");
       await this.client.login(process.env.DISCORD_BOT_TOKEN);
+      console.log("✅ Bot Discord connesso con successo!");
     } catch (error) {
       console.error("❌ Errore durante l'avvio del bot:", error);
+      throw error;
     }
   }
 
