@@ -635,6 +635,14 @@ export class KyotaroBot {
     }
   }
 
+  getGuild() {
+    return this.client.guilds.cache.get(this.guildId);
+  }
+
+  getClient() {
+    return this.client;
+  }
+
   // === AUTOMATIC MEMBER MONITORING FUNCTIONS ===
   
   async monitorAllMembers() {

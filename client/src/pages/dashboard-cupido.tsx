@@ -97,6 +97,63 @@ export default function DashboardCupido() {
     }
   });
 
+  // 🎯 Mutation per attivazione scintilla automatica
+  const attivaScintillaMutation = useMutation({
+    mutationFn: () => apiRequest('/api/admin/attiva-scintilla', 'POST', {}),
+    onSuccess: () => {
+      toast({
+        title: "✨ Scintilla Automatica Attivata!",
+        description: "Il sistema creerà connessioni magiche ogni ora",
+      });
+    }
+  });
+
+  // 🌟 Mutation per boost matchmaking
+  const boostMatchmakingMutation = useMutation({
+    mutationFn: () => apiRequest('/api/admin/boost-matchmaking', 'POST', {}),
+    onSuccess: () => {
+      toast({
+        title: "🚀 Matchmaking Potenziato!",
+        description: "L'AI del Cuore è ora in modalità ultra-intuitiva",
+      });
+    }
+  });
+
+  // 🔄 Mutation per reset stagioni amore
+  const resetStagioniMutation = useMutation({
+    mutationFn: () => apiRequest('/api/admin/reset-stagioni', 'POST', {}),
+    onSuccess: () => {
+      toast({
+        title: "🍃 Stagioni dell'Amore Reset!",
+        description: "Nuovo inizio per tutti i profili romantici",
+      });
+    }
+  });
+
+  // 💌 Mutation per invio messaggio amore globale
+  const inviaMessaggioGlobaleMutation = useMutation({
+    mutationFn: (messaggio: string) => 
+      apiRequest('/api/admin/messaggio-globale', 'POST', { messaggio }),
+    onSuccess: () => {
+      toast({
+        title: "💌 Messaggio dell'Amore Inviato!",
+        description: "Tutti i membri hanno ricevuto il messaggio del cuore",
+      });
+    }
+  });
+
+  // 🎪 Mutation per evento dating speciale
+  const creaEventoMutation = useMutation({
+    mutationFn: (evento: any) => 
+      apiRequest('/api/admin/crea-evento', 'POST', evento),
+    onSuccess: () => {
+      toast({
+        title: "🎪 Evento Dating Creato!",
+        description: "Un nuovo evento romantico è stato organizzato",
+      });
+    }
+  });
+
   const calibraMatchmakerMutation = useMutation({
     mutationFn: (sensibilita: string) => 
       apiRequest('/api/admin/calibra-matchmaker', 'POST', { sensibilita }),
@@ -117,6 +174,18 @@ export default function DashboardCupido() {
         description: "Supporto romantico in corso per la coppia...",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/interventi-amore'] });
+    }
+  });
+
+  // 🎪 Mutation per creazione eventi rapidi
+  const creaEventoRapidoMutation = useMutation({
+    mutationFn: (tipo: string) => 
+      apiRequest('/api/admin/crea-evento', 'POST', { tipo, durata: '2 ore' }),
+    onSuccess: () => {
+      toast({
+        title: "🎪 Evento Creato!",
+        description: "Un nuovo evento romantico è iniziato nel server!",
+      });
     }
   });
 
