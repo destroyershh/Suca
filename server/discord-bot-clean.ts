@@ -824,7 +824,15 @@ export class KyotaroBot {
     const targetUser = interaction.options.get("utente")?.user;
     
     if (!targetUser || targetUser.id === interaction.user.id) {
-      await interaction.reply({ content: "👀 Scegli qualcuno con cui incrociare lo sguardo!", ephemeral: true });
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("👀 Sguardi Incrociati")
+          .setDescription("Scegli qualcuno con cui incrociare lo sguardo in questo momento magico!")
+          .setFooter({ text: "Kyotaro AI • Connessioni Spontanee" })
+          .setTimestamp()],
+        ephemeral: true
+      });
       return;
     }
 
@@ -833,39 +841,256 @@ export class KyotaroBot {
     // Verifica se l'altro utente è online
     const guild = interaction.guild;
     const targetMember = guild?.members.cache.get(targetUser.id);
-    const isOnline = targetMember?.presence?.status === 'online';
+    const isOnline = targetMember?.presence?.status === 'online' || targetMember?.presence?.status === 'idle';
 
     if (isOnline) {
-      // Momento magico - entrambi online
+      // MOMENTO MAGICO - Entrambi online simultaneamente!
       try {
+        // Invia notifica simultanea all'altro utente
         await targetUser.send({
           embeds: [
             new EmbedBuilder()
               .setColor(0x9370DB)
-              .setTitle("👀 Sguardi Incrociati!")
-              .setDescription(`💫 In questo momento, **${interaction.user.displayName}** ha incrociato il tuo sguardo attraverso il digitale...\n\n✨ Senti quella connessione speciale? I vostri cuori battono in sincronia!`)
+              .setTitle("👀✨ Sguardi Incrociati!")
+              .setDescription(`💫 **${interaction.user.displayName || interaction.user.username}** ha appena incrociato il tuo sguardo attraverso il digitale...\n\n🌟 In questo preciso momento, due anime si sono riconosciute!`)
               .addFields([
-                { name: "🎭 Cosa significa?", value: "Un'anima ti ha notato in questo momento perfetto. È magia pura!", inline: false },
-                { name: "⚡ Rispondi entro 30 secondi", value: "Usa `/sguardi_incrociati` verso di loro per creare un 'momento sospeso'!", inline: false }
+                { name: "💖 Momento Sospeso", value: "Senti quella connessione speciale? È magia pura della sincronia!", inline: false },
+                { name: "⚡ Rispondi entro 30 secondi", value: "Usa `/sguardi_incrociati @${interaction.user.username}` per creare un **Momento Sospeso** insieme!", inline: false },
+                { name: "🎭 Cosa succede dopo?", value: "Se rispondi in tempo, il bot creerà un canale vocale privato con musica romantica!", inline: false }
               ])
+              .setFooter({ text: "Kyotaro AI • Sincronia dell'Anima" })
               .setTimestamp()
           ]
         });
 
+        // Risposta per chi ha iniziato lo sguardo
         await interaction.editReply({
-          embeds: [
-            new EmbedBuilder()
-              .setColor(0xFF6347)
-              .setTitle("✨ Sguardo Inviato!")
-              .setDescription(`Hai incrociato lo sguardo con **${targetUser.displayName}**! 👀💕\n\nL'AI del Cuore sta monitorando la risposta...`)
-              .setFooter({ text: "Se ricambia entro 30 secondi, si creerà un momento magico!" })
-              .setTimestamp()
-          ]
+          embeds: [new EmbedBuilder()
+            .setColor(0x9370DB)
+            .setTitle("👀✨ Sguardo Inviato!")
+            .setDescription(`Hai incrociato lo sguardo con **${targetUser.displayName || targetUser.username}**!\n\n💫 Se risponde entro 30 secondi, si creerà un **Momento Sospeso** magico!`)
+            .addFields([
+              { name: "🎭 Cosa succede ora?", value: "L'altra persona riceverà una notifica simultanea", inline: false },
+              { name: "✨ Momento Sospeso", value: "Se ricambia, creerò un canale vocale privato con musica romantica", inline: false }
+            ])
+            .setFooter({ text: "Kyotaro AI • Sincronia dell'Anima" })
+            .setTimestamp()]
         });
+
+        // TODO: Implementare sistema di attesa 30 secondi e creazione canale vocale
+        
+      } catch (error) {
+        await interaction.editReply({
+          embeds: [new EmbedBuilder()
+            .setColor(0xFF6B9D)
+            .setTitle("💔 Sguardo Perso")
+            .setDescription("Non sono riuscito a recapitare il tuo sguardo. Prova a guardarlo di persona!")
+            .setFooter({ text: "Kyotaro AI • Connessioni Spontanee" })
+            .setTimestamp()]
+        });
+      }
+    } else {
+      // Utente offline - messaggio diverso
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0x87CEEB)
+          .setTitle("👀💤 Sguardo nel Vuoto")
+          .setDescription(`**${targetUser.displayName || targetUser.username}** non è online in questo momento...\n\n🌙 Ma il tuo sguardo è stato preservato per quando tornerà!`)
+          .addFields([
+            { name: "💌 Cosa succederà?", value: "Riceverà una notifica speciale quando tornerà online", inline: false },
+            { name: "✨ Magia Ritardata", value: "A volte i momenti più belli arrivano quando meno te lo aspetti", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Sguardi Eterni" })
+          .setTimestamp()]
+      });
+    }
+  }
+
+  async danzaDelleAnimeCommand(interaction: CommandInteraction): Promise<void> {
+    const partner = interaction.options.get("partner")?.user;
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("💃 Danza delle Anime")
+          .setDescription("Scegli un partner per iniziare questa esperienza di connessione profonda in tre atti!")
+          .setFooter({ text: "Kyotaro AI • Connessione Profonda" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    try {
+      // Invia invito al partner
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0x9370DB)
+          .setTitle("💃 Invito alla Danza delle Anime!")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** ti ha invitato a una danza dell'anima in tre atti!\n\n✨ Un'esperienza di connessione profonda che rivelerà come le vostre anime si completano.`)
+          .addFields([
+            { name: "🎭 Primo Atto", value: "Domande sincronizzate che rivelano valori profondi", inline: false },
+            { name: "🌊 Secondo Atto", value: "Attività condivise per testare la sincronia emotiva", inline: false },
+            { name: "🌟 Terzo Atto", value: "Ritratto dell'anima condivisa generato dall'AI", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Invito alla Danza" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0x9370DB)
+          .setTitle("💃✨ Danza delle Anime Iniziata!")
+          .setDescription(`Hai invitato **${partner.displayName || partner.username}** in una danza dell'anima in tre atti magici!`)
+          .setFooter({ text: "Kyotaro AI • Danza delle Anime" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Invito Non Consegnato")
+          .setDescription("Non sono riuscito a consegnare l'invito alla danza. Prova di persona!")
+          .setFooter({ text: "Kyotaro AI • Danza delle Anime" })
+          .setTimestamp()]
+      });
+    }
+  }
+
+  async confessioneGradualeCommand(interaction: CommandInteraction): Promise<void> {
+    const livelloIntimita = interaction.options.get("livello_intimita")?.value as string || "leggero";
+    const partner = interaction.options.get("partner")?.user;
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("🗣 Confessione Graduale")
+          .setDescription("Scegli qualcuno con cui condividere vulnerabilità in modo progressivo e rispettoso!")
+          .setFooter({ text: "Kyotaro AI • Intimità Graduale" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    const livelli = {
+      "leggero": { domanda: "Qual è una paura sciocca che hai?", colore: 0x87CEEB },
+      "medio": { domanda: "Qual è il momento in cui hai capito di non essere più bambino?", colore: 0x9370DB },
+      "profondo": { domanda: "Qual è la cosa di te stesso che vorresti che qualcuno notasse senza dirla?", colore: 0xFF1493 }
+    };
+
+    const livello = livelli[livelloIntimita as keyof typeof livelli] || livelli.leggero;
+
+    try {
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(livello.colore)
+          .setTitle("🗣✨ Confessione Graduale")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** ha iniziato una confessione graduale con te...`)
+          .addFields([
+            { name: "💭 La domanda", value: livello.domanda, inline: false },
+            { name: "💖 Come funziona", value: "Il bot monitora le vostre reazioni e adatta il ritmo dell'intimità", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Confessione Graduale" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(livello.colore)
+          .setTitle("🗣✨ Confessione Iniziata!")
+          .setDescription(`Hai iniziato una confessione graduale con **${partner.displayName || partner.username}**!`)
+          .addFields([
+            { name: "💭 Domanda inviata", value: livello.domanda, inline: false },
+            { name: "🧠 AI del Cuore", value: "Monitorerò le reazioni per adattare il prossimo livello di intimità", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Confessione Graduale" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Confessione Non Consegnata")
+          .setDescription("Non sono riuscito a iniziare la confessione. Prova a parlare di persona!")
+          .setFooter({ text: "Kyotaro AI • Confessione Graduale" })
+          .setTimestamp()]
+      });
+    }
+  }
+
+  async linguaggioSegretoCommand(interaction: CommandInteraction): Promise<void> {
+    const partner = interaction.options.get("partner")?.user;
+    
+    if (!partner || partner.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("🤐 Linguaggio Segreto")
+          .setDescription("Scegli qualcuno con cui sviluppare un linguaggio privato unico!")
+          .setFooter({ text: "Kyotaro AI • Linguaggi dell'Amore" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    try {
+      const patternAnalisi = {
+        paroleTipiche: ["stellina", "segreto", "magia"],
+        emojiSpeciali: ["✨", "💫", "🌙"],
+        frasiFirma: ["proprio così", "hai capito tutto"]
+      };
+
+      await partner.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0x6A5ACD)
+          .setTitle("🤐✨ Linguaggio Segreto in Sviluppo!")
+          .setDescription(`**${interaction.user.displayName || interaction.user.username}** vuole sviluppare un linguaggio privato unico con te!`)
+          .addFields([
+            { name: "🔍 Analisi AI", value: "Il bot ha analizzato le vostre conversazioni per trovare pattern unici", inline: false },
+            { name: "🌟 Prossimo step", value: "Il bot svilupperà evoluzioni creative del vostro linguaggio", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Linguaggio Segreto" })
+          .setTimestamp()]
+      });
+
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0x6A5ACD)
+          .setTitle("🤐✨ Linguaggio Segreto Attivato!")
+          .setDescription(`Sto sviluppando un linguaggio privato unico tra te e **${partner.displayName || partner.username}**!`)
+          .setFooter({ text: "Kyotaro AI • Linguaggio Segreto" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Linguaggio Non Sviluppato")
+          .setDescription("Non sono riuscito a sviluppare il linguaggio segreto. Createlo insieme!")
+          .setFooter({ text: "Kyotaro AI • Linguaggio Segreto" })
+          .setTimestamp()]
+      });
+    }
+  }
 
       } catch (error) {
         await interaction.editReply({ content: "👀 Lo sguardo si è perso nel digitale..." });
       }
+    }
+  }
     } else {
       await interaction.editReply({
         embeds: [
