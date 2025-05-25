@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes, setBotInstance } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { KyotaroBot } from "./discord-bot-fixed";
+import { KyotaroBot } from "./discord-bot-complete";
 
 const app = express();
 app.use(express.json());
