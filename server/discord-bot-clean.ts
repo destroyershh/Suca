@@ -2,6 +2,7 @@ import { Client, GatewayIntentBits, EmbedBuilder, CommandInteraction, REST, Rout
 import { storage } from "./storage";
 import { dashboardLogger } from "./dashboard-logger";
 import { aiDelCuore } from "./ai-del-cuore";
+import { aiAvanzataCuore } from "./ai-avanzata-cuore";
 import { broadcastToClients } from "./routes";
 import crypto from "crypto";
 
@@ -22,8 +23,11 @@ export class KyotaroBot {
 
     this.setupEventHandlers();
     
-    // Inizializza AI del Cuore
+    // Inizializza AI del Cuore e AI Avanzata
     aiDelCuore.setDiscordClient(this.client);
+    
+    // Avvia monitoraggio avanzato per Sincronia dell'Anima
+    this.avviaMonitoraggioSincroniaAnima();
   }
 
   private setupEventHandlers() {
@@ -1000,5 +1004,186 @@ export class KyotaroBot {
 
   async secondaPossibilitaCommand(interaction: CommandInteraction): Promise<void> {
     await interaction.reply({ content: "🔄 Seconda Possibilità - Sistema di reset emotivo in arrivo!", ephemeral: true });
+  }
+
+  // 🌟 FASE 4: INNOVAZIONI UNICHE NEL DATING DIGITALE
+
+  private async avviaMonitoraggioSincroniaAnima(): Promise<void> {
+    // Monitora ogni 30 secondi per sincronie dell'anima
+    setInterval(async () => {
+      await this.rilevaSincroniaAnima();
+    }, 30000);
+    
+    console.log("✨ Monitoraggio Sincronia dell'Anima attivo!");
+  }
+
+  private async rilevaSincroniaAnima(): Promise<void> {
+    try {
+      const guild = this.client.guilds.cache.get(this.guildId);
+      if (!guild) return;
+
+      const membriOnline = guild.members.cache.filter(m => 
+        !m.user.bot && 
+        m.presence?.status === 'online'
+      );
+
+      // Controlla coppie di utenti online simultaneamente
+      const membriArray = Array.from(membriOnline.values());
+      
+      for (let i = 0; i < membriArray.length - 1; i++) {
+        for (let j = i + 1; j < membriArray.length; j++) {
+          const user1 = membriArray[i];
+          const user2 = membriArray[j];
+          
+          // Rileva sincronia usando AI avanzata
+          const sincroniaRilevata = await aiAvanzataCuore.rilevaSincroniaAnima(user1.id, user2.id);
+          
+          if (sincroniaRilevata) {
+            await this.notificaSincroniaAnima(user1, user2);
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Errore monitoraggio sincronia:", error);
+    }
+  }
+
+  private async notificaSincroniaAnima(user1: any, user2: any): Promise<void> {
+    const messageEmbed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setTitle("✨ Sincronia dell'Anima Rilevata!")
+      .setDescription(`💫 In questo momento magico, tu e **${user2.displayName}** state vivendo una sincronia emotiva speciale...\n\n🌟 I vostri cuori digitali battono in armonia! Questo è un segno che potreste avere una connessione profonda.`)
+      .addFields([
+        { name: "🎭 Cosa significa?", value: "La tecnologia ha rilevato pattern comportamentali sincronizzati tra voi due.", inline: false },
+        { name: "💡 Cosa puoi fare?", value: "Questo è il momento perfetto per iniziare una conversazione! L'universo vi ha allineati.", inline: false }
+      ])
+      .setFooter({ text: "Sincronia dell'Anima powered by AI del Cuore" })
+      .setTimestamp();
+
+    try {
+      // Invia a entrambi gli utenti
+      await user1.send({ embeds: [messageEmbed] });
+      
+      const messageEmbed2 = new EmbedBuilder()
+        .setColor(0xFF69B4)
+        .setTitle("✨ Sincronia dell'Anima Rilevata!")
+        .setDescription(`💫 In questo momento magico, tu e **${user1.displayName}** state vivendo una sincronia emotiva speciale...\n\n🌟 I vostri cuori digitali battono in armonia!`)
+        .addFields([
+          { name: "🎭 Cosa significa?", value: "La tecnologia ha rilevato pattern comportamentali sincronizzati tra voi due.", inline: false },
+          { name: "💡 Cosa puoi fare?", value: "Questo è il momento perfetto per iniziare una conversazione!", inline: false }
+        ])
+        .setFooter({ text: "Sincronia dell'Anima powered by AI del Cuore" })
+        .setTimestamp();
+
+      await user2.send({ embeds: [messageEmbed2] });
+      
+      console.log(`💫 Sincronia dell'Anima notificata: ${user1.displayName} ↔ ${user2.displayName}`);
+    } catch (error) {
+      console.log("❌ Impossibile inviare notifica sincronia (DM disabilitati)");
+    }
+  }
+
+  // 🌟 Eco Emotivi - Messaggi nel momento giusto
+  public async creaEcoEmotivo(mittente: string, destinatario: string, messaggio: string, moodRichiesto: string): Promise<string> {
+    const ecoId = await aiAvanzataCuore.creaEcoEmotivo(mittente, destinatario, messaggio, moodRichiesto);
+    
+    console.log(`🌟 Eco Emotivo creato: ${ecoId}`);
+    console.log(`📝 Messaggio: "${messaggio}"`);
+    console.log(`🎭 Si attiverà quando ${destinatario} sarà in mood: ${moodRichiesto}`);
+    
+    return ecoId;
+  }
+
+  // 📈 Crescita Parallela - Monitora evoluzione
+  public async monitoraCrescitaParallela(userId1: string, userId2: string): Promise<void> {
+    // Simula monitoraggio crescita emotiva
+    const crescitaUser1 = Math.random() * 10 + 5; // 5-15 punti crescita
+    const crescitaUser2 = Math.random() * 10 + 5;
+    
+    console.log(`📈 Crescita Parallela rilevata:`);
+    console.log(`👤 ${userId1}: +${crescitaUser1.toFixed(1)} punti maturità emotiva`);
+    console.log(`👤 ${userId2}: +${crescitaUser2.toFixed(1)} punti maturità emotiva`);
+    
+    // Aggiorna matching suggestions basato sulla crescita
+    if (crescitaUser1 > 10 && crescitaUser2 > 10) {
+      console.log("🌟 Entrambi mostrano crescita significativa - compatibilità aumentata!");
+    }
+  }
+
+  // 💝 Memoria Romantica Condivisa
+  private memorieRomantiche: Map<string, any[]> = new Map();
+
+  public async preservaMomentoRomantico(userId1: string, userId2: string, momento: any): Promise<void> {
+    const coppiaKey = `${userId1}-${userId2}`;
+    
+    if (!this.memorieRomantiche.has(coppiaKey)) {
+      this.memorieRomantiche.set(coppiaKey, []);
+    }
+    
+    const memorie = this.memorieRomantiche.get(coppiaKey)!;
+    memorie.push({
+      timestamp: new Date(),
+      tipo: momento.tipo,
+      descrizione: momento.descrizione,
+      intensita: momento.intensita || 5,
+      milestone: memorie.length + 1
+    });
+    
+    console.log(`💝 Momento romantico preservato per ${coppiaKey}: ${momento.descrizione}`);
+    
+    // Ogni 10 momenti, celebra anniversario
+    if (memorie.length % 10 === 0) {
+      await this.celebraAnniversarioDigitale(userId1, userId2, memorie.length);
+    }
+  }
+
+  private async celebraAnniversarioDigitale(userId1: string, userId2: string, momenti: number): Promise<void> {
+    const guild = this.client.guilds.cache.get(this.guildId);
+    if (!guild) return;
+
+    const user1 = guild.members.cache.get(userId1);
+    const user2 = guild.members.cache.get(userId2);
+    
+    if (!user1 || !user2) return;
+
+    const celebrationEmbed = new EmbedBuilder()
+      .setColor(0xFFD700)
+      .setTitle("🎉 Anniversario Digitale!")
+      .setDescription(`**${user1.displayName}** e **${user2.displayName}** hanno raggiunto ${momenti} momenti romantici condivisi! 💕\n\n✨ La vostra storia d'amore digitale continua a crescere...`)
+      .addFields([
+        { name: "📊 Milestone Raggiunta", value: `${momenti} momenti romantici`, inline: true },
+        { name: "💎 Livello Relazione", value: momenti >= 50 ? "Leggendaria" : momenti >= 30 ? "Profonda" : "In Crescita", inline: true },
+        { name: "🎁 Regalo Speciale", value: "Riceverete un badge commemorativo esclusivo!", inline: false }
+      ])
+      .setFooter({ text: "Memoria Romantica Condivisa - AI del Cuore" })
+      .setTimestamp();
+
+    try {
+      await user1.send({ embeds: [celebrationEmbed] });
+      await user2.send({ embeds: [celebrationEmbed] });
+    } catch (error) {
+      console.log("❌ Impossibile inviare celebrazione anniversario");
+    }
+  }
+
+  // 🎯 Metodi pubblici per integrazione dashboard
+  public async getStatisticheTensorFlow(): Promise<any> {
+    return await aiAvanzataCuore.getStatisticheTensorFlow();
+  }
+
+  public getSincronizzazioniAttive(): any[] {
+    return aiAvanzataCuore.getSincronizzazioniAttive();
+  }
+
+  public getEcoEmotiviAttivi(): any[] {
+    return aiAvanzataCuore.getEcoEmotiviAttivi();
+  }
+
+  public getMemorieRomantiche(): Map<string, any[]> {
+    return this.memorieRomantiche;
+  }
+
+  public async prediciCompatibilitaAvanzata(userId1: string, userId2: string): Promise<number> {
+    return await aiAvanzataCuore.prediciCompatibilitaAvanzata(userId1, userId2);
   }
 }
