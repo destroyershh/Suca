@@ -46,6 +46,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // 🏹 ENDPOINT ADMIN DASHBOARD CON INTEGRAZIONE BOT DISCORD COMPLETA
   
+  // 🧪 ENDPOINT TEST COMANDI DISCORD - Per test completo funzionalità
+  app.post('/api/test-discord-command', async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.status(503).json({ error: 'Bot Discord non disponibile' });
+      }
+
+      const { command, userId, username, displayName, targetUserId, message, modalita } = req.body;
+      
+      // Simula interazione Discord
+      const mockInteraction = {
+        member: {
+          id: userId,
+          user: { username, displayName },
+          displayName: displayName,
+          roles: { cache: new Map() },
+          permissions: { has: () => false },
+          guild: { ownerId: '123' }
+        },
+        options: {
+          getUser: () => targetUserId ? { id: targetUserId, username: 'target_user' } : null,
+          getString: (name: string) => {
+            if (name === 'modalita') return modalita || 'poetica';
+            if (name === 'messaggio_del_cuore') return message || 'Ti penso sempre';
+            return null;
+          }
+        },
+        reply: async (content: any) => {
+          console.log(`🧪 TEST REPLY ${command}:`, content);
+          return { embeds: content.embeds || [] };
+        },
+        editReply: async (content: any) => {
+          console.log(`🧪 TEST EDIT REPLY ${command}:`, content);
+          return { embeds: content.embeds || [] };
+        }
+      };
+
+      // Esegui il comando specifico
+      switch (command) {
+        case 'verify':
+          await botInstance.verifyCommand(mockInteraction as any);
+          break;
+        case 'prima_scintilla':
+          await botInstance.primaScintillaCommand(mockInteraction as any);
+          break;
+        case 'lettera_anonima':
+          await botInstance.letteraAnonimaCommand(mockInteraction as any);
+          break;
+        case 'oracolo_profezia':
+          await botInstance.oracoloAmoreCommand(mockInteraction as any);
+          break;
+        default:
+          return res.status(400).json({ error: 'Comando non trovato' });
+      }
+
+      res.json({ 
+        success: true, 
+        message: `Comando ${command} eseguito con successo`,
+        executed_by: `${username} (${displayName})`,
+        timestamp: new Date().toISOString()
+      });
+
+    } catch (error) {
+      console.error(`❌ Errore test comando ${req.body.command}:`, error);
+      res.status(500).json({ error: 'Errore esecuzione comando' });
+    }
+  });
+
   // 🚀 Boost Matchmaking con analisi reale membri Discord
   app.post('/api/admin/boost-matchmaking', async (req, res) => {
     try {
