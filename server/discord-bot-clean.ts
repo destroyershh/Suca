@@ -368,8 +368,16 @@ export class KyotaroBot {
       if (!member) return;
 
       // Risposta immediata Discord per evitare timeout
+      const embedVerifica = {
+        title: "🔄 Verificando la tua identità...",
+        description: "Generazione del token di accesso in corso...",
+        color: 0x4169E1,
+        footer: { text: "Kyotaro AI • Sistema di Verifica" },
+        timestamp: new Date().toISOString()
+      };
+      
       await interaction.reply({ 
-        content: "🔄 Verificando la tua identità...", 
+        embeds: [embedVerifica], 
         ephemeral: true 
       });
 
