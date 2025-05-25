@@ -99,7 +99,7 @@ export default function DashboardCupido() {
 
   // 🎯 Mutation per attivazione scintilla automatica
   const attivaScintillaMutation = useMutation({
-    mutationFn: () => apiRequest('/api/admin/attiva-scintilla', 'POST', {}),
+    mutationFn: (data: any) => apiRequest('/api/admin/attiva-scintilla', 'POST', data),
     onSuccess: () => {
       toast({
         title: "✨ Scintilla Automatica Attivata!",
@@ -110,7 +110,7 @@ export default function DashboardCupido() {
 
   // 🌟 Mutation per boost matchmaking
   const boostMatchmakingMutation = useMutation({
-    mutationFn: () => apiRequest('/api/admin/boost-matchmaking', 'POST', {}),
+    mutationFn: (data: any) => apiRequest('/api/admin/boost-matchmaking', 'POST', data),
     onSuccess: () => {
       toast({
         title: "🚀 Matchmaking Potenziato!",
@@ -121,7 +121,7 @@ export default function DashboardCupido() {
 
   // 🔄 Mutation per reset stagioni amore
   const resetStagioniMutation = useMutation({
-    mutationFn: () => apiRequest('/api/admin/reset-stagioni', 'POST', {}),
+    mutationFn: (data: any) => apiRequest('/api/admin/reset-stagioni', 'POST', data),
     onSuccess: () => {
       toast({
         title: "🍃 Stagioni dell'Amore Reset!",
@@ -215,7 +215,7 @@ export default function DashboardCupido() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 mt-4 w-full sm:w-auto">
                 <Button 
                   className="bg-white text-purple-600 hover:bg-purple-50 flex items-center justify-center space-x-2 w-full sm:w-auto"
-                  onClick={() => boostMatchmakingMutation.mutate()}
+                  onClick={() => boostMatchmakingMutation.mutate({})}
                   disabled={boostMatchmakingMutation.isPending}
                   size="sm"
                 >
@@ -226,7 +226,7 @@ export default function DashboardCupido() {
                 <Button 
                   variant="outline" 
                   className="border-white text-white hover:bg-white hover:text-purple-600 w-full sm:w-auto"
-                  onClick={() => attivaScintillaMutation.mutate()}
+                  onClick={() => attivaScintillaMutation.mutate({})}
                   disabled={attivaScintillaMutation.isPending}
                   size="sm"
                 >
@@ -237,7 +237,7 @@ export default function DashboardCupido() {
                 <Button 
                   variant="outline" 
                   className="border-white text-white hover:bg-white hover:text-purple-600 w-full sm:w-auto"
-                  onClick={() => resetStagioniMutation.mutate()}
+                  onClick={() => resetStagioniMutation.mutate({})}
                   disabled={resetStagioniMutation.isPending}
                   size="sm"
                 >
