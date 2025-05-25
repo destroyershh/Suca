@@ -129,6 +129,9 @@ export class KyotaroBot {
           case "oracolo_amore":
             await this.oracoloAmoreCommand(interaction);
             break;
+          case "lettera_anonima":
+            await this.letteraAnonimaCommand(interaction);
+            break;
         }
       } catch (error) {
         console.error("❌ Errore comando:", error);
@@ -2212,6 +2215,203 @@ export class KyotaroBot {
 
     } catch (error) {
       console.log("❌ Errore scintilla romantica:", error);
+    }
+  }
+
+  // 💌 LETTERA ANONIMA COMPLETA
+  async letteraAnonimaCommand(interaction: CommandInteraction): Promise<void> {
+    const destinatario = interaction.options.get("destinatario")?.user;
+    const messaggio = interaction.options.get("messaggio")?.value as string;
+    const stile = interaction.options.get("stile")?.value as string || "romantico";
+
+    if (!destinatario || destinatario.id === interaction.user.id) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("💌 Lettera Anonima")
+          .setDescription("Scegli qualcuno a cui inviare una lettera d'amore anonima!")
+          .addFields([
+            { name: "📝 Come funziona", value: "Scrivi un messaggio che verrà consegnato anonimamente", inline: false },
+            { name: "🎭 Stili disponibili", value: "Romantico, Poetico, Scherzoso, Profondo", inline: false },
+            { name: "🔒 Privacy", value: "La tua identità rimane segreta (a meno che tu non scelga di rivelarla)", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Lettere del Cuore" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    if (!messaggio) {
+      await interaction.reply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("✍️ Messaggio Mancante")
+          .setDescription("Devi scrivere il messaggio per la lettera anonima!")
+          .setFooter({ text: "Kyotaro AI • Lettere del Cuore" })
+          .setTimestamp()],
+        ephemeral: true
+      });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    try {
+      // Stili di consegna
+      const stili = {
+        "romantico": {
+          colore: 0xFF1493,
+          titolo: "💌✨ Lettera d'Amore Anonima",
+          intro: "Un cuore segreto ha scritto per te...",
+          decorazione: "🌹💕"
+        },
+        "poetico": {
+          colore: 0x9370DB,
+          titolo: "📜✨ Versi Anonimi del Cuore",
+          intro: "Tra le righe del silenzio, parole d'amore...",
+          decorazione: "🎭📖"
+        },
+        "scherzoso": {
+          colore: 0xFFD700,
+          titolo: "😊💌 Messaggio Scherzoso Anonimo",
+          intro: "Qualcuno vuole strapparti un sorriso...",
+          decorazione: "😄💫"
+        },
+        "profondo": {
+          colore: 0x4169E1,
+          titolo: "💙✨ Riflessione Anonima",
+          intro: "Dal profondo dell'anima, pensieri sinceri...",
+          decorazione: "🌊💭"
+        }
+      };
+
+      const stileScelto = stili[stile as keyof typeof stili] || stili.romantico;
+
+      // Lettera anonima al destinatario
+      const letteraEmbed = new EmbedBuilder()
+        .setColor(stileScelto.colore)
+        .setTitle(stileScelto.titolo)
+        .setDescription(stileScelto.intro)
+        .addFields([
+          { name: `${stileScelto.decorazione} Il messaggio per te`, value: `"${messaggio}"`, inline: false },
+          { name: "🔮 Da chi?", value: "Un ammiratore segreto che ha scelto di rimanere nell'ombra", inline: false },
+          { name: "💝 Cosa puoi fare", value: "Reagisci con 💌 se vuoi rispondere al mittente (mantenendo l'anonimato)", inline: false }
+        ])
+        .setFooter({ text: "Kyotaro AI • Lettere Anonime del Cuore" })
+        .setTimestamp();
+
+      const dmMessage = await destinatario.send({ embeds: [letteraEmbed] });
+      await dmMessage.react('💌');
+      await dmMessage.react('❤️');
+
+      // Gestore reazioni per risposta anonima
+      const collector = dmMessage.createReactionCollector({
+        filter: (reaction: any, reactUser: any) => 
+          (reaction.emoji.name === '💌' || reaction.emoji.name === '❤️') && 
+          reactUser.id === destinatario.id,
+        time: 1800000, // 30 minuti
+        max: 1
+      });
+
+      collector.on('collect', async (reaction: any) => {
+        if (reaction.emoji.name === '💌') {
+          // Richiesta risposta anonima
+          const rispostaEmbed = new EmbedBuilder()
+            .setColor(0xFF69B4)
+            .setTitle("💌 Vuoi Rispondere Anonimamente?")
+            .setDescription("Scrivi la tua risposta e verrà consegnata al mittente mantenendo l'anonimato reciproco!")
+            .addFields([
+              { name: "📝 Come rispondere", value: "Scrivi qui sotto la tua risposta in chat", inline: false },
+              { name: "🔒 Privacy", value: "Anche la tua risposta sarà anonima", inline: false }
+            ])
+            .setFooter({ text: "Kyotaro AI • Hai 5 minuti per rispondere" })
+            .setTimestamp();
+
+          await destinatario.send({ embeds: [rispostaEmbed] });
+
+          // Collector per raccogliere la risposta
+          const rispostaCollector = destinatario.dmChannel?.createMessageCollector({
+            filter: (msg: any) => msg.author.id === destinatario.id && !msg.author.bot,
+            time: 300000, // 5 minuti
+            max: 1
+          });
+
+          rispostaCollector?.on('collect', async (msgRisposta: any) => {
+            // Invia risposta anonima al mittente originale
+            try {
+              const rispostaAlMittente = new EmbedBuilder()
+                .setColor(0x98FB98)
+                .setTitle("💌✨ Risposta alla Tua Lettera Anonima!")
+                .setDescription("Il destinatario della tua lettera ha risposto...")
+                .addFields([
+                  { name: "💬 La risposta", value: `"${msgRisposta.content}"`, inline: false },
+                  { name: "💝 Chi ha risposto", value: "Il destinatario della tua lettera (mantenendo l'anonimato)", inline: false }
+                ])
+                .setFooter({ text: "Kyotaro AI • Conversazione Anonima" })
+                .setTimestamp();
+
+              await interaction.user.send({ embeds: [rispostaAlMittente] });
+
+              // Conferma al destinatario
+              await destinatario.send("✅ La tua risposta è stata consegnata anonimamente!");
+
+            } catch (error) {
+              await destinatario.send("❌ Non sono riuscito a consegnare la risposta.");
+            }
+          });
+
+          rispostaCollector?.on('end', (collected: any) => {
+            if (collected.size === 0) {
+              destinatario.send("⏰ Tempo scaduto per la risposta. Potrai sempre rispondere in futuro!");
+            }
+          });
+
+        } else if (reaction.emoji.name === '❤️') {
+          // Semplice apprezzamento
+          try {
+            const apprezzamentoEmbed = new EmbedBuilder()
+              .setColor(0xFF69B4)
+              .setTitle("💖 La Tua Lettera È Stata Apprezzata!")
+              .setDescription(`Il destinatario ha reagito con un cuore alla tua lettera anonima!`)
+              .addFields([
+                { name: "💝 Cosa significa", value: "La tua lettera ha toccato il suo cuore", inline: false },
+                { name: "✨ Effetto", value: "Hai portato gioia nella giornata di qualcuno", inline: false }
+              ])
+              .setFooter({ text: "Kyotaro AI • Mission Accomplished" })
+              .setTimestamp();
+
+            await interaction.user.send({ embeds: [apprezzamentoEmbed] });
+          } catch (error) {
+            console.log("❌ Non riesco a notificare il mittente");
+          }
+        }
+      });
+
+      // Conferma al mittente
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(stileScelto.colore)
+          .setTitle("💌✨ Lettera Anonima Consegnata!")
+          .setDescription(`La tua lettera ${stile} è stata consegnata a **${destinatario.displayName || destinatario.username}**!`)
+          .addFields([
+            { name: "📝 Messaggio inviato", value: `"${messaggio.substring(0, 100)}${messaggio.length > 100 ? '...' : ''}"`, inline: false },
+            { name: "🎭 Stile scelto", value: stileScelto.titolo, inline: false },
+            { name: "🔔 Notifiche", value: "Ti avviserò se ricevi una risposta!", inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • Lettere del Cuore" })
+          .setTimestamp()]
+      });
+
+    } catch (error) {
+      await interaction.editReply({
+        embeds: [new EmbedBuilder()
+          .setColor(0xFF6B9D)
+          .setTitle("💔 Lettera Non Consegnata")
+          .setDescription("Non sono riuscito a consegnare la lettera. Il destinatario potrebbe aver disabilitato i DM.")
+          .setFooter({ text: "Kyotaro AI • Lettere del Cuore" })
+          .setTimestamp()]
+      });
     }
   }
 }
