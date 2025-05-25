@@ -124,18 +124,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       if (canaleGenerale && canaleGenerale.isTextBased()) {
-        const messaggio = `✨ **Scintilla Automatica dell'Amore Attivata!**\n\n💫 Il sistema creerà connessioni magiche ogni ora\n🌟 ${scintilleCreate} scintille stanno per accendersi...\n\n*L'amore è nell'aria!* 💘`;
-        await canaleGenerale.send({ content: messaggio });
+        // Embed principale per attivazione scintilla
+        const embedAttivazione = {
+          title: "✨ Scintilla Automatica dell'Amore Attivata!",
+          description: `💫 Il sistema creerà connessioni magiche ogni ora\n🌟 ${scintilleCreate} scintille stanno per accendersi...\n\n*L'amore è nell'aria!* 💘`,
+          color: 0xFF69B4,
+          timestamp: new Date().toISOString(),
+          footer: { text: "Kyotaro AI • Sistema Dating Rivoluzionario" },
+          thumbnail: { url: "https://cdn.discordapp.com/emojis/1234567890.png" }
+        };
+        
+        await canaleGenerale.send({ embeds: [embedAttivazione] });
         
         // 🚀 FORZA IMMEDIATAMENTE UNA SCINTILLA DI TEST
         setTimeout(async () => {
           const membriScelti = membri.slice(0, 2);
           const nomiMembri = membriScelti.map(m => m.displayName).join(' e ');
           
-          const scintillaTest = `⚡ **PRIMA SCINTILLA DELL'AMORE!**\n\n🔥 **Connessione Magica Rilevata!**\n\n💫 Analizzando compatibilità tra ${nomiMembri}...\n✨ Scintilla di compatibilità: **87%** 💘\n\n🌟 *Il sistema funziona perfettamente!* ⏰\n\n💕 L'ecosistema dating è operativo!`;
+          const embedScintilla = {
+            title: "⚡ PRIMA SCINTILLA DELL'AMORE!",
+            description: `🔥 **Connessione Magica Rilevata!**\n\n💫 Analizzando compatibilità tra **${nomiMembri}**`,
+            color: 0xFF1493,
+            fields: [
+              {
+                name: "✨ Scintilla di Compatibilità",
+                value: "**87%** 💘",
+                inline: true
+              },
+              {
+                name: "🌟 Stato Sistema",
+                value: "**Perfettamente Operativo!** ⏰",
+                inline: true
+              }
+            ],
+            footer: { text: "💕 L'ecosistema dating è attivo!" },
+            timestamp: new Date().toISOString()
+          };
           
-          await canaleGenerale.send({ content: scintillaTest });
-        }, 2000); // Invia dopo 2 secondi
+          await canaleGenerale.send({ embeds: [embedScintilla] });
+        }, 3000); // Invia dopo 3 secondi per dare più tempo
       }
 
       res.json({ 
