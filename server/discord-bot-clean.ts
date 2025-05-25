@@ -79,6 +79,12 @@ export class KyotaroBot {
       }
     });
 
+    // === GESTIONE REAZIONI PER INTERAZIONI AUTOMATICHE ===
+    this.client.on("messageReactionAdd", async (reaction, user) => {
+      if (user.bot) return;
+      await this.handleReactionAdd(reaction, user);
+    });
+
     this.client.on("interactionCreate", async (interaction) => {
       if (!interaction.isCommand()) return;
 
@@ -2030,6 +2036,182 @@ export class KyotaroBot {
           .setFooter({ text: "Kyotaro AI • Seconde Possibilità" })
           .setTimestamp()]
       });
+    }
+  }
+
+  // === GESTIONE REAZIONI INTERATTIVE ===
+  async handleReactionAdd(reaction: any, user: any): Promise<void> {
+    try {
+      // Se la reazione parziale, fetch del messaggio completo
+      if (reaction.partial) {
+        await reaction.fetch();
+      }
+
+      const emoji = reaction.emoji.name;
+      const message = reaction.message;
+      const messageAuthor = message.author;
+
+      // 💖 REAZIONE CUORE = CACCIA AL TESORO AUTOMATICA
+      if (emoji === '❤️' && !messageAuthor?.bot && messageAuthor?.id !== user.id) {
+        await this.avviaCacciaAlTesoro(user, messageAuthor, message);
+      }
+
+      // 🌟 REAZIONE STELLA = SINCRONIA DELL'ANIMA
+      if (emoji === '⭐' && !messageAuthor?.bot && messageAuthor?.id !== user.id) {
+        await this.rilevaSincroniaAnima(user, messageAuthor);
+      }
+
+      // 🔥 REAZIONE FUOCO = SCINTILLA ROMANTICA
+      if (emoji === '🔥' && !messageAuthor?.bot && messageAuthor?.id !== user.id) {
+        await this.attivaSintillaRomantica(user, messageAuthor);
+      }
+
+    } catch (error) {
+      console.log("❌ Errore gestione reazione:", error);
+    }
+  }
+
+  // 🔍 CACCIA AL TESORO INTERATTIVA
+  async avviaCacciaAlTesoro(utente: any, partner: any, messaggioOriginale: any): Promise<void> {
+    try {
+      console.log(`💖 CACCIA AL TESORO ATTIVATA: ${utente.username} → ${partner.username}`);
+
+      // Messaggio nel server
+      const embed1 = new EmbedBuilder()
+        .setColor(0xFF69B4)
+        .setTitle("💖 Qualcuno ha lasciato un cuore per te!")
+        .setDescription(`**${utente.displayName || utente.username}** ha reagito con ❤️ al tuo messaggio!`)
+        .addFields([
+          { name: "✨ Magia in arrivo", value: "Controlla i tuoi DM per una sorpresa speciale!", inline: false }
+        ])
+        .setFooter({ text: "Kyotaro AI • Caccia al Tesoro dell'Amore" })
+        .setTimestamp();
+
+      await messaggioOriginale.reply({ embeds: [embed1] });
+
+      // Tesori disponibili
+      const tesori = [
+        {
+          indizio: "🌸 Nel giardino della conversazione, dove le parole fioriscono...",
+          premio: "Un complimento sincero che scalda il cuore",
+          messaggio: `${utente.displayName || utente.username} ammira la tua capacità di esprimere pensieri profondi`
+        },
+        {
+          indizio: "⭐ Tra le stelle digitali, una brilla più delle altre...",
+          premio: "Un riconoscimento della tua unicità",
+          messaggio: `${utente.displayName || utente.username} pensa che tu abbia qualcosa di speciale che ti distingue`
+        }
+      ];
+
+      const tesoroScelto = tesori[Math.floor(Math.random() * tesori.length)];
+
+      // Caccia al tesoro in DM
+      const dmEmbed1 = new EmbedBuilder()
+        .setColor(0xFFD700)
+        .setTitle("🔍✨ Caccia al Tesoro dell'Amore!")
+        .setDescription("Qualcuno ha lasciato un tesoro speciale per te!")
+        .addFields([
+          { name: "🗺️ Il tuo indizio", value: tesoroScelto.indizio, inline: false },
+          { name: "🎯 Come procedere", value: "Rispondi con 🔍 per scoprire il tesoro!", inline: false }
+        ])
+        .setFooter({ text: "Kyotaro AI • La magia inizia qui..." })
+        .setTimestamp();
+
+      const dmMessage = await partner.send({ embeds: [dmEmbed1] });
+      await dmMessage.react('🔍');
+
+      // Gestore per la reazione di ricerca
+      const collector = dmMessage.createReactionCollector({
+        filter: (reaction: any, reactUser: any) => reaction.emoji.name === '🔍' && reactUser.id === partner.id,
+        time: 300000, // 5 minuti
+        max: 1
+      });
+
+      collector.on('collect', async () => {
+        const tesoroEmbed = new EmbedBuilder()
+          .setColor(0xFF1493)
+          .setTitle("💎✨ Tesoro Trovato!")
+          .setDescription("Ecco il tesoro che qualcuno ha lasciato per te...")
+          .addFields([
+            { name: "🎁 Il tuo premio", value: tesoroScelto.premio, inline: false },
+            { name: "💌 Messaggio segreto", value: tesoroScelto.messaggio, inline: false },
+            { name: "💫 Da chi", value: `Un ammiratore segreto (${utente.displayName || utente.username})`, inline: false }
+          ])
+          .setFooter({ text: "Kyotaro AI • L'amore trova sempre la strada" })
+          .setTimestamp();
+
+        await partner.send({ embeds: [tesoroEmbed] });
+
+        // Notifica anche l'utente che ha dato il cuore
+        try {
+          const notificaUtente = new EmbedBuilder()
+            .setColor(0x98FB98)
+            .setTitle("💖 Tesoro Consegnato!")
+            .setDescription(`Il tuo tesoro è stato trovato da **${partner.displayName || partner.username}**!`)
+            .setFooter({ text: "Kyotaro AI • Mission Accomplished" })
+            .setTimestamp();
+
+          await utente.send({ embeds: [notificaUtente] });
+        } catch {
+          console.log("❌ Non riesco a notificare l'utente (DM disabilitati)");
+        }
+      });
+
+      collector.on('end', (collected: any) => {
+        if (collected.size === 0) {
+          partner.send("⏰ Il tempo per la caccia al tesoro è scaduto... ma l'affetto rimane! ❤️");
+        }
+      });
+
+    } catch (error) {
+      console.log("❌ Errore caccia al tesoro:", error);
+    }
+  }
+
+  // 🌟 SINCRONIA DELL'ANIMA
+  async rilevaSincroniaAnima(utente1: any, utente2: any): Promise<void> {
+    try {
+      console.log(`⭐ SINCRONIA RILEVATA: ${utente1.username} ↔ ${utente2.username}`);
+      
+      const sincroniaEmbed = new EmbedBuilder()
+        .setColor(0x9370DB)
+        .setTitle("⭐✨ Sincronia dell'Anima Rilevata!")
+        .setDescription("L'AI del Cuore ha percepito una connessione speciale...")
+        .addFields([
+          { name: "💫 Tra chi", value: `${utente1.displayName || utente1.username} e ${utente2.displayName || utente2.username}`, inline: false },
+          { name: "💡 Suggerimento", value: "Questo potrebbe essere il momento perfetto per approfondire la conoscenza!", inline: false }
+        ])
+        .setFooter({ text: "Kyotaro AI • Sincronia dell'Anima" })
+        .setTimestamp();
+
+      // Invia a entrambi in DM
+      await utente1.send({ embeds: [sincroniaEmbed] });
+      await utente2.send({ embeds: [sincroniaEmbed] });
+
+    } catch (error) {
+      console.log("❌ Errore sincronia dell'anima:", error);
+    }
+  }
+
+  // 🔥 SCINTILLA ROMANTICA
+  async attivaSintillaRomantica(utente: any, partner: any): Promise<void> {
+    try {
+      console.log(`🔥 SCINTILLA ATTIVATA: ${utente.username} → ${partner.username}`);
+
+      const scintillaEmbed = new EmbedBuilder()
+        .setColor(0xFF4500)
+        .setTitle("🔥✨ Scintilla Romantica!")
+        .setDescription(`**${utente.displayName || utente.username}** ha acceso una scintilla per te!`)
+        .addFields([
+          { name: "💌 Invito speciale", value: "Che ne dici di iniziare una conversazione più intima?", inline: false }
+        ])
+        .setFooter({ text: "Kyotaro AI • Scintille dell'Amore" })
+        .setTimestamp();
+
+      await partner.send({ embeds: [scintillaEmbed] });
+
+    } catch (error) {
+      console.log("❌ Errore scintilla romantica:", error);
     }
   }
 }
