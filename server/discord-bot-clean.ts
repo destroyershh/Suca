@@ -143,9 +143,16 @@ export class KyotaroBot {
   }
 
   private async registerCommands() {
-    if (!this.client.user || !this.guildId) return;
+    if (!this.client.user || !this.guildId) {
+      console.log('❌ ERRORE: Bot non pronto o guild ID mancante!');
+      console.log('- Client User:', !!this.client.user);
+      console.log('- Guild ID:', this.guildId);
+      return;
+    }
 
     console.log('🔧 Registrazione comandi slash in corso...');
+    console.log('🎯 Target Guild ID:', this.guildId);
+    console.log('🤖 Bot User ID:', this.client.user.id);
 
     const commands: ApplicationCommandData[] = [
       {
@@ -350,13 +357,22 @@ export class KyotaroBot {
     const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_BOT_TOKEN!);
 
     try {
-      await rest.put(
+      console.log(`📤 Inviando ${commands.length} comandi al server Discord...`);
+      console.log('🎯 Route:', `applicationGuildCommands(${this.client.user.id}, ${this.guildId})`);
+      
+      const result = await rest.put(
         Routes.applicationGuildCommands(this.client.user.id, this.guildId),
         { body: commands }
       );
+      
       console.log(`✅ ${commands.length} comandi slash registrati con successo!`);
+      console.log('📋 Comandi registrati:', commands.map(cmd => cmd.name).join(', '));
+      console.log('🔧 Risultato Discord API:', result);
     } catch (error) {
-      console.error("❌ Errore registrazione comandi:", error);
+      console.error("❌ ERRORE CRITICO registrazione comandi:", error);
+      console.error("🔍 Token presente:", !!process.env.DISCORD_BOT_TOKEN);
+      console.error("🔍 Guild ID:", this.guildId);
+      console.error("🔍 Bot User ID:", this.client.user?.id);
     }
   }
 
