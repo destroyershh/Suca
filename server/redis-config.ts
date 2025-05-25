@@ -31,7 +31,15 @@ class RedisManager {
         this.isConnected = false;
       });
 
-      await this.client.connect();
+      // Connessione NON-BLOCCANTE per non fermare l'avvio del bot Discord
+      this.client.connect().catch(() => {
+        console.log('🔴 Redis non disponibile, continuando in modalità locale');
+        this.isConnected = false;
+      });
+      
+      // Attendi solo 1 secondo per Redis, poi continua con il bot Discord
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
     } catch (error) {
       console.log('🔴 Redis non disponibile, continuando in modalità locale');
       this.isConnected = false;

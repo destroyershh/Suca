@@ -74,10 +74,16 @@ app.use((req, res, next) => {
     log("🔄 Inizializzazione sistemi avanzati...");
     
     // Inizializza Redis e TensorFlow.js ottimizzati
+    log("🔄 Importazione moduli Redis e TensorFlow...");
     const { redisManager } = await import("./redis-config");
     const { tensorFlowOptimized } = await import("./tensorflow-optimized");
+    log("✅ Moduli importati con successo!");
     
+    log("🔄 Inizializzazione Redis...");
     await redisManager.initialize();
+    log("✅ Redis inizializzato!");
+    
+    log("🔄 Inizializzazione TensorFlow.js...");
     await tensorFlowOptimized.initialize();
     log("✅ Sistemi Redis e TensorFlow.js inizializzati!");
     
