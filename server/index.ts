@@ -69,12 +69,18 @@ app.use((req, res, next) => {
     log(`serving on port ${port}`);
   });
 
-  // Avvia Kyotaro Bot Discord
+  // Avvia Kyotaro Bot Discord e attiva endpoint autentici
   try {
     const kyotaroBot = new KyotaroBot();
     setBotInstance(kyotaroBot); // Collega il bot alle API
     await kyotaroBot.start();
+    
+    // ✅ ATTIVA ENDPOINT CON DATI AUTENTICI DAL BOT DISCORD
+    const { setupRealDataEndpoints } = await import("./real-data-endpoints");
+    setupRealDataEndpoints(app, kyotaroBot);
+    
     log("🌸 Kyotaro Bot connesso a Discord con successo!");
+    log("🔧 Dashboard collegata con DATI AUTENTICI dal bot Discord!");
   } catch (error) {
     log("❌ Errore nella connessione di Kyotaro Bot a Discord:");
     console.error(error);
