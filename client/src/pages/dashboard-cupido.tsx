@@ -211,36 +211,39 @@ export default function DashboardCupido() {
               </div>
               <div className="text-sm text-white/70">Architetto delle Connessioni</div>
               
-              {/* Pulsanti di Controllo Principale */}
-              <div className="flex items-center space-x-3 mt-4">
+              {/* Pulsanti di Controllo Principale - Mobile Responsive */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 mt-4 w-full sm:w-auto">
                 <Button 
-                  className="bg-white text-purple-600 hover:bg-purple-50 flex items-center space-x-2"
+                  className="bg-white text-purple-600 hover:bg-purple-50 flex items-center justify-center space-x-2 w-full sm:w-auto"
                   onClick={() => boostMatchmakingMutation.mutate()}
                   disabled={boostMatchmakingMutation.isPending}
                   size="sm"
                 >
                   <Target className="w-4 h-4" />
-                  <span>{boostMatchmakingMutation.isPending ? 'Potenziando...' : 'Boost Matchmaking'}</span>
+                  <span className="hidden sm:inline">{boostMatchmakingMutation.isPending ? 'Potenziando...' : 'Boost Matchmaking'}</span>
+                  <span className="sm:hidden">🎯 Boost</span>
                 </Button>
                 <Button 
                   variant="outline" 
-                  className="border-white text-white hover:bg-white hover:text-purple-600"
+                  className="border-white text-white hover:bg-white hover:text-purple-600 w-full sm:w-auto"
                   onClick={() => attivaScintillaMutation.mutate()}
                   disabled={attivaScintillaMutation.isPending}
                   size="sm"
                 >
                   <Heart className="w-4 h-4 mr-2" />
-                  <span>{attivaScintillaMutation.isPending ? 'Attivando...' : 'Attiva Scintilla'}</span>
+                  <span className="hidden sm:inline">{attivaScintillaMutation.isPending ? 'Attivando...' : 'Attiva Scintilla'}</span>
+                  <span className="sm:hidden">💖 Scintilla</span>
                 </Button>
                 <Button 
                   variant="outline" 
-                  className="border-white text-white hover:bg-white hover:text-purple-600"
+                  className="border-white text-white hover:bg-white hover:text-purple-600 w-full sm:w-auto"
                   onClick={() => resetStagioniMutation.mutate()}
                   disabled={resetStagioniMutation.isPending}
                   size="sm"
                 >
                   <Sparkles className="w-4 h-4 mr-2" />
-                  <span>{resetStagioniMutation.isPending ? 'Resetting...' : 'Reset Stagioni'}</span>
+                  <span className="hidden sm:inline">{resetStagioniMutation.isPending ? 'Resetting...' : 'Reset Stagioni'}</span>
+                  <span className="sm:hidden">✨ Reset</span>
                 </Button>
               </div>
             </div>
@@ -248,7 +251,7 @@ export default function DashboardCupido() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6 space-y-8">
+      <div className="max-w-7xl mx-auto p-3 sm:p-6 space-y-4 sm:space-y-8">
         
         {/* Metriche Amore del Server */}
         <section>

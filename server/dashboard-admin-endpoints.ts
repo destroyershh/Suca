@@ -298,4 +298,36 @@ export function setupAdminDashboardEndpoints(app: Express, bot: KyotaroBot) {
       res.status(500).json({ error: 'Errore nella calibrazione del matchmaker' });
     }
   });
+
+  // 🌉 Endpoint per intervento crisi
+  app.post('/api/admin/intervento-crisi', async (req, res) => {
+    try {
+      const { interventoId } = req.body;
+      const guild = bot.getGuild();
+      
+      if (!guild) {
+        return res.status(503).json({ error: 'Bot non connesso al server' });
+      }
+
+      // Simula intervento crisi
+      const canaleGenerale = guild.channels.cache.find(ch => 
+        ch.name.includes('generale') || ch.name.includes('general') || ch.type === 0
+      );
+      
+      if (canaleGenerale && canaleGenerale.isTextBased()) {
+        await canaleGenerale.send({
+          content: `🌉 **Intervento del Cuore Attivato!**\n\n💫 L'AI del Cuore sta intervenendo per risolvere la situazione romantica.\n\n✨ *Il supporto emotivo è in corso, l'armonia tornerà presto...* 💘`
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        interventoId,
+        messaggio: 'Intervento crisi avviato con successo!' 
+      });
+    } catch (error) {
+      console.error('Errore intervento crisi:', error);
+      res.status(500).json({ error: 'Errore nell\'intervento crisi' });
+    }
+  });
 }
