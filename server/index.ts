@@ -71,26 +71,34 @@ app.use((req, res, next) => {
 
   // Avvia sistemi ottimizzati e bot Discord
   try {
+    log("🔄 Inizializzazione sistemi avanzati...");
+    
     // Inizializza Redis e TensorFlow.js ottimizzati
     const { redisManager } = await import("./redis-config");
     const { tensorFlowOptimized } = await import("./tensorflow-optimized");
     
     await redisManager.initialize();
     await tensorFlowOptimized.initialize();
+    log("✅ Sistemi Redis e TensorFlow.js inizializzati!");
     
+    log("🔄 Avvio Kyotaro Bot Discord...");
     const kyotaroBot = new KyotaroBot();
     setBotInstance(kyotaroBot); // Collega il bot alle API
+    
+    log("🔄 Connessione a Discord in corso...");
     await kyotaroBot.start();
+    log("✅ Kyotaro Bot connesso a Discord!");
     
     // ✅ ATTIVA ENDPOINT CON DATI AUTENTICI DAL BOT DISCORD
     const { setupRealDataEndpoints } = await import("./real-data-endpoints");
     setupRealDataEndpoints(app, kyotaroBot);
     
-    log("🌸 Kyotaro Bot connesso a Discord con successo!");
+    log("🌸 SISTEMA COMPLETAMENTE OPERATIVO!");
     log("🔧 Dashboard collegata con DATI AUTENTICI dal bot Discord!");
-    log("🔴 Redis e 🧠 TensorFlow.js ottimizzati e integrati!");
+    log("💘 Tutti i comandi romantici ora disponibili!");
   } catch (error) {
-    log("❌ Errore nella connessione di Kyotaro Bot a Discord:");
-    console.error(error);
+    log("❌ ERRORE CRITICO nell'avvio del sistema:");
+    console.error("Dettagli errore:", error);
+    console.error("Stack trace:", error.stack);
   }
 })();
