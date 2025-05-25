@@ -9,6 +9,7 @@ import { realTimeDiscord } from "./real-time-discord";
 import { moderationTools } from "./moderation-tools";
 import { mascotAssistant } from "./mascot-assistant";
 import { dashboardLogger } from "./dashboard-logger";
+import { setupAdminDashboardEndpoints } from "./dashboard-admin-endpoints";
 
 // Variabile globale per il bot
 let botInstance: KyotaroBot | null = null;

@@ -105,6 +105,14 @@ export default function DashboardCupido() {
         title: "✨ Scintilla Automatica Attivata!",
         description: "Il sistema creerà connessioni magiche ogni ora",
       });
+    },
+    onError: (error: any) => {
+      console.error('Errore scintilla:', error);
+      toast({
+        title: "⚠️ Errore Scintilla",
+        description: "Impossibile attivare la scintilla. Riprova tra poco.",
+        variant: "destructive"
+      });
     }
   });
 
@@ -116,6 +124,14 @@ export default function DashboardCupido() {
         title: "🚀 Matchmaking Potenziato!",
         description: "L'AI del Cuore è ora in modalità ultra-intuitiva",
       });
+    },
+    onError: (error: any) => {
+      console.error('Errore boost matchmaking:', error);
+      toast({
+        title: "⚠️ Errore Matchmaking",
+        description: "Impossibile attivare il boost. Riprova tra poco.",
+        variant: "destructive"
+      });
     }
   });
 
@@ -126,6 +142,14 @@ export default function DashboardCupido() {
       toast({
         title: "🍃 Stagioni dell'Amore Reset!",
         description: "Nuovo inizio per tutti i profili romantici",
+      });
+    },
+    onError: (error: any) => {
+      console.error('Errore reset stagioni:', error);
+      toast({
+        title: "⚠️ Errore Reset",
+        description: "Impossibile resettare le stagioni. Riprova tra poco.",
+        variant: "destructive"
       });
     }
   });
