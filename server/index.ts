@@ -99,9 +99,7 @@ app.use((req, res, next) => {
     const { setupRealDataEndpoints } = await import("./real-data-endpoints");
     setupRealDataEndpoints(app, kyotaroBot);
     
-    // 🏹 ATTIVA ENDPOINT ADMIN PER DASHBOARD FUNZIONALE
-    const { setupAdminDashboardEndpoints } = await import("./dashboard-admin-endpoints");
-    setupAdminDashboardEndpoints(app, kyotaroBot);
+    // 🏹 ENDPOINT ADMIN GIÀ REGISTRATI IN setBotInstance()
     
     log("🌸 SISTEMA COMPLETAMENTE OPERATIVO!");
     log("🔧 Dashboard collegata con DATI AUTENTICI dal bot Discord!");
