@@ -11,8 +11,7 @@ class RedisManager {
         socket: {
           host: 'localhost',
           port: 6379,
-          connectTimeout: 5000,
-          lazyConnect: true
+          connectTimeout: 5000
         },
         database: 0
       });

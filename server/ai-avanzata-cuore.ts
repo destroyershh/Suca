@@ -39,7 +39,14 @@ export class AIAvanzataCuore {
   private ecoEmotivi: Map<string, EcoEmotivo> = new Map();
 
   constructor() {
-    this.initializeOptimizedSystems();
+    this.initializeRedis();
+    this.initializeTensorFlow();
+  }
+
+  private async initializeOptimizedSystems() {
+    await redisManager.initialize();
+    await tensorFlowOptimized.initialize();
+    console.log('🚀 Sistemi ottimizzati Redis + TensorFlow.js integrati!');
   }
 
   private async initializeRedis() {
