@@ -1,6 +1,9 @@
-import { Client, GatewayIntentBits, EmbedBuilder, CommandInteraction, REST, Routes, ApplicationCommandData } from "discord.js";
+import { Client, GatewayIntentBits, EmbedBuilder, CommandInteraction, REST, Routes, ApplicationCommandData, PermissionFlagsBits } from "discord.js";
 import { storage } from "./storage";
 import { dashboardLogger } from "./dashboard-logger";
+import { aiDelCuore } from "./ai-del-cuore";
+import { broadcastToClients } from "./routes";
+import crypto from "crypto";
 
 export class KyotaroBot {
   private client: Client;
@@ -18,6 +21,9 @@ export class KyotaroBot {
     });
 
     this.setupEventHandlers();
+    
+    // Inizializza AI del Cuore
+    aiDelCuore.setDiscordClient(this.client);
   }
 
   private setupEventHandlers() {
@@ -714,5 +720,285 @@ export class KyotaroBot {
 
   getClient() {
     return this.client;
+  }
+
+  // 💕 IMPLEMENTAZIONE COMANDI ROMANTICI - AI DEL CUORE INTEGRATA
+
+  async primaScintillaCommand(interaction: CommandInteraction): Promise<void> {
+    const targetUser = interaction.options.get("utente")?.user;
+    const modalita = interaction.options.get("modalita")?.value as string || "sottile";
+    
+    if (!targetUser || targetUser.id === interaction.user.id) {
+      await interaction.reply({ content: "💔 Specifica un utente diverso da te!", ephemeral: true });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    // AI del Cuore - Analisi compatibility in tempo reale
+    const analisi = await aiDelCuore.analisiCompleta(interaction.user.id, targetUser.id);
+    
+    const scintillaMessage = this.generaScintillaPersonalizzata(modalita, interaction.user.displayName, analisi);
+
+    try {
+      await targetUser.send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xFF69B4)
+            .setTitle("✨ Prima Scintilla Ricevuta!")
+            .setDescription(scintillaMessage)
+            .addFields([
+              { name: "🎯 Compatibilità AI", value: `${analisi.compatibilita}% - ${analisi.compatibilita > 70 ? "Alta affinità!" : "Interessante connessione!"}`, inline: false },
+              { name: "⏰ Timing", value: `${analisi.timing.momento} - ${analisi.timing.ragione}`, inline: false }
+            ])
+            .setFooter({ text: "AI del Cuore - Dove ogni scintilla ha il suo destino" })
+            .setTimestamp()
+        ]
+      });
+
+      await interaction.editReply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xFF1493)
+            .setTitle("🌟 Scintilla Consegnata!")
+            .setDescription(`**${targetUser.displayName}** ha ricevuto la tua scintilla **${modalita}**! 💕`)
+            .addFields([
+              { name: "🧠 Analisi AI", value: `Compatibilità: ${analisi.compatibilita}%\nMicro-segnali: ${analisi.microSegnali}/100`, inline: false },
+              { name: "📖 Storia Prevista", value: analisi.storia.titolo, inline: false }
+            ])
+            .setTimestamp()
+        ]
+      });
+
+    } catch (error) {
+      await interaction.editReply({ content: "💔 Scintilla non consegnata. Prova un approccio pubblico!" });
+    }
+  }
+
+  async sguardiIncrociatiCommand(interaction: CommandInteraction): Promise<void> {
+    const targetUser = interaction.options.get("utente")?.user;
+    
+    if (!targetUser || targetUser.id === interaction.user.id) {
+      await interaction.reply({ content: "👀 Scegli qualcuno con cui incrociare lo sguardo!", ephemeral: true });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    // Verifica se l'altro utente è online
+    const guild = interaction.guild;
+    const targetMember = guild?.members.cache.get(targetUser.id);
+    const isOnline = targetMember?.presence?.status === 'online';
+
+    if (isOnline) {
+      // Momento magico - entrambi online
+      try {
+        await targetUser.send({
+          embeds: [
+            new EmbedBuilder()
+              .setColor(0x9370DB)
+              .setTitle("👀 Sguardi Incrociati!")
+              .setDescription(`💫 In questo momento, **${interaction.user.displayName}** ha incrociato il tuo sguardo attraverso il digitale...\n\n✨ Senti quella connessione speciale? I vostri cuori battono in sincronia!`)
+              .addFields([
+                { name: "🎭 Cosa significa?", value: "Un'anima ti ha notato in questo momento perfetto. È magia pura!", inline: false },
+                { name: "⚡ Rispondi entro 30 secondi", value: "Usa `/sguardi_incrociati` verso di loro per creare un 'momento sospeso'!", inline: false }
+              ])
+              .setTimestamp()
+          ]
+        });
+
+        await interaction.editReply({
+          embeds: [
+            new EmbedBuilder()
+              .setColor(0xFF6347)
+              .setTitle("✨ Sguardo Inviato!")
+              .setDescription(`Hai incrociato lo sguardo con **${targetUser.displayName}**! 👀💕\n\nL'AI del Cuore sta monitorando la risposta...`)
+              .setFooter({ text: "Se ricambia entro 30 secondi, si creerà un momento magico!" })
+              .setTimestamp()
+          ]
+        });
+
+      } catch (error) {
+        await interaction.editReply({ content: "👀 Lo sguardo si è perso nel digitale..." });
+      }
+    } else {
+      await interaction.editReply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0x708090)
+            .setTitle("🌙 Sguardo Notturno")
+            .setDescription(`**${targetUser.displayName}** non è online ora, ma l'AI del Cuore conserverà il tuo sguardo...\n\n✨ Quando tornerà, sentirà che qualcuno ha pensato a loro!`)
+            .setTimestamp()
+        ]
+      });
+    }
+  }
+
+  async oracoloAmoreCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.deferReply({ ephemeral: true });
+
+    // AI del Cuore - Genera profezia personalizzata
+    const userId = interaction.user.id;
+    const guild = interaction.guild;
+    const membri = guild?.members.cache.filter(m => !m.user.bot && m.id !== userId).map(m => m.id) || [];
+    
+    const topMatches = await aiDelCuore.matchingQuantico(userId, membri);
+    const profezia = this.generaProfeziaPersonalizzata(interaction.user.displayName, topMatches.length);
+
+    await interaction.editReply({
+      embeds: [
+        new EmbedBuilder()
+          .setColor(0x9932CC)
+          .setTitle("🔮 Oracolo dell'Amore Risponde")
+          .setDescription(profezia)
+          .addFields([
+            { name: "⭐ Affinità Rilevate", value: `L'AI ha identificato ${topMatches.length} connessioni potenziali nel server`, inline: false },
+            { name: "🌟 Consiglio del Cuore", value: "Sii autentico, vulnerabile e coraggioso. L'amore premia chi osa!", inline: false },
+            { name: "✨ Prossima Azione", value: "Usa `/prima_scintilla` con qualcuno che ti incuriosisce!", inline: false }
+          ])
+          .setFooter({ text: "Oracolo dell'AI del Cuore - Saggezza digitale per cuori analogici" })
+          .setTimestamp()
+      ]
+    });
+  }
+
+  async letteraAnonimaCommand(interaction: CommandInteraction): Promise<void> {
+    const destinatario = interaction.options.get("destinatario")?.user;
+    const messaggioGrezzo = interaction.options.get("messaggio_del_cuore")?.value as string;
+    
+    if (!destinatario || !messaggioGrezzo || destinatario.id === interaction.user.id) {
+      await interaction.reply({ content: "💌 Specifica destinatario e messaggio validi!", ephemeral: true });
+      return;
+    }
+
+    await interaction.deferReply({ ephemeral: true });
+
+    // AI del Cuore poetizza il messaggio
+    const letteraElaborata = this.aiDelCuorePoetizza(messaggioGrezzo);
+
+    try {
+      await destinatario.send({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xFFB6C1)
+            .setTitle("💌 Lettera Anonima del Cuore")
+            .setDescription(letteraElaborata)
+            .addFields([
+              { name: "🕵️ Mistero", value: "Un'anima romantica che preferisce l'ombra... per ora.", inline: false },
+              { name: "🔍 Caccia al Tesoro", value: "Reagisci con ❤️ per iniziare a scoprire chi ti ama in segreto!", inline: false }
+            ])
+            .setFooter({ text: "AI del Cuore - Lettere elaborate dall'intelligenza romantica" })
+            .setTimestamp()
+        ]
+      });
+
+      await interaction.editReply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xFF69B4)
+            .setTitle("📮 Lettera Consegnata!")
+            .setDescription("La tua lettera è stata trasformata in poesia e recapitata! 💕")
+            .addFields([
+              { name: "✨ Elaborazione AI", value: "Messaggio arricchito con metafore romantiche personalizzate", inline: false }
+            ])
+            .setTimestamp()
+        ]
+      });
+
+    } catch (error) {
+      await interaction.editReply({ content: "💔 Lettera smarrita nel cyberspazio..." });
+    }
+  }
+
+  // Metodi di supporto AI del Cuore
+  private generaScintillaPersonalizzata(modalita: string, mittente: string, analisi: any): string {
+    const base = {
+      sottile: `🌸 Una presenza misteriosa ha notato la tua essenza... Qualcuno sente una connessione speciale.`,
+      diretta: `💕 **${mittente}** ha sentito il battito del cuore accelerare guardando te! Una confessione coraggiosa.`,
+      poetica: `🎭 "Come stelle che danzano nella notte digitale..." - ${mittente} ha scritto versi ispirati da te.`
+    };
+
+    const messaggio = base[modalita as keyof typeof base] || base.sottile;
+    
+    if (analisi.compatibilita > 80) {
+      return messaggio + `\n\n✨ L'AI del Cuore sussurra: "Questa connessione è rara e preziosa..."`;
+    }
+    
+    return messaggio;
+  }
+
+  private generaProfeziaPersonalizzata(displayName: string, affinita: number): string {
+    const profezie = [
+      `🌟 ${displayName}, le stelle digitali parlano di te... Vedo connessioni che si intrecciano come fili dorati nel cyberspace.`,
+      `💫 Nel linguaggio segreto dell'universo online, il tuo nome risuona con frequenze speciali...`,
+      `🌙 Le onde dell'amore attraversano il server, e tu sei al centro di una danza cosmica di anime...`
+    ];
+
+    const profezia = profezie[Math.floor(Math.random() * profezie.length)];
+    
+    if (affinita > 2) {
+      return profezia + `\n\n🔮 "Tre cuori ti cercano nell'ombra digitale. Uno di questi custodisce la chiave della tua felicità."`;
+    } else if (affinita > 0) {
+      return profezia + `\n\n💎 "Un diamante nascosto attende di essere scoperto. La pazienza rivelerà tesori inaspettati."`;
+    }
+    
+    return profezia + `\n\n🌱 "Il giardino dell'amore ha bisogno di tempo per fiorire. Semina dolcezza e raccogli miracoli."`;
+  }
+
+  private aiDelCuorePoetizza(messaggio: string): string {
+    const prefissi = [
+      "Nel silenzio della notte digitale, un cuore sussurra:",
+      "Come petali che danzano nel vento cyber, queste parole giungono:",
+      "Tra le stelle dell'infinito online, un'anima scrive:"
+    ];
+
+    const suffissi = [
+      "\n\n✨ Con tutto l'amore che un cuore può contenere",
+      "\n\n🌙 Da chi ti osserva in silenzio con tenerezza",
+      "\n\n💫 Firmato: Un Cuore che ha Trovato la sua Stella"
+    ];
+
+    const prefisso = prefissi[Math.floor(Math.random() * prefissi.length)];
+    const suffisso = suffissi[Math.floor(Math.random() * suffissi.length)];
+
+    let elaborato = messaggio
+      .replace(/ti amo/gi, "il mio cuore batte solo per te")
+      .replace(/mi piaci/gi, "sento una connessione profonda con la tua anima")
+      .replace(/sei bello\/a/gi, "la tua luce illumina le mie giornate");
+
+    return `${prefisso}\n\n"${elaborato}"${suffisso}`;
+  }
+
+  // Placeholder per altri comandi romantici
+  async danzaDelleAnimeCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "💃 Danza delle Anime - Implementazione avanzata in arrivo!", ephemeral: true });
+  }
+
+  async confessioneGradualeCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🗣️ Confessione Graduale - Sistema di intimità in sviluppo!", ephemeral: true });
+  }
+
+  async linguaggioSegretoCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🤐 Linguaggio Segreto - Codici romantici in preparazione!", ephemeral: true });
+  }
+
+  async ritualiQuotidianiCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🌅 Rituali Quotidiani - Routine romantiche in fase di creazione!", ephemeral: true });
+  }
+
+  async progettoAmoreCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🏗️ Progetto Amore - Collaborazioni creative in arrivo!", ephemeral: true });
+  }
+
+  async mappaDelCuoreCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🗺️ Mappa del Cuore - Visualizzazioni artistiche in sviluppo!", ephemeral: true });
+  }
+
+  async ponteSulSilenzioCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🌉 Ponte sul Silenzio - Mediazione emotiva in preparazione!", ephemeral: true });
+  }
+
+  async secondaPossibilitaCommand(interaction: CommandInteraction): Promise<void> {
+    await interaction.reply({ content: "🔄 Seconda Possibilità - Sistema di reset emotivo in arrivo!", ephemeral: true });
   }
 }
