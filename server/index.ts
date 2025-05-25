@@ -87,23 +87,36 @@ app.use((req, res, next) => {
     await tensorFlowOptimized.initialize();
     log("✅ Sistemi Redis e TensorFlow.js inizializzati!");
     
-    log("🔄 Avvio Kyotaro Bot Discord...");
-    const kyotaroBot = new KyotaroBot();
-    setBotInstance(kyotaroBot, app); // Collega il bot alle API e registra gli endpoint admin
+    log("💕 Avvio Kyotaro AI - Ecosistema Dating Rivoluzionario 2025...");
+    log("🎯 FILOSOFIA CORE: TUTTO È DATING - Ogni interazione avvicina le anime gemelle");
     
-    log("🔄 Connessione a Discord in corso...");
-    await kyotaroBot.start();
-    log("✅ Kyotaro Bot connesso a Discord!");
+    const { kyotaroEcosistemaDating2025 } = await import("./kyotaro-ecosistema-dating-2025");
+    setBotInstance(kyotaroEcosistemaDating2025, app); // Collega l'ecosistema alle API
     
-    // ✅ ATTIVA ENDPOINT CON DATI AUTENTICI DAL BOT DISCORD
+    log("🧠 AI del Cuore - Tre Motori dell'Amore:");
+    log("   • Cupido Engine: Micro-segnali inconsci");
+    log("   • Harmony Predictor: Compatibilità (400+ fattori)");
+    log("   • Love Story Generator: Narrazioni romantiche");
+    
+    log("🚀 Connessione all'ecosistema dating in corso...");
+    await kyotaroEcosistemaDating2025.login();
+    log("✅ Kyotaro AI - Ecosistema Dating 2025 connesso!");
+    
+    // ✅ ATTIVA ENDPOINT CON DATI AUTENTICI DALL'ECOSISTEMA DATING
     const { setupRealDataEndpoints } = await import("./real-data-endpoints");
-    setupRealDataEndpoints(app, kyotaroBot);
+    setupRealDataEndpoints(app, kyotaroEcosistemaDating2025);
     
-    // 🏹 ENDPOINT ADMIN GIÀ REGISTRATI IN setBotInstance()
-    
-    log("🌸 SISTEMA COMPLETAMENTE OPERATIVO!");
-    log("🔧 Dashboard collegata con DATI AUTENTICI dal bot Discord!");
-    log("💘 Tutti i comandi romantici ora disponibili!");
+    log("💘 KYOTARO AI - ECOSISTEMA DATING RIVOLUZIONARIO 2025 OPERATIVO!");
+    log("🌸 \"Dove ogni interazione è un passo verso l'amore autentico\"");
+    log("🔮 Matching Quantico dell'Anima attivo");
+    log("💫 Comandi romantici completi secondo documentazione:");
+    log("   • /prima_scintilla - Bolle temporali romantiche");
+    log("   • /lettera_anonima - Lettere elaborate dall'AI con caccia al tesoro");
+    log("   • /sguardi_incrociati - Momenti sospesi con musica romantica");
+    log("   • /danza_delle_anime - Connessione profonda in tre atti");
+    log("   • /confessione_graduale - Intimità progressiva");
+    log("   • /linguaggio_segreto_create - Linguaggi privati unici");
+    log("🎭 Sistema completo di crescita relazionale e superamento difficoltà");
   } catch (error) {
     log("❌ ERRORE CRITICO nell'avvio del sistema:");
     console.error("Dettagli errore:", error);
