@@ -68,32 +68,44 @@ export class KyotaroBot {
 
       try {
         switch (interaction.commandName) {
-          case "auth":
-            await this.authCommand(interaction);
-            break;
           case "verify":
             await this.verifyCommand(interaction);
             break;
-          case "ping":
-            await this.ping(interaction);
+          case "prima_scintilla":
+            await this.primaScintillaCommand(interaction);
             break;
-          case "matching":
-            await this.matchingCommand(interaction);
+          case "lettera_anonima":
+            await this.letteraAnonimaCommand(interaction);
             break;
-          case "profilo":
-            await this.profiloCommand(interaction);
+          case "sguardi_incrociati":
+            await this.sguardiIncrociatiCommand(interaction);
             break;
-          case "heartbeat":
-            await this.heartbeatCommand(interaction);
+          case "danza_delle_anime":
+            await this.danzaDelleAnimeCommand(interaction);
             break;
-          case "canale":
-            await this.canaleCommand(interaction);
+          case "confessione_graduale":
+            await this.confessioneGradualeCommand(interaction);
             break;
-          case "evento":
-            await this.eventoCommand(interaction);
+          case "linguaggio_segreto":
+            await this.linguaggioSegretoCommand(interaction);
             break;
-          case "personalizza":
-            await this.personalizzaCommand(interaction);
+          case "rituali_quotidiani":
+            await this.ritualiQuotidianiCommand(interaction);
+            break;
+          case "progetto_amore":
+            await this.progettoAmoreCommand(interaction);
+            break;
+          case "mappa_del_cuore":
+            await this.mappaDelCuoreCommand(interaction);
+            break;
+          case "ponte_sul_silenzio":
+            await this.ponteSulSilenzioCommand(interaction);
+            break;
+          case "seconda_possibilita":
+            await this.secondaPossibilitaCommand(interaction);
+            break;
+          case "oracolo_amore":
+            await this.oracoloAmoreCommand(interaction);
             break;
         }
       } catch (error) {
@@ -121,117 +133,201 @@ export class KyotaroBot {
 
     const commands: ApplicationCommandData[] = [
       {
-        name: "auth",
-        description: "🌸 Accedi alle dashboard di Kyotaro con autenticazione Discord"
-      },
-      {
         name: "verify",
         description: "🔐 Verifica la tua identità per accedere alla dashboard web"
       },
       {
-        name: "ping",
-        description: "🏓 Verifica se il bot risponde"
+        name: "prima_scintilla",
+        description: "✨ Invia la prima scintilla di interesse a qualcuno di speciale",
+        options: [
+          {
+            name: "utente",
+            type: 6, // USER
+            description: "La persona che ha catturato la tua attenzione",
+            required: true
+          },
+          {
+            name: "modalita",
+            type: 3, // STRING
+            description: "Come vuoi esprimere il tuo interesse",
+            required: false,
+            choices: [
+              { name: "🌸 Sottile - Un hint misterioso", value: "sottile" },
+              { name: "💕 Diretta - Messaggio chiaro di interesse", value: "diretta" },
+              { name: "🎭 Poetica - Metafora romantica dall'AI", value: "poetica" }
+            ]
+          }
+        ]
       },
       {
-        name: "matching",
-        description: "💕 Attiva il sistema di matching AI per trovare affinità",
-        options: [{
-          name: "tipo",
-          description: "Tipo di matching da attivare",
-          type: 3, // STRING
-          required: false,
-          choices: [
-            { name: "Automatico", value: "auto" },
-            { name: "Manuale", value: "manual" },
-            { name: "AI Avanzato", value: "ai" }
-          ]
-        }]
+        name: "lettera_anonima",
+        description: "💌 Invia una lettera d'amore anonima elaborata dall'AI del Cuore",
+        options: [
+          {
+            name: "destinatario",
+            type: 6, // USER
+            description: "A chi vuoi inviare la lettera del cuore",
+            required: true
+          },
+          {
+            name: "messaggio_del_cuore",
+            type: 3, // STRING
+            description: "Il tuo messaggio d'amore che l'AI trasformerà in poesia",
+            required: true
+          }
+        ]
       },
       {
-        name: "profilo",
-        description: "👤 Gestisci il tuo profilo romantico",
-        options: [{
-          name: "azione",
-          description: "Cosa vuoi fare con il profilo",
-          type: 3, // STRING
-          required: true,
-          choices: [
-            { name: "Visualizza", value: "view" },
-            { name: "Modifica Bio", value: "bio" },
-            { name: "Imposta Interessi", value: "interests" }
-          ]
-        }]
+        name: "sguardi_incrociati",
+        description: "👀 Simula il momento magico quando due sguardi si incrociano",
+        options: [
+          {
+            name: "utente",
+            type: 6, // USER
+            description: "Con chi vorresti incrociare lo sguardo",
+            required: true
+          }
+        ]
       },
       {
-        name: "heartbeat",
-        description: "💗 Invia un battito del cuore a qualcuno",
-        options: [{
-          name: "utente",
-          description: "A chi inviare il battito",
-          type: 6, // USER
-          required: true
-        }, {
-          name: "tipo",
-          description: "Tipo di battito",
-          type: 3, // STRING
-          required: false,
-          choices: [
-            { name: "Sottile", value: "subtle" },
-            { name: "Allegro", value: "playful" },
-            { name: "Caloroso", value: "warm" },
-            { name: "Intenso", value: "intense" }
-          ]
-        }]
+        name: "danza_delle_anime",
+        description: "💃 Crea un'esperienza di connessione profonda in tre atti romantici",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Il partner per la danza delle anime",
+            required: true
+          }
+        ]
       },
       {
-        name: "canale",
-        description: "🏠 Gestisci canali privati",
-        options: [{
-          name: "azione",
-          description: "Azione da eseguire",
-          type: 3, // STRING
-          required: true,
-          choices: [
-            { name: "Crea", value: "create" },
-            { name: "Invita", value: "invite" },
-            { name: "Chiudi", value: "close" }
-          ]
-        }, {
-          name: "utente",
-          description: "Utente da coinvolgere",
-          type: 6, // USER
-          required: false
-        }]
+        name: "confessione_graduale",
+        description: "🗣️ Sistema di confessioni progressive che rispetta i tempi dell'intimità",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Con chi vuoi condividere vulnerabilità",
+            required: true
+          },
+          {
+            name: "livello_intimita",
+            type: 4, // INTEGER
+            description: "Livello di intimità (1-10, dove 1 è leggero e 10 profondo)",
+            required: false,
+            min_value: 1,
+            max_value: 10
+          }
+        ]
       },
       {
-        name: "evento",
-        description: "📅 Gestisci eventi romantici",
-        options: [{
-          name: "azione",
-          description: "Cosa vuoi fare",
-          type: 3, // STRING
-          required: true,
-          choices: [
-            { name: "Lista Eventi", value: "list" },
-            { name: "Partecipa", value: "join" },
-            { name: "Crea Nuovo", value: "create" }
-          ]
-        }]
+        name: "linguaggio_segreto",
+        description: "🤐 Sviluppa un linguaggio privato unico con qualcuno di speciale",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Con chi creare il linguaggio segreto",
+            required: true
+          }
+        ]
       },
       {
-        name: "personalizza",
-        description: "🎨 Personalizza la tua esperienza con Kyotaro",
-        options: [{
-          name: "elemento",
-          description: "Cosa personalizzare",
-          type: 3, // STRING
-          required: true,
-          choices: [
-            { name: "Tono Messaggi", value: "tone" },
-            { name: "Colori", value: "colors" },
-            { name: "Frequenza", value: "frequency" }
-          ]
-        }]
+        name: "rituali_quotidiani",
+        description: "🌅 Crea routine romantiche personalizzate per coppie in evoluzione",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Partner per i rituali romantici",
+            required: true
+          },
+          {
+            name: "tipo_rituale",
+            type: 3, // STRING
+            description: "Che tipo di rituale vuoi creare",
+            required: false,
+            choices: [
+              { name: "🌅 Buongiorno Sincronizzato", value: "buongiorno" },
+              { name: "🌙 Riflessione Serale", value: "serale" },
+              { name: "⚡ Momenti Rubati", value: "momenti_rubati" },
+              { name: "💫 Rituale Personalizzato", value: "personalizzato" }
+            ]
+          }
+        ]
+      },
+      {
+        name: "progetto_amore",
+        description: "🏗️ Costruisci qualcosa di bello insieme a qualcuno di speciale",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Partner per il progetto d'amore",
+            required: true
+          },
+          {
+            name: "obiettivo_condiviso",
+            type: 3, // STRING
+            description: "Cosa vorreste costruire insieme",
+            required: false,
+            choices: [
+              { name: "📚 Storia romantica dove siete protagonisti", value: "storia" },
+              { name: "🎵 Playlist della vostra relazione", value: "playlist" },
+              { name: "🏠 Casa dei sogni virtuale", value: "casa_sogni" },
+              { name: "🗺️ Pianificare avventure future", value: "avventure" },
+              { name: "🎨 Progetto creativo personalizzato", value: "creativo" }
+            ]
+          }
+        ]
+      },
+      {
+        name: "mappa_del_cuore",
+        description: "🗺️ Visualizza l'evoluzione artistica della tua relazione",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Partner di cui visualizzare la mappa del cuore",
+            required: true
+          }
+        ]
+      },
+      {
+        name: "ponte_sul_silenzio",
+        description: "🌉 Risolvi blocchi comunicativi e tensioni relazionali",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Con chi hai difficoltà comunicative",
+            required: true
+          }
+        ]
+      },
+      {
+        name: "seconda_possibilita",
+        description: "🔄 Ricomincia una relazione con saggezza e senza rancori",
+        options: [
+          {
+            name: "partner",
+            type: 6, // USER
+            description: "Con chi vorresti ricominciare",
+            required: true
+          },
+          {
+            name: "situazione",
+            type: 3, // STRING
+            description: "Descrivi brevemente cosa è successo",
+            required: false
+          }
+        ]
+      },
+      {
+        name: "oracolo_amore",
+        description: "🔮 Ricevi profezie romantiche personalizzate dall'AI del Cuore",
+        options: []
       }
     ];
 
