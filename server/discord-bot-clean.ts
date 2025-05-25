@@ -1085,13 +1085,6 @@ export class KyotaroBot {
       });
     }
   }
-
-      } catch (error) {
-        await interaction.editReply({ content: "👀 Lo sguardo si è perso nel digitale..." });
-      }
-    }
-  }
-    } else {
       await interaction.editReply({
         embeds: [
           new EmbedBuilder()
