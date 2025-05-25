@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import UserDashboard from "@/pages/user-dashboard";
 import StaffDashboard from "@/pages/staff-dashboard";
+import DashboardDelCuore from "@/pages/dashboard-del-cuore";
+import DashboardCupido from "@/pages/dashboard-cupido";
 import RoleAuth from "@/pages/role-auth";
 import VerifyDashboard from "@/pages/verify-dashboard";
 import ManualAuth from "@/pages/manual-auth";
@@ -15,8 +17,10 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={VerifyDashboard} />
-      <Route path="/user-dashboard" component={UserDashboard} />
-      <Route path="/staff-dashboard" component={StaffDashboard} />
+      <Route path="/user-dashboard" component={DashboardDelCuore} />
+      <Route path="/staff-dashboard" component={DashboardCupido} />
+      <Route path="/dashboard-del-cuore" component={DashboardDelCuore} />
+      <Route path="/dashboard-cupido" component={DashboardCupido} />
       <Route path="/verify-dashboard" component={VerifyDashboard} />
       <Route path="/auth" component={VerifyDashboard} />
       <Route path="/manual-auth" component={ManualAuth} />
