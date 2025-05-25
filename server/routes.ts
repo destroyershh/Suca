@@ -176,6 +176,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: 'Errore reset stagioni' });
     }
   });
+
+  // 🔍 Debug Bot Status per verificare connessioni Discord
+  app.get('/api/admin/debug-bot-status', async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.json({ error: 'Bot Discord non disponibile', connected: false });
+      }
+
+      const guild = botInstance.getGuild();
+      if (!guild) {
+        return res.json({ error: 'Guild Discord non trovata', connected: false });
+      }
+
+      const canali = guild.channels.cache.map(ch => ({
+        name: ch.name,
+        type: ch.type,
+        id: ch.id,
+        canSend: ch.isTextBased()
+      }));
+
+      const membri = Array.from(guild.members.cache.filter(m => !m.user.bot).values()).map(m => ({
+        name: m.displayName,
+        id: m.id
+      }));
+
+      // Trova canale generale
+      const canaleGenerale = guild.channels.cache.find(ch => 
+        ch.name.includes('generale') || ch.name.includes('general') || ch.type === 0
+      );
+
+      res.json({
+        connected: true,
+        guild: {
+          name: guild.name,
+          id: guild.id,
+          memberCount: guild.memberCount
+        },
+        canali,
+        membri,
+        canaleGenerale: canaleGenerale ? {
+          name: canaleGenerale.name,
+          id: canaleGenerale.id,
+          canSend: canaleGenerale.isTextBased()
+        } : 'Non trovato',
+        botPermissions: guild.members.me?.permissions.toArray() || []
+      });
+    } catch (error) {
+      console.error('Errore debug bot:', error);
+      res.status(500).json({ error: 'Errore verifica bot status' });
+    }
+  });
   
   // === API DASHBOARD REAL-TIME ===
   
