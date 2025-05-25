@@ -210,6 +210,39 @@ export default function DashboardCupido() {
                 <span>Matchmaker Supremo</span>
               </div>
               <div className="text-sm text-white/70">Architetto delle Connessioni</div>
+              
+              {/* Pulsanti di Controllo Principale */}
+              <div className="flex items-center space-x-3 mt-4">
+                <Button 
+                  className="bg-white text-purple-600 hover:bg-purple-50 flex items-center space-x-2"
+                  onClick={() => boostMatchmakingMutation.mutate()}
+                  disabled={boostMatchmakingMutation.isPending}
+                  size="sm"
+                >
+                  <Target className="w-4 h-4" />
+                  <span>{boostMatchmakingMutation.isPending ? 'Potenziando...' : 'Boost Matchmaking'}</span>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="border-white text-white hover:bg-white hover:text-purple-600"
+                  onClick={() => attivaScintillaMutation.mutate()}
+                  disabled={attivaScintillaMutation.isPending}
+                  size="sm"
+                >
+                  <Heart className="w-4 h-4 mr-2" />
+                  <span>{attivaScintillaMutation.isPending ? 'Attivando...' : 'Attiva Scintilla'}</span>
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="border-white text-white hover:bg-white hover:text-purple-600"
+                  onClick={() => resetStagioniMutation.mutate()}
+                  disabled={resetStagioniMutation.isPending}
+                  size="sm"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  <span>{resetStagioniMutation.isPending ? 'Resetting...' : 'Reset Stagioni'}</span>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
