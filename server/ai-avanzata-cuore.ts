@@ -2,6 +2,8 @@
 import * as tf from '@tensorflow/tfjs-node';
 import { createClient } from 'redis';
 import { aiDelCuore } from './ai-del-cuore';
+import { redisManager } from './redis-config';
+import { tensorFlowOptimized } from './tensorflow-optimized';
 
 interface SincroniaEmotiva {
   userId1: string;
@@ -37,8 +39,7 @@ export class AIAvanzataCuore {
   private ecoEmotivi: Map<string, EcoEmotivo> = new Map();
 
   constructor() {
-    this.initializeRedis();
-    this.initializeTensorFlow();
+    this.initializeOptimizedSystems();
   }
 
   private async initializeRedis() {

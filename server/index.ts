@@ -69,8 +69,15 @@ app.use((req, res, next) => {
     log(`serving on port ${port}`);
   });
 
-  // Avvia Kyotaro Bot Discord e attiva endpoint autentici
+  // Avvia sistemi ottimizzati e bot Discord
   try {
+    // Inizializza Redis e TensorFlow.js ottimizzati
+    const { redisManager } = await import("./redis-config");
+    const { tensorFlowOptimized } = await import("./tensorflow-optimized");
+    
+    await redisManager.initialize();
+    await tensorFlowOptimized.initialize();
+    
     const kyotaroBot = new KyotaroBot();
     setBotInstance(kyotaroBot); // Collega il bot alle API
     await kyotaroBot.start();
@@ -81,6 +88,7 @@ app.use((req, res, next) => {
     
     log("🌸 Kyotaro Bot connesso a Discord con successo!");
     log("🔧 Dashboard collegata con DATI AUTENTICI dal bot Discord!");
+    log("🔴 Redis e 🧠 TensorFlow.js ottimizzati e integrati!");
   } catch (error) {
     log("❌ Errore nella connessione di Kyotaro Bot a Discord:");
     console.error(error);
