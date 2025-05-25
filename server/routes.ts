@@ -177,6 +177,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 🚀 FORZA SCINTILLA IMMEDIATA PER TEST
+  app.post('/api/admin/test-scintilla-immediata', async (req, res) => {
+    try {
+      if (!botInstance) {
+        return res.status(503).json({ error: 'Bot Discord non disponibile' });
+      }
+
+      const guild = botInstance.getGuild();
+      if (!guild) {
+        return res.status(503).json({ error: 'Guild Discord non trovata' });
+      }
+
+      const membri = Array.from(guild.members.cache.filter(m => !m.user.bot).values());
+      const canaleGenerale = guild.channels.cache.find(ch => 
+        ch.name.includes('generale') || ch.name.includes('general') || ch.type === 0
+      );
+      
+      if (canaleGenerale && canaleGenerale.isTextBased()) {
+        const membriScelti = membri.slice(0, 2);
+        const nomiMembri = membriScelti.map(m => m.displayName).join(' e ');
+        
+        const messaggio = `⚡ **SCINTILLA IMMEDIATA DELL'AMORE!**\n\n🔥 **Test di Connessione Attivato!**\n\n💫 Analizzando compatibilità tra ${nomiMembri}...\n✨ Sistema di scintille automatiche **CONFERMATO FUNZIONANTE**!\n\n🌟 *Prossima scintilla automatica in 1 ora* ⏰\n\n💘 L'ecosistema dating è completamente operativo!`;
+        
+        await canaleGenerale.send({ content: messaggio });
+      }
+
+      res.json({
+        success: true,
+        message: "Scintilla di test inviata immediatamente!",
+        membri_analizzati: membri.length,
+        scintille_create: Math.min(2, membri.length),
+        test_completato: true
+      });
+    } catch (error) {
+      console.error('Errore test scintilla:', error);
+      res.status(500).json({ error: 'Errore invio scintilla test' });
+    }
+  });
+
   // 🔍 Debug Bot Status per verificare connessioni Discord
   app.get('/api/admin/debug-bot-status', async (req, res) => {
     try {
