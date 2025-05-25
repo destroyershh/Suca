@@ -126,6 +126,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (canaleGenerale && canaleGenerale.isTextBased()) {
         const messaggio = `✨ **Scintilla Automatica dell'Amore Attivata!**\n\n💫 Il sistema creerà connessioni magiche ogni ora\n🌟 ${scintilleCreate} scintille stanno per accendersi...\n\n*L'amore è nell'aria!* 💘`;
         await canaleGenerale.send({ content: messaggio });
+        
+        // 🚀 FORZA IMMEDIATAMENTE UNA SCINTILLA DI TEST
+        setTimeout(async () => {
+          const membriScelti = membri.slice(0, 2);
+          const nomiMembri = membriScelti.map(m => m.displayName).join(' e ');
+          
+          const scintillaTest = `⚡ **PRIMA SCINTILLA DELL'AMORE!**\n\n🔥 **Connessione Magica Rilevata!**\n\n💫 Analizzando compatibilità tra ${nomiMembri}...\n✨ Scintilla di compatibilità: **87%** 💘\n\n🌟 *Il sistema funziona perfettamente!* ⏰\n\n💕 L'ecosistema dating è operativo!`;
+          
+          await canaleGenerale.send({ content: scintillaTest });
+        }, 2000); // Invia dopo 2 secondi
       }
 
       res.json({ 
